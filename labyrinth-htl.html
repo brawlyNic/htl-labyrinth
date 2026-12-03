@@ -114,6 +114,18 @@
   #voice span { margin-right:8px; } #voice .talk { color:#5dff95; text-shadow:0 0 6px rgba(60,255,140,.8); } #voice .off { opacity:.6; }
   #voice kbd { border:1px solid rgba(255,255,255,.35); border-radius:4px; padding:0 4px; font-size:11px; }
   body.outside #voice { display:none !important; }
+  #boardUI { position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.55); }
+  #boardUI.show { display:flex; }
+  #boardUI .bw { width:min(92vw, 1100px); background:#3b2a1a; padding:12px; border-radius:10px; box-shadow:0 10px 40px #000; color:#eee; font:14px system-ui; user-select:none; }
+  #boardUI .bh { margin-bottom:8px; font-weight:600; }
+  #boardUI canvas { width:100%; display:block; border-radius:4px; cursor:crosshair; touch-action:none; background:#1f3a2c; border:6px solid #6b4a2a; box-sizing:border-box; }
+  #boardUI .bt { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+  #boardUI .cb { width:26px; height:26px; border-radius:50%; border:2px solid #222; cursor:pointer; padding:0; }
+  #boardUI .cb.sel, #boardUI .er.sel { outline:3px solid #ff9a4d; }
+  #boardUI .txt { flex:1; min-width:180px; padding:6px 8px; border-radius:6px; border:0; }
+  #boardUI button:not(.cb) { padding:6px 12px; border-radius:6px; border:0; cursor:pointer; background:#555; color:#fff; }
+  #boardUI .ok { background:#ff9a4d !important; color:#1a0e04 !important; font-weight:700; }
+  #boardUI .bhint { margin-top:6px; font-size:12px; opacity:.65; }
   body.portrait #views, body.portrait #topbar, body.portrait #overlay { display:none !important; }
   body.portrait #plabel { display:block; }
   /* Menüs */
@@ -1201,6 +1213,9 @@ function teacherDeskBoard(F, B, R) {
   const bMat = pick(MT.boards);
   if (A) B.add(BOX, bMat, M(x0 + pad + .03, 1.55, (z0 + z1) / 2, .05, 1.2, Math.min(3.6, z1 - z0 - 1.6)));
   else B.add(BOX, bMat, M((x0 + x1) / 2, 1.55, z0 + pad + .03, Math.min(3.6, x1 - x0 - 1.6), 1.2, .05));
+  // jede Tafel kann man beschreiben (Kreide-Ebene davor, erst beim ersten Schreiben erzeugt)
+  F.boards.push(A ? { F, idx: F.boards.length, x: x0 + pad + .066, y: 1.55, z: (z0 + z1) / 2, w: Math.min(3.6, z1 - z0 - 1.6), h: 1.2, nx: 1, nz: 0 }
+    : { F, idx: F.boards.length, x: (x0 + x1) / 2, y: 1.55, z: z0 + pad + .066, w: Math.min(3.6, x1 - x0 - 1.6), h: 1.2, nx: 0, nz: 1 });
   const tx = A ? x0 + 1.3 : (x0 + x1) / 2 + 1, tz = A ? (z0 + z1) / 2 + 1 : z0 + 1.3;
   const P = M(tx, 0, tz, 1, 1, 1, ry);
   put(B, BOX, MT.tdesk, P, 0, .75, 0, 1.6, .05, .8); put(B, BOX, MT.tdesk, P, 0, .38, -.38, 1.6, .74, .04); tableCol(F, addColR(F, tx, tz, .8, .42, ry, .8), tx, tz);
@@ -1502,8 +1517,19 @@ function drawPlan(g, F, W, H, hx, hz) {
     if (F.type[k] === ELEV) { g.fillStyle = '#10305a'; g.font = `bold ${s * .42}px system-ui`; g.fillText('LIFT', ox + (k % nx + .5) * s, oy + (((k / nx) | 0) + .5) * s); g.font = `bold ${s * .75}px system-ui`; }
   }
   if (F.f === 0) {
-    const ex = X(12.5 * C), ey = Y(37.6 * C);
-    g.fillStyle = '#0f8a46'; g.font = `bold ${s * .55}px system-ui`; g.fillText('EINGANG', ex, Math.min(ey, oy + nz * s - s * .3));
+    const [ei, ej] = EXIT_DOORS[0], ex = X((ei + 1.6) * C), ey = Y((ej - .2) * C);
+    g.fillStyle = '#0f8a46'; g.font = `bold ${s * .55}px system-ui`; g.fillText('EINGANG', ex, Math.max(ey, oy + s * .4));
+  }
+  // offene Aufgaben (gelbe Kreise mit Symbol)
+  if (ME) for (const id of tasksFor(ME)) {
+    if ((ME.pdone || []).includes(id)) continue;
+    const icon = taskDef(id).icon;
+    for (const s0 of taskSpots(ME, id)) {
+      if (s0.f !== F.f || s0.small) continue;
+      const x = X(s0.x), y = Y(s0.z), r = Math.max(7, s * .55);
+      g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#c89a00'; g.lineWidth = 2; g.stroke();
+      g.font = `${Math.round(r * 1.25)}px system-ui`; g.fillStyle = '#222'; g.fillText(s0.icon || icon, x, y + 1);
+    }
   }
   // Sie sind hier
   const hxp = X(hx), hyp = Y(hz), rr = Math.max(4, s * .42);
@@ -1514,9 +1540,9 @@ function drawPlan(g, F, W, H, hx, hz) {
   g.fillStyle = 'rgba(255,255,255,.9)'; g.fillRect(tx - tw / 2, hyp - s * .45, tw, s * .9);
   g.fillStyle = '#e01b1b'; g.fillText('Sie sind hier', tx, hyp);
   // Legende
-  const ly = H - foot / 2, items = [['#e01b1b', 'Sie sind hier'], ['#3fae6a', 'Stiege'], ['#bcd8ec', 'WC'], ['#7fa8d8', 'Lift']];
-  g.font = `${foot * .32}px system-ui`; g.textAlign = 'left';
-  items.forEach(([c, t], i) => { const lx = pad + i * (W - 2 * pad) / 4; g.fillStyle = c; g.fillRect(lx, ly - foot * .16, foot * .32, foot * .32); g.fillStyle = '#222'; g.fillText(t, lx + foot * .42, ly); });
+  const ly = H - foot / 2, items = [['#e01b1b', 'Sie sind hier'], ['#3fae6a', 'Stiege'], ['#bcd8ec', 'WC'], ['#7fa8d8', 'Lift'], ['#ffd23a', 'Aufgabe']];
+  g.font = `${foot * .26}px system-ui`; g.textAlign = 'left';
+  items.forEach(([c, t], i) => { const lx = pad + i * (W - 2 * pad) / 5; g.fillStyle = c; g.fillRect(lx, ly - foot * .16, foot * .32, foot * .32); g.fillStyle = '#222'; g.fillText(t, lx + foot * .42, ly); });
   g.textAlign = 'center';
 }
 function placePlans(F, B) {
@@ -1663,7 +1689,7 @@ function buildFloor(F) {
   if (F.group) world.remove(F.group);
   const g = new THREE.Group(); g.position.y = F.f * FH; g.visible = false; world.add(g); F.group = g;
   const B = new Batch();
-  F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map();
+  F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.boards = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map();
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t === NONE) continue;
     const x = cx(k), z = cz(k), h = cellH(F, k);
@@ -3341,15 +3367,18 @@ const PTASKS = [
   { id: 'heiz',   icon: '🔥', name: 'Im Heizraum die Heizung voll aufdrehen', short: 'Heizung aufdrehen (Heizraum)' },
   { id: 'vend3',  icon: '🥤', name: 'An 3 verschiedenen Automaten etwas kaufen', short: 'An 3 Automaten kaufen' },
 ];
-const TASK_N = 7;
+const TASK_N = 5;
+// Schwierigkeit: schwer = Lehrer-Radar, Rasenmähroboter · mittel = Roboter, Maus · alles andere leicht
+const TASK_LEVEL = { radar: 'schwer', maeher: 'schwer', robo: 'mittel', maus: 'mittel' };
+const taskLevel = id => TASK_LEVEL[id] || 'leicht';
 const taskDef = id => PTASKS.find(t => t.id === id);
 // gleiche Auswahl auf allen Rechnern: hängt nur vom Level-Seed und dem Spieler-Platz ab
 function tasksFor(P) {
   if (P.taskSeed === levelSeed && P.ptasks) return P.ptasks;
   let h = levelSeed | 0; for (const ch of keyOf(P)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
   const r = seeded(h), ids = PTASKS.map(t => t.id);
-  for (let i = ids.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; }
-  P.ptasks = ids.slice(0, Math.min(TASK_N, ids.length)); P.taskSeed = levelSeed; if (!P.pdone) P.pdone = [];
+  const pickN = (lvl, n) => { const a = ids.filter(id => taskLevel(id) === lvl); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+  P.ptasks = [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)]; P.taskSeed = levelSeed; if (!P.pdone) P.pdone = [];
   return P.ptasks;
 }
 const hasOpenTask = (P, id) => !!P && tasksFor(P).includes(id) && !(P.pdone || []).includes(id);
@@ -3363,7 +3392,8 @@ function renderTasks() {
     ts.filter(id => !done.includes(id)).map(id => {
       const d = taskDef(id), ok = false;
       const prog = ok ? '' : id === 'vape5' ? ` (${Math.min(5, ME.vaped || 0)}/5)` : id === 'radar' ? ` (${(ME.parts || []).length}/3 Teile)` : id === 'vend3' ? ` (${Math.min(3, (ME.vendsUsed || []).length)}/3)` : '';
-      return `<div>⬜ ${d.icon} ${d.short || d.name}${prog}</div>`;
+      const lv = taskLevel(id), tag = lv === 'schwer' ? '<span style="color:#ff6a50">●●●</span>' : lv === 'mittel' ? '<span style="color:#ffc46b">●●</span>' : '<span style="color:#5dff95">●</span>';
+      return `<div>⬜ ${d.icon} ${d.short || d.name}${prog} <small title="${lv}">${tag}</small></div>`;
     }).join('') + (done.length ? `<div class="ok">✅ ${ts.filter(id => done.includes(id)).length} erledigt</div>` : '');
 }
 // Aufgabe erledigt – online meldet der Gast es dem Host, der kümmert sich um die Folgen (Lehrer jagen dich …)
@@ -3660,6 +3690,24 @@ function taskSpot(id) {
   if (id === 'robo' && ROBOT) return ROBOT;
   if (id === 'maeher') { if (MOWER.mode === 'wart') { const W = teachers.find(t => t.type === 'wart'); return W ? { f: W.f, x: W.x, z: W.z } : null; } return MOWER; }
   return null;
+}
+// alle Stellen einer offenen Aufgabe (für Minimap und Fluchtpläne)
+function taskSpots(P, id) {
+  const one = s0 => s0 ? [{ f: s0.f, x: s0.x, z: s0.z }] : [];
+  if (id === 'maus' || id === 'robo' || id === 'maeher') return one(taskSpot(id));
+  if (id === 'buch' || id === 'tafel' || id === 'heiz') return one(TPROPS[id]);
+  if (id === 'hack') { const S = Fl[-1] && Fl[-1].sec; return S ? [{ f: -1, x: S.pcPt[0], z: S.pcPt[1] }] : []; }
+  if (id === 'radar') {
+    if ((P.parts || []).length >= 3) return (Fl[0].forges || []).slice(0, 1).map(o => ({ f: 0, x: o.x, z: o.z }));
+    return items.filter(it => PARTS.includes(it.type) && !(P.parts || []).includes(it.type)).map(it => ({ f: it.f, x: it.x, z: it.z, icon: ITEM[it.type].icon }));
+  }
+  if (id === 'vape5') return items.filter(it => it.type === 'vape').map(it => ({ f: it.f, x: it.x, z: it.z, small: true }));
+  if (id === 'vend3') {
+    const used = P.vendsUsed || [], out = [];
+    for (const f of FLOORS) for (const v of (Fl[f] && Fl[f].vends) || []) if (!used.includes(`${f}:${Math.round(v.x)}:${Math.round(v.z)}`)) out.push({ f, x: v.x + v.ix * .4, z: v.z + v.iz * .4 });
+    return out;
+  }
+  return [];
 }
 /* ---------- Geld & Automaten ---------- */
 const SHOP = [{ id: 'drink', price: 2 }, { id: 'battery', price: 2 }, { id: 'kreide', price: 1 }, { id: 'vape', price: 6 }];
@@ -4744,6 +4792,7 @@ function onNet(m, c) {
     case 'vape': if (mode === 'host' && S) { if (S.entries > 0) S.entries--; directorSmell(m.f ?? S.f, m.x ?? S.px, m.z ?? S.pz, S); } break;
     case 'drop': placeDropped(m.id, m.ty, m.f, m.x, m.z); relay(); break;
     case 'lr': { const F = Fl[m.f], L = F && F.lockerDoors && F.lockerDoors[m.i]; if (L) rattleLocker(L, true); relay(); break; }
+    case 'board': boardFromNet(m); relay(); break;
     case 'lk': { const F = Fl[m.f], L = F && F.lockerDoors && F.lockerDoors[m.i]; if (L) setLockerDoor(L, !!m.o, true); relay(); break; }
     case 'door': { const F = Fl[m.f], dr = F && F.doors && F.doors[m.i]; if (dr) setDoor(dr, !!m.o, true); relay(); break; }
     case 'say': { const T = teachers.find(o => o.type === m.k), P = local()[0]; if (T && P) withP(P, () => say(T, m.a, m.b)); } break;
@@ -4751,7 +4800,7 @@ function onNet(m, c) {
       if (mode !== 'guest') return;
       const P = local()[0], T = teachers.find(o => o.type === m.k) || teachers[0];
       killer = T; victim = P; victimOut = m.out || null; deadT = 0; state = 'caught'; scream();
-      withP(P, () => { if (planOpen) closePlan(); if (peek) stopPeek(); if (hidden) pullOut(); $('flash').style.opacity = .85; $('prompt').style.display = 'none'; });
+      withP(P, () => { if (ME.boardOpen) closeBoard(ME); if (planOpen) closePlan(); if (peek) stopPeek(); if (hidden) pullOut(); $('flash').style.opacity = .85; $('prompt').style.display = 'none'; });
       break;
     }
     case 'exp': {   // jemand anderes wurde verwiesen (den eigenen Verweis erfährt man über 'caught')
@@ -4803,6 +4852,7 @@ function catchPlayer(T, force) {
   ME.repairT = null; ME.hold = null; if (ME.shopOpen) closeShop(ME);
   if (ROBOT && ROBOT.driver === ME) { ROBOT.driver = null; ME.drive = false; }
   if (ME.ctrl === 'remote') { remoteCaught(ME, T); return; }
+  if (ME.boardOpen) closeBoard(ME);
   if (planOpen) closePlan();
   if (peek) stopPeek();
   if (hidden) pullOut();
@@ -4843,6 +4893,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') { showMap = !showMap; return; }
   if (ANALYSE && (e.code === 'PageUp' || e.code === 'PageDown')) { e.preventDefault(); analyseFloor(e.code === 'PageUp' ? 1 : -1); return; }
   if (ANALYSE && e.code === 'KeyN') { level = 1; resetPlayers(); buildLevel(); play(); toast('🏫 Neue Schule'); return; }
+  if (e.code === 'Escape') { const bo = local().find(P => P.boardOpen); if (bo) { closeBoard(bo); return; } }
   if (e.code === 'Escape') { const cv = local().find(P => P.camView != null); if (cv) { exitCams(cv); return; } const so = local().find(P => P.shopOpen); if (so) { closeShop(so); return; } }
   if (e.code === 'KeyP' || e.code === 'Escape') { openPause(); return; }
   for (const P of local()) if (P.kb) handleKey(P, e.code);
@@ -5029,6 +5080,103 @@ function searchSpots(T) {
   while (pts.length) { let bi = 0, bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - ox, p[1] - oz); if (d < bd) { bd = d; bi = i; } }); const p = pts.splice(bi, 1)[0]; out.push(p); ox = p[0]; oz = p[1]; }
   return out;
 }
+/* ---------- Tafeln: auf jede Tafel frei schreiben und zeichnen ---------- */
+const BOARD_W = 768;
+let BUI = null;
+function boardInk(bd) {
+  if (!bd.ink) { const c = document.createElement('canvas'); c.width = BOARD_W; c.height = Math.round(BOARD_W * bd.h / bd.w); bd.ink = c; }
+  return bd.ink;
+}
+function boardMesh(bd) {
+  if (bd.mesh) { bd.mesh.material.map.needsUpdate = true; return; }
+  const t = new THREE.CanvasTexture(boardInk(bd));
+  const m = new THREE.Mesh(PLANE, new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 1, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .1 }));
+  m.scale.set(bd.w, bd.h, 1); m.position.set(bd.x, bd.y, bd.z); m.rotation.y = Math.atan2(bd.nx, bd.nz);
+  bd.F.group.add(m); bd.mesh = m;
+}
+function findBoard() {
+  if (hidden || transitioning || !cur.boards) return null;
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  let best = null, bd0 = 2.4;
+  for (const bd of cur.boards) {
+    const dx = bd.x - px, dz = bd.z - pz, d = Math.hypot(dx, dz);
+    if (d < bd0 && d > .05 && (dx * fx + dz * fz) / d > .45 && (px - bd.x) * bd.nx + (pz - bd.z) * bd.nz > .2) { bd0 = d; best = bd; }
+  }
+  return best;
+}
+const isGlatzeBoard = bd => !!TPROPS.tafel && bd.F.f === TPROPS.tafel.f && Math.hypot(bd.x - TPROPS.tafel.x, bd.z - TPROPS.tafel.z) < 3;
+function boardUI() {
+  if (BUI) return BUI;
+  const el = document.createElement('div'); el.id = 'boardUI';
+  el.innerHTML = `<div class="bw"><div class="bh">✏️ Tafel – schreib oder zeichne, was du willst</div><canvas></canvas>
+    <div class="bt"><span class="cols"></span><label>Dicke <input type="range" min="2" max="30" value="7"></label>
+      <input type="text" class="txt" maxlength="60" placeholder="Text eintippen, dann auf die Tafel klicken">
+      <button class="er">🧽 Schwamm</button><button class="clr">Alles wischen</button><button class="ok">Fertig</button></div>
+    <div class="bhint">Maus gedrückt halten zum Zeichnen · Esc oder „Fertig“ schließt</div></div>`;
+  document.body.appendChild(el);
+  const cv = el.querySelector('canvas'), cols = ['#f4f1e6', '#ffe36b', '#ff8fc8', '#8fd3ff', '#9dff8f'];
+  const U = BUI = { el, cv, col: cols[0], erase: false, size: el.querySelector('input[type=range]'), txt: el.querySelector('.txt'), er: el.querySelector('.er'), last: null, drawn: false };
+  const mark = () => { el.querySelectorAll('.cb').forEach(b => b.classList.toggle('sel', !U.erase && b.dataset.c === U.col)); U.er.classList.toggle('sel', U.erase); };
+  for (const c of cols) { const b = document.createElement('button'); b.className = 'cb'; b.dataset.c = c; b.style.background = c; b.onclick = () => { U.col = c; U.erase = false; mark(); }; el.querySelector('.cols').appendChild(b); }
+  U.er.onclick = () => { U.erase = !U.erase; mark(); };
+  el.querySelector('.clr').onclick = () => { const ink = boardInk(U.bd); ink.getContext('2d').clearRect(0, 0, ink.width, ink.height); U.drawn = true; boardRedraw(); };
+  el.querySelector('.ok').onclick = () => closeBoard(U.P);
+  U.txt.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') U.txt.blur(); if (e.key === 'Escape') closeBoard(U.P); });
+  const at = e => { const r = cv.getBoundingClientRect(), ink = boardInk(U.bd); return [(e.clientX - r.left) / r.width * ink.width, (e.clientY - r.top) / r.height * ink.height]; };
+  const pen = g => { const s = +U.size.value; g.globalCompositeOperation = U.erase ? 'destination-out' : 'source-over'; g.strokeStyle = g.fillStyle = U.col; g.lineWidth = U.erase ? s * 3 : s; g.lineCap = g.lineJoin = 'round'; g.shadowColor = U.col; g.shadowBlur = U.erase ? 0 : 1.5; };
+  cv.addEventListener('pointerdown', e => {
+    if (!U.bd) return; const [x, y] = at(e), g = boardInk(U.bd).getContext('2d'); pen(g);
+    const t = U.txt.value.trim();
+    if (t && !U.erase) { g.font = `${Math.round(+U.size.value * 5 + 14)}px "Segoe Print","Comic Sans MS",cursive`; g.textBaseline = 'middle'; g.fillText(t, x, y); U.txt.value = ''; U.drawn = true; boardRedraw(); return; }
+    U.last = [x, y]; g.beginPath(); g.arc(x, y, g.lineWidth / 2, 0, 7); g.fill(); U.drawn = true; boardRedraw();
+    try { cv.setPointerCapture(e.pointerId); } catch (x2) {}
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!U.last || !U.bd) return; const [x, y] = at(e), g = boardInk(U.bd).getContext('2d'); pen(g);
+    g.beginPath(); g.moveTo(U.last[0], U.last[1]); g.lineTo(x, y); g.stroke(); U.last = [x, y]; boardRedraw();
+  });
+  const up = () => { U.last = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  mark();
+  return U;
+}
+function boardRedraw() {
+  const U = BUI; if (!U || !U.bd) return;
+  const ink = boardInk(U.bd), cv = U.cv;
+  if (cv.width !== ink.width || cv.height !== ink.height) { cv.width = ink.width; cv.height = ink.height; }
+  const g = cv.getContext('2d');
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = '#1f3a2c'; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 0; i < 6; i++) g.fillRect(0, cv.height * (i + .5) / 6, cv.width, 2);
+  g.drawImage(ink, 0, 0);
+}
+function openBoard(bd) {
+  const P = ME, U = boardUI();
+  P.boardOpen = bd; P.codeOpen = true;
+  if (document.pointerLockElement) document.exitPointerLock();
+  U.P = P; U.bd = bd; U.drawn = false; U.last = null; U.txt.value = '';
+  U.el.querySelector('.bh').textContent = isGlatzeBoard(bd) && hasOpenTask(P, 'tafel') ? '✏️ Die Tafel vom Glatzkopf – schreib oder zeichne irgendwas drauf (Aufgabe!)' : '✏️ Tafel – schreib oder zeichne, was du willst';
+  U.el.classList.add('show'); boardRedraw();
+}
+function closeBoard(P) {
+  const U = BUI, bd = P && P.boardOpen; if (!U || !bd) return;
+  U.el.classList.remove('show'); P.boardOpen = null; P.codeOpen = false; U.last = null;
+  if (U.drawn) {
+    boardMesh(bd);
+    if (mode === 'host' || mode === 'guest') netSend({ t: 'board', f: bd.F.f, i: bd.idx, img: bd.ink.toDataURL('image/png') });
+    withP(P, () => {
+      if (isGlatzeBoard(bd) && hasOpenTask(ME, 'tafel')) { toast('✏️ Die Tafel vom Glatzkopf ist bekritzelt!'); completeTask(ME, 'tafel'); }
+      else toast('✏️ Tafel beschrieben.');
+    });
+  }
+  U.bd = null;
+  if (state === 'play' && P.kb && P.kb.mouse && !overlayOpen()) lock();
+}
+function boardFromNet(m) {
+  const F = Fl[m.f], bd = F && F.boards && F.boards[m.i]; if (!bd || !m.img) return;
+  const im = new Image();
+  im.onload = () => { const ink = boardInk(bd), g = ink.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, ink.width, ink.height); g.drawImage(im, 0, 0, ink.width, ink.height); boardMesh(bd); };
+  im.src = m.img;
+}
 /* ---------- Spind, Plan, Lift ---------- */
 // Im Spind umschauen: Blick bleibt grob nach vorne (durch die Lüftungsschlitze), max. ~70° zur Seite
 function hideLook(L, y) {
@@ -5081,7 +5229,7 @@ function nearTask() {
   if (hidden || ME.mowMode || ME.drive) return null;
   if (MOWER.mode === 'parked' && MOWER.f === cur.f && Math.hypot(MOWER.x - px, MOWER.z - pz) < 1.7) return 'mower';
   if (ROBOT && ROBOT.f === cur.f && ROBOT.crashT <= 0 && !ROBOT.driver && hasOpenTask(ME, 'robo') && Math.hypot(ROBOT.x - px, ROBOT.z - pz) < 1.8) return 'robot';
-  for (const id of ['buch', 'tafel', 'heiz']) { const tp = TPROPS[id]; if (tp && tp.f === cur.f && hasOpenTask(ME, id) && Math.hypot(tp.x - px, tp.z - pz) < 1.7) return id; }
+  for (const id of ['buch', 'heiz']) { const tp = TPROPS[id]; if (tp && tp.f === cur.f && hasOpenTask(ME, id) && Math.hypot(tp.x - px, tp.z - pz) < 1.7) return id; }
   if (MAUS.pc && MAUS.pc.f === cur.f && hasOpenTask(ME, 'maus') && Math.hypot(MAUS.pc.x - px, MAUS.pc.z - pz) < 1.6) return 'maus';
   return null;
 }
@@ -5116,6 +5264,7 @@ function interact() {
     if (sk === 'map') { const i = FLOORS.indexOf(SEC.mapF); SEC.mapF = FLOORS[(i + 1) % FLOORS.length]; drawSecurity(); click(); toast(`🗺️ Karte zeigt jetzt: ${FLOOR_LONG[SEC.mapF]}`); return; }
     if (sk === 'pc') { if (ME.secOK === levelSeed) enterCams(ME); else openCodepad(ME); return; }
   }
+  { const bd = findBoard(); if (bd && !nearPlan) { openBoard(bd); return; } }
   if (nearPlan) { openPlan(nearPlan); return; }
   if (nearDr) { useDoor(nearDr); return; }
   if (inElevator()) {
@@ -5251,9 +5400,31 @@ function drawMap(P) {
   const L = mapLayers[P.f]; if (L) { c.drawImage(L.b, 0, 0, cv.width, cv.height); c.drawImage(L.s, 0, 0, cv.width, cv.height); }
   c.setTransform(d, 0, 0, d, 0, 0);
   if (ESC.ready && ESC.plane && P.f === ESC.plane.f) { const x = ESC.plane.x / C * ms, z = ESC.plane.z / C * ms, r = Math.max(6, ms * 1.4); c.fillStyle = '#5affd0'; c.beginPath(); c.moveTo(x, z - r); c.lineTo(x + r, z); c.lineTo(x, z + r); c.lineTo(x - r, z); c.closePath(); c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1; c.stroke(); }
-  // offene Aufgaben als gelbe Rauten
-  for (const id of tasksFor(P)) { if ((P.pdone || []).includes(id)) continue; const s0 = taskSpot(id); if (!s0 || s0.f !== P.f) continue;
-    const x = s0.x / C * ms, z = s0.z / C * ms, r = Math.max(4, ms * .9); c.fillStyle = '#ffd23a'; c.beginPath(); c.moveTo(x, z - r); c.lineTo(x + r, z); c.lineTo(x, z + r); c.lineTo(x - r, z); c.closePath(); c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1; c.stroke(); }
+  // offene Aufgaben: Symbol an der Stelle (pulsiert), Aufgaben auf anderen Stockwerken als Liste oben links
+  const other = new Map(), pulse = .82 + .18 * Math.sin(performance.now() / 260);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const id of tasksFor(P)) {
+    if ((P.pdone || []).includes(id)) continue;
+    const icon = taskDef(id).icon; let here = false, near = null;
+    for (const s0 of taskSpots(P, id)) {
+      if (s0.f !== P.f) { if (near === null || Math.abs(s0.f - P.f) < Math.abs(near - P.f)) near = s0.f; continue; }
+      here = true;
+      const x = s0.x / C * ms, z = s0.z / C * ms;
+      if (s0.small) { c.fillStyle = '#ff5ad8'; c.beginPath(); c.arc(x, z, Math.max(2.2, ms * .45), 0, 7); c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1; c.stroke(); continue; }
+      const r = Math.max(6.5, ms * 1.3) * pulse;
+      c.fillStyle = 'rgba(0,0,0,.7)'; c.beginPath(); c.arc(x, z, r, 0, 7); c.fill();
+      c.strokeStyle = '#ffd23a'; c.lineWidth = 1.6; c.stroke();
+      c.font = `${Math.round(r * 1.25)}px system-ui`; c.fillStyle = '#fff'; c.fillText(s0.icon || icon, x, z + .5);
+    }
+    if (!here && near !== null) other.set(id, [icon, near]);
+  }
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = '600 10px system-ui';
+  // unten rechts (oben links steht das Stockwerk, unten links die Radar-Liste)
+  const mwCss = cv.width / d; let ty = mh - 6 - (other.size - 1) * 14;
+  for (const [icon, f] of other.values()) {
+    const t = `${icon} ${f > P.f ? '↑' : '↓'} ${FLOOR_NAME[f]}`, tw = c.measureText(t).width + 8;
+    c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(mwCss - tw - 3, ty - 10, tw, 13); c.fillStyle = '#ffd23a'; c.fillText(t, mwCss - tw + 1, ty); ty += 14;
+  }
   for (const Q of players) if (Q.active && Q.f === P.f && Q !== P) mapArrow(c, Q.px / C * ms, Q.pz / C * ms, Q.yaw, Math.max(4, ms * 1.2), hexCol(Q.color));
   mapArrow(c, P.px / C * ms, P.pz / C * ms, P.yaw, Math.max(5, ms * 1.4), hexCol(P.color));
   if (P.radar) drawRadar(c, P, ms, mh);
@@ -5431,6 +5602,7 @@ function postPlayer(t) {
   else if (findForge() && !ME.radar) show(ME.parts.length >= 3 ? `[${useKey}] 🔨 Lehrer-Radar schmieden` : `🔨 Schmiede – für das Lehrer-Radar fehlen noch ${3 - ME.parts.length} Teile (${PARTS.filter(p => !ME.parts.includes(p)).map(p => ITEM[p].where).join(', ')})`);
   else if (cur.f === 0 && EXIT_DOORS.some(([i, j, d]) => { const [mx, mz] = edgeMid(j * nx + i, d); return Math.hypot(mx - px, mz - pz) < 1.7; })) show('🔒 Die Eingangstür ist zugesperrt.');
   else if (nearPlan && !planOpen) show(`[${useKey}] 🗺️ Plan ansehen`);
+  else if (!nearDr && findBoard()) show(`[${useKey}] ✏️ An die Tafel schreiben${isGlatzeBoard(findBoard()) && hasOpenTask(ME, 'tafel') ? ' (Aufgabe!)' : ''}`);
   else if (nearDr && !peek) { const pk = kb && !kb.mouse ? 'K' : 'G'; show(nearDr.locked && !nearDr.open && !hasCard ? '🔒 Zugesperrt – Schlüsselkarte aus der Direktion nötig' : nearDr.open ? `[${useKey}] Tür schließen` : `[${useKey}] Tür öffnen · [${pk}] durchs Schlüsselloch schauen`); }
   else if (inElevator()) show(hasCard ? `[${useKey}] Lift → ${FLOOR_LONG[nextElevFloor()]}` : '🔒 Lift – nur mit Schlüsselkarte aus der Direktion');
   else if (!ME.crouch && tableAt(cur, px, pz, 1.0) && teachers.some(T => T.f === cur.f && Math.hypot(T.x - px, T.z - pz) < 18)) show(`[${kb && !kb.mouse ? '-' : 'C'}] ducken – geduckt unter dem Tisch bist du versteckt`);
