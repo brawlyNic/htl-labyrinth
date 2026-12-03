@@ -3973,7 +3973,7 @@ function setFloor(f) {
 function setOutside(on) {
   document.body.classList.toggle('outside', on);
   if (on) { scene.fog = null; ambient.intensity = .35; hemi.intensity = .45; moon.intensity = .7; exitLight.intensity = 0; headLight.intensity = 0; }
-  else if (ANALYSE) { scene.fog = null; hemi.intensity = .9; moon.intensity = .5; }
+  else if (ANALYSE) { scene.fog = new THREE.Fog(0x04060a, 10, 45); hemi.intensity = .45; moon.intensity = .28; }   // Analyse: hell, aber nicht taghell
   else { scene.fog = new THREE.Fog(0x04060a, 2, 24); hemi.intensity = .12; moon.intensity = .18; }
 }
 
@@ -5324,7 +5324,7 @@ function flashUpdate(dt) {
   let v = on ? Math.min(1, .25 + fl.battery / 20 * .75) : 0;
   if (on && kus) v *= fl.rnd < .45 ? 0 : .25 + fl.rnd * .75;
   fl.val = v;
-  ME.flashI = (ANALYSE ? .4 : 2.7) * v; ME.glowI = ANALYSE ? .04 : hidden ? .25 : .5 * v + .04;
+  ME.flashI = (ANALYSE ? 1.3 : 2.7) * v; ME.glowI = ANALYSE ? .15 : hidden ? .25 : .5 * v + .04;
   const pct = Math.ceil(fl.battery);
   $('lamp').textContent = `🔋 ${pct} %` + (!fl.user ? ' · aus' : on && kus ? ' · flackert' : '');
   const chip = $('lampChip');
@@ -5564,7 +5564,8 @@ function updatePlayer(dt, t, inp) {
       bob += sp / (sprinting ? 1.1 : .8) * Math.PI;
       if (onGround && Math.floor(bob / Math.PI) !== st0) thud(sprinting ? .07 : ME.crouch ? .012 : .035, 0, sprinting ? 210 : 170);
     }
-    if (boostT <= 0) stamina = sprinting && !ME.mowMode ? Math.max(0, stamina - dt * .2) : Math.min(1, stamina + dt * .13);
+    if (ANALYSE) stamina = 1;   // Map-Analyse: unendlich Ausdauer
+    else if (boostT <= 0) stamina =sprinting && !ME.mowMode ? Math.max(0, stamina - dt * .2) : Math.min(1, stamina + dt * .13);
     bobAmp += ((walking && onGround ? (sprinting ? 1.6 : 1) : 0) - bobAmp) * Math.min(1, dt * 8);
     stairCheck();
   } else { sprinting = walking = false; }
@@ -5844,7 +5845,7 @@ function render() {
       Q.flash.intensity = Q.active && Q.f === vf ? (Q.flashI || 0) : 0;
       Q.glow.intensity = Q === (P.specOf || P) && !camOn ? (Q.glowI || 0) : 0;
     }
-    ambient.intensity = ANALYSE ? 1.15 : camOn ? .55 : P.hidden ? .5 : P.f < 0 ? .12 : .22;
+    ambient.intensity = ANALYSE ? .55 : camOn ? .55 : P.hidden ? .5 : P.f < 0 ? .12 : .22;
     MX.reader.color.set(P.hasCard ? 0x30ff60 : 0xff2a20);
     exitLight.intensity = vf === goalF ? exitI : 0;
     headLight.intensity = G && G.f === vf ? 5.4 : 0;
