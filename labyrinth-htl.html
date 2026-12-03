@@ -3377,12 +3377,13 @@ const taskLevel = id => TASK_LEVEL[id] || 'leicht';
 const taskDef = id => PTASKS.find(t => t.id === id);
 // gleiche Auswahl auf allen Rechnern: hängt nur vom Level-Seed und dem Spieler-Platz ab
 function tasksFor(P) {
+  // ?alleAufgaben (z. B. aus labyrinth-htl-analyse.html): alle Aufgaben sind schon beim Start erledigt
+  if (ALL_TASKS) { const all = PTASKS.map(t => t.id); if (!P.pdone || P.pdone.length < all.length) P.pdone = all.slice(); return P.ptasks = all; }
   if (P.taskSeed === levelSeed && P.ptasks) return P.ptasks;
   let h = levelSeed | 0; for (const ch of keyOf(P)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
   const r = seeded(h), ids = PTASKS.map(t => t.id);
   const pickN = (lvl, n) => { const a = ids.filter(id => taskLevel(id) === lvl); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-  // ?alleAufgaben (z. B. aus labyrinth-htl-analyse.html): gleich alle Aufgaben auf einmal
-  P.ptasks = ALL_TASKS ? ids : [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)]; P.taskSeed = levelSeed; if (!P.pdone) P.pdone = [];
+  P.ptasks = [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)]; P.taskSeed = levelSeed; if (!P.pdone) P.pdone = [];
   return P.ptasks;
 }
 const hasOpenTask = (P, id) => !!P && tasksFor(P).includes(id) && !(P.pdone || []).includes(id);
