@@ -902,14 +902,14 @@ function addCol(F, x0, z0, x1, z1, h = 9, lock = null) {
   return a;
 }
 const addColC = (F, x, z, hx, hz, h) => addCol(F, x - hx, z - hz, x + hx, z + hz, h);
-const addColR = (F, x, z, hx, hz, ry, h) => { const s = Math.abs(Math.sin(ry)) > .7; addColC(F, x, z, s ? hz : hx, s ? hx : hz, h); };
-function blockedAt(F, x, z, r, feet = 0) {
+const addColR = (F, x, z, hx, hz, ry, h) => { const s = Math.abs(Math.sin(ry)) > .7; return addColC(F, x, z, s ? hz : hx, s ? hx : hz, h); };
+function blockedAt(F, x, z, r, feet = 0, crouched = false) {
   const k = cellAt(x, z); if (k < 0 || F.type[k] === NONE) return true;
   const i = k % nx, j = (k / nx) | 0;
   for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
     const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue;
     const L = F.col[jj * nx + ii]; if (!L) continue;
-    for (const a of L) if (a[4] > feet + .05 && !(a[6] && Math.abs(a[6].ang) > .9) && x + r > a[0] && x - r < a[2] && z + r > a[1] && z - r < a[3]) return true;
+    for (const a of L) if (a[4] > feet + .05 && !(a[6] && Math.abs(a[6].ang) > .9) && !(crouched && a[7]) && x + r > a[0] && x - r < a[2] && z + r > a[1] && z - r < a[3]) return true;
   }
   return false;
 }
@@ -1065,6 +1065,11 @@ function animateDoors(dt) {
       if (Math.abs(tg - dr.ang) < .01) dr.ang = tg;
       dr.pivot.rotation.y = dr.ang;
     }
+    for (const L of F.lockerDoors || []) {
+      const tg = L.open ? L.openAng : 0; if (L.ang === tg) continue;
+      L.ang += (tg - L.ang) * Math.min(1, dt * 8); if (Math.abs(tg - L.ang) < .01) L.ang = tg;
+      L.pivot.rotation.y = L.base + L.sg * L.ang;
+    }
   }
 }
 function windowEdge(F, B, k, d, h) {
@@ -1117,15 +1122,46 @@ function bin(B, P, knocked) {
   for (let i = 0; i < 3; i++) put(B, FLATP, MT.paper, P, .4 + rnd() * 1.3, .005, (rnd() - .5) * 1.2, .21, 1, .3, rnd() * 6);
 }
 function papers(B, x, z, n, spread = 1.2) { for (let i = 0; i < n; i++) put(B, FLATP, MT.paper, null, x + (rnd() - .5) * spread * 2, .004 + rnd() * .003, z + (rnd() - .5) * spread * 2, .21, 1, .3, rnd() * 6); }
+// Spinde: man geht wirklich hinein und zieht die Tür hinter sich zu (versteckt ist man nur bei geschlossener Tür).
+// Die Tür hat Lüftungsschlitze auf Augenhöhe – durch die sieht man hinaus.
+const LK = { W: .76, D: .72, H: 1.96 };
+let LOCKER_DOOR_M = null;
+function lockerDoorMat() {
+  if (LOCKER_DOOR_M) return LOCKER_DOOR_M;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 160;
+  const g = c.getContext('2d');
+  g.fillStyle = '#3d6aa3'; g.fillRect(0, 0, 64, 160); g.fillStyle = '#2c4e7a'; g.fillRect(0, 0, 3, 160); g.fillRect(61, 0, 3, 160);
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(8, 60, 48, 1); g.fillRect(8, 120, 48, 1);
+  g.fillStyle = '#c8ccd2'; g.fillRect(52, 74, 4, 16);                               // Griff
+  for (let k = 0; k < 5; k++) g.clearRect(11, 22 + k * 6, 42, 3);                  // Lüftungsschlitze (Augenhöhe)
+  for (let k = 0; k < 4; k++) g.clearRect(11, 138 + k * 5, 42, 2);
+  const t = new THREE.CanvasTexture(c);
+  return LOCKER_DOOR_M = new THREE.MeshStandardMaterial({ map: t, roughness: .5, metalness: .3, alphaTest: .5, side: THREE.DoubleSide });
+}
 function lockerRow(F, B, k, d) {
-  const [mx, mz] = edgeMid(k, d), inX = -DI[d], inZ = -DJ[d], vert = d < 2;
-  const px = mx + inX * (TW / 2 + .26), pz = mz + inZ * (TW / 2 + .26);
-  for (let i = -1; i <= 1; i++) {
-    const x = vert ? px : px + i * .62, z = vert ? pz + i * .62 : pz;
-    B.add(BOX, MT.locker, M(x, .98, z, vert ? .5 : .6, 1.96, vert ? .6 : .5));
-    F.lockers.push({ x, z, fx: inX, fz: inZ });   // jeder der 3 Spinde ist ein Versteck
+  const [mx, mz] = edgeMid(k, d), inX = -DI[d], inZ = -DJ[d], vert = d < 2, { W, D, H } = LK;
+  const off = TW / 2 + D / 2, px = mx + inX * off, pz = mz + inZ * off;
+  const tx = vert ? 0 : 1, tz = vert ? 1 : 0;                                          // entlang der Wand
+  const box = (a, b, sa, sd, y, sy) => B.add(BOX, MT.locker, M(px + tx * a + inX * b, y, pz + tz * a + inZ * b, vert ? sd : sa, sy, vert ? sa : sd));
+  box(0, -D / 2 + .015, W * 3 + .04, .03, H / 2, H);                                   // Rückwand
+  box(0, 0, W * 3 + .04, D, H - .015, .03);                                            // Deckel
+  box(0, 0, W * 3 + .04, D, .03, .06);                                                 // Boden
+  for (let i = 0; i <= 3; i++) {                                                       // Seitenwände (auch zwischen den Spinden)
+    const a = (i - 1.5) * W; box(a, 0, .03, D, H / 2, H);
+    addColC(F, px + tx * a, pz + tz * a, vert ? D / 2 : .025, vert ? .025 : D / 2);
   }
-  addCol(F, px - (vert ? .25 : .93), pz - (vert ? .93 : .25), px + (vert ? .25 : .93), pz + (vert ? .93 : .25));
+  const th = Math.atan2(-tz, tx), mat = lockerDoorMat();
+  const sg = Math.hypot(Math.cos(th + Math.PI / 2) - inX, -Math.sin(th + Math.PI / 2) - inZ) < .1 ? 1 : -1;
+  for (let i = -1; i <= 1; i++) {
+    const a = i * W, x = px + tx * a, z = pz + tz * a;
+    const hx = x + tx * (-W / 2 + .025) + inX * (D / 2 - .01), hz = z + tz * (-W / 2 + .025) + inZ * (D / 2 - .01);
+    const pv = new THREE.Group(); pv.position.set(hx, 0, hz); pv.rotation.y = th; F.group.add(pv);
+    const dm = new THREE.Mesh(BOX, mat); dm.position.set((W - .05) / 2, .99, 0); dm.scale.set(W - .05, 1.9, .02); pv.add(dm);
+    const L = { kind: 'locker', F, idx: F.lockerDoors.length, x, z, fx: inX, fz: inZ, tx, tz, pivot: pv, base: th, sg, ang: 0, open: false, openAng: 1.85 };
+    const col = addColC(F, x + inX * (D / 2 - .02), z + inZ * (D / 2 - .02), vert ? .03 : W / 2, vert ? W / 2 : .03);
+    col[6] = L;                                                                        // offen → kein Hindernis
+    F.lockerDoors.push(L);
+  }
 }
 function wallThing(F, B, k, d, kind) {
   const [mx, mz] = edgeMid(k, d), inX = -DI[d], inZ = -DJ[d], vert = d < 2;
@@ -1186,8 +1222,8 @@ function furnishRoom(F, B, room) {
       for (const [lx, lz] of [[-.6, -.38], [.6, -.38], [-.6, .38], [.6, .38]]) put(B, BOX, MT.metal, P, lx, .36, lz, .04, .72, .04);
       put(B, BOX, MT.paper, P, 0, .87, .02, 1.15, .03, .75, 0, -.32);
       put(B, BOX, MT.kueSheet, P, 0, .887, .02, .95, .005, .6, 0, -.32);
-      addColR(F, x, z, .66, .44, ry, .95);
-      F.lockers.push({ x, z, fx: 0, fz: 1, table: true });      // unter dem Zeichentisch verstecken
+      const tc = addColR(F, x, z, .66, .44, ry, .95); tc[7] = 1;   // geduckt kommt man darunter
+      F.tables.push({ kind: 'table', idx: F.tables.length, x, z, x0: tc[0], z0: tc[1], x1: tc[2], z1: tc[3] });
       if (rnd() < .7) chair(B, M(x + (R.A ? .75 : 0), 0, z + (R.A ? 0 : .75), 1, 1, 1, ry + (rnd() - .5) * .6));
     }
     const far = room.corLow ? bHi - .13 : bLo + .13, [wx, wz] = XZ((aLo + aHi) / 2, far);
@@ -1623,7 +1659,7 @@ function buildFloor(F) {
   if (F.group) world.remove(F.group);
   const g = new THREE.Group(); g.position.y = F.f * FH; g.visible = false; world.add(g); F.group = g;
   const B = new Batch();
-  F.col = new Array(N).fill(null); F.lockers = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map();
+  F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map();
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t === NONE) continue;
     const x = cx(k), z = cz(k), h = cellH(F, k);
@@ -2119,12 +2155,12 @@ function moveTeacher(T, tx, tz, speed, dt) {
   }
   return Math.hypot(tx - T.x, tz - T.z) < .5;
 }
-function canSee(T, d, dx, dz) {
-  if (hidden || state !== 'play' || graceT > 0) return false;
+function canSee(T, d, dx, dz, ignoreHidden) {
+  if ((hidden && !ignoreHidden) || state !== 'play' || graceT > 0) return false;
   if (isWC(cur, cellAt(px, pz))) return false;          // ins Klo kommt kein Lehrer
-  const range = fl.val > .4 ? 16 : 6.5;
+  const range = (fl.val > .4 ? 16 : 6.5) * (ME && ME.crouch ? .8 : 1) * (T.alarm ? 1.6 : 1);   // alarmiert: sieht weiter (aber nicht durch Wände)
   if (d > range) return false;
-  if (d > 2.2) { const fx = Math.sin(T.dir), fz = Math.cos(T.dir); if ((dx * fx + dz * fz) / d < Math.cos(1.15)) return false; }
+  if (d > 2.2) { const fx = Math.sin(T.dir), fz = Math.cos(T.dir); if ((dx * fx + dz * fz) / d < Math.cos(T.alarm ? 1.4 : 1.15)) return false; }
   return los(Fl[T.f], T.x, T.z, px, pz);
 }
 function teleportNear(T, f, filter, dmin, dmax) {
@@ -2234,8 +2270,8 @@ function doTask(T, tt, dt) {
       return;
     }
     T.atTask = true; T.hurry = 0; T.wait = tk.kind === 'dismountWork' ? 15 : tk.work * (.7 + rnd() * .6);
-    // Roller beim Mäusezählen: fehlt eine Maus, jagt er den Täter 3 Minuten lang
-    if (T.type === 'roller' && /Mäuse/.test(tk.name) && MAUS.pending && MAUS.by) { MAUS.pending = false; huntBy('roller', MAUS.by, 180, 'Da fehlt eine Maus! Du hast eine Maus ausgesteckt – dich überroll ich!'); }
+    // Roller beim Mäusezählen: fehlt eine Maus, schaut er sich an der Stelle um und bleibt eine Weile alarmiert in der Nähe
+    if (T.type === 'roller' && /Mäuse/.test(tk.name) && MAUS.pending && MAUS.by) { MAUS.pending = false; const pc = MAUS.pc; alarmAt('roller', pc ? pc.f : T.f, pc ? pc.x : T.x, pc ? pc.z : T.z, 'Da fehlt eine Maus! Wer war das?!', MAUS.by); }
   }
 }
 // Lehrer auf Stockwerken ohne Spieler: Weg & Arbeit laufen im Hintergrund weiter
@@ -2267,17 +2303,18 @@ function leaveForTask(T) {
 function updateTeacher(T, dt, t) {
   const tt = TT[T.type];
   if (T.stunT > 0) { T.stunT -= dt; T.moving = 0; animateTeacher(T, dt, t); if (T.head) T.head.rotation.z = Math.sin(t * 28) * .3; return; }   // von Kreide getroffen
+  alarmTick(T, dt);
   T.ignoreT = Math.max(0, (T.ignoreT || 0) - dt); T.hurry = Math.max(0, (T.hurry || 0) - dt); T.guardBreak = Math.max(0, (T.guardBreak || 0) - dt);
   const dx = px - T.x, dz = pz - T.z, d = T.f === cur.f ? Math.hypot(dx, dz) : 1e9;
   T.moving = 0;
   const sees = T.ignoreT <= 0 && canSee(T, d, dx, dz);
   if (sees) {
     if (T.state !== 'chase') {
-      T.state = 'chase'; T.chaseT = 0; T.patience = (T.type === 'direktor' ? 22 : 10) + rnd() * 14; T.atTask = false;
+      T.state = 'chase'; T.spotsKey = null; T.chaseT = 0; T.patience = (T.type === 'direktor' ? 22 : 10) + rnd() * 14; T.atTask = false;
       if (t - T.saidT > 6) { say(T, tt.see[0], tt.see[1]); T.saidT = t; } else growl(T);
     }
-    T.lx = px; T.lz = pz; T.lost = 0;
-  } else if (graceT <= 0 && !hidden && T.state !== 'chase' && T.state !== 'rush' && ((sprinting && d < 12) || (walking && d < 3.5) || (justLanded && d < 7) || (ME.repairT != null && d < 14))) {
+    T.lx = px; T.lz = pz; T.lost = 0; T.sawHide = null;
+  } else if (graceT <= 0 && !hidden && T.state !== 'chase' && T.state !== 'rush' && ((sprinting && d < 12) || (walking && d < (ME.crouch ? 1.3 : 3.5)) || (justLanded && d < 7) || (ME.repairT != null && d < 14))) {
     if (T.state !== 'search') { T.state = 'search'; T.searchT = 6; T.path = null; }
     T.lx = px; T.lz = pz;
   }
@@ -2286,17 +2323,17 @@ function updateTeacher(T, dt, t) {
   if (T.state === 'chase') {
     if (!sees) T.lost += dt;
     T.chaseT = (T.chaseT || 0) + dt;
-    if (T.chaseT > (T.patience || 15) && (!T.guarding || T.guardBreak > 0) && !hidden) leaveForTask(T);
+    if (T.chaseT > (T.patience || 15) && (!T.guarding || T.guardBreak > 0) && !hidden && !T.alarm) leaveForTask(T);
     else if (hidden) {
-      if (T.sawHide === hiddenIn) {
-        const lx = hiddenIn.x + hiddenIn.fx * .7, lz = hiddenIn.z + hiddenIn.fz * .7;
-        // er geht zum Spind, rüttelt kurz – aber im Spind kriegt dich keiner; danach sucht er in der Nähe weiter
-        if (moveTeacher(T, lx, lz, chaseV, dt) || Math.hypot(lx - T.x, lz - T.z) < .9) { T.state = 'search'; T.searchT = 5; T.path = null; T.sawHide = null; T.wait = 2; clank(); }
-      } else { T.state = 'search'; T.searchT = 7; T.path = null; }
+      if (T.sawHide && T.sawHide === hiddenIn) {
+        // er hat gesehen, wo du dich versteckt hast: Spind aufreißen / unter den Tisch greifen
+        const [ax, az] = hideApproach(hiddenIn, T);
+        if (moveTeacher(T, ax, az, chaseV, dt) || Math.hypot(ax - T.x, az - T.z) < .9) { T.sawHide = null; say(T, 'Hab ich dich!', 'Hab ich dich!'); catchPlayer(T, true); }
+      } else { T.sawHide = null; T.state = 'search'; T.searchT = 7; T.path = null; }   // aus den Augen verloren: dort suchen, wo er dich zuletzt gesehen hat
     } else if (T.lost > 4) { T.state = 'search'; T.searchT = 7; T.path = null; }
     else {
       if (sees && d < 2.8) { const st = Math.min(d, chaseV * dt); T.x += dx / d * st; T.z += dz / d * st; T.dir += angDiff(T.dir, Math.atan2(dx, dz)) * Math.min(1, dt * 10); T.moving = chaseV; }
-      else moveTeacher(T, T.lx, T.lz, chaseV, dt);
+      else if (moveTeacher(T, T.lx, T.lz, chaseV, dt) && !sees) T.lost = Math.max(T.lost, 3.2);   // an der letzten Stelle angekommen: kurz umschauen, dann suchen
       if (d < tt.catchR) catchPlayer(T);
       if (T.type === 'glatze' && sees && d > 3 && d < 15) { T.throwT -= dt; if (T.throwT <= 0) { throwChalk(T); T.throwT = 2 + rnd() * 1.5; } }
     }
@@ -2313,12 +2350,19 @@ function updateTeacher(T, dt, t) {
         const st = stairs.find(s => s.k === T.stairK), nf = T.f + (T.rushF > T.f ? 1 : -1);
         moveToFloor(T, nf); T.x = cx(st.e); T.z = cz(st.e); T.path = null; T.stairK = null;
       }
-    } else if (moveTeacher(T, T.lx, T.lz, (T.huntT > 0 ? 4.8 : 6.3) * (T.onFoot ? .7 : 1) * T.speedMul, dt)) { T.state = 'search'; T.searchT = T.huntT > 0 || T.fetch ? 1 : 6; }
+    } else if (moveTeacher(T, T.lx, T.lz, (T.huntT > 0 ? 4.8 : 6.3) * (T.onFoot ? .7 : 1) * T.speedMul, dt)) { T.rushWhy = null; T.state = 'search'; T.searchT = T.huntT > 0 || T.fetch ? 1 : 6; }
   } else if (T.state === 'search') {
-    if (moveTeacher(T, T.lx, T.lz, 2.2 * T.speedMul, dt)) {
-      T.searchT -= dt; T.dir += Math.sin(t * 1.7 + T.phase) * dt * 1.5;
-      if (T.searchT <= 0) { T.state = 'patrol'; T.path = null; T.wait = 1; T.atTask = false; }
-    }
+    // erst zur letzten bekannten Stelle, dort umschauen, dann ein paar Stellen in der Nähe absuchen (Verstecke zuerst)
+    const key = T.lx.toFixed(1) + ',' + T.lz.toFixed(1);
+    if (T.spotsKey !== key) { T.spotsKey = key; T.full = T.searchT >= 5; T.spots = T.full ? searchSpots(T) : []; T.atLast = false; T.spotWait = 0; T.spotT = 0; T.searchAge = 0; }
+    T.searchAge += dt;
+    const endSearch = () => { T.state = 'patrol'; T.path = null; T.wait = 1; T.atTask = false; T.spotsKey = null; };
+    if (!T.atLast) { if (moveTeacher(T, T.lx, T.lz, 2.6 * T.speedMul, dt) || T.searchAge > 12) { T.atLast = true; T.spotWait = 1 + rnd(); } }
+    else if (T.spotWait > 0) { T.spotWait -= dt; T.dir += Math.sin(t * 2.4 + T.phase) * dt * 2.6; }
+    else if (T.spots.length) { T.spotT += dt; const sp = T.spots[0]; if (moveTeacher(T, sp[0], sp[1], 2.3 * T.speedMul, dt) || T.spotT > 9) { T.spots.shift(); T.spotT = 0; T.spotWait = .9 + rnd() * 1.3; } }
+    else if (T.full) endSearch();
+    else { T.searchT -= dt; T.dir += Math.sin(t * 1.7 + T.phase) * dt * 1.5; if (T.searchT <= 0) endSearch(); }
+    if (T.searchAge > 45) endSearch();
   } else if (T.state === 'patrol') {
     const G = T.guarding;
     if (T.wait > 0) {
@@ -2335,7 +2379,8 @@ function updateTeacher(T, dt, t) {
         // ab und zu lässt er das Zimmer allein und geht eine Weile seinen Aufgaben nach
         if (rnd() < .15) { T.guardBreak = 15 + rnd() * 15; T.wait = 0; pickTask(T, false, true); }
       }
-    } else doTask(T, tt, dt);
+    } else if (T.alarm) alarmPatrol(T, tt, dt);
+    else doTask(T, tt, dt);
   }
   animateTeacher(T, dt, t);
   if (T.type === 'wart') {
@@ -2530,6 +2575,7 @@ function say(T, spoken, shown) {
    ===================================================================== */
 const ITEM = {
   vape:    { name: 'Vape', icon: '💨' },
+  vapeLeer: { name: 'Leere Vape', icon: '🪫' },
   drink:   { name: 'Energydrink', icon: '⚡' },
   battery: { name: 'Batterie', icon: '🔋' },
   karte:   { name: 'Schlüsselkarte', icon: '🪪' },
@@ -2565,11 +2611,11 @@ function renderPlayerHud() {
   }
 }
 const vapeCols = [0xff3aa0, 0x3ad0ff, 0x9a5bff, 0x2aff8a];
-function itemModel(type) {
+function itemModel(type, r = rnd) {
   const g = new THREE.Group();
-  if (type === 'vape') {
-    const col = pick(vapeCols);
-    mesh(BOX, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .35, roughness: .3, metalness: .4 }), 0, .016, 0, .12, .03, .026, g);
+  if (type === 'vape' || type === 'vapeLeer') {
+    const full = type === 'vape', col = full ? vapeCols[(r() * vapeCols.length) | 0] : 0x5a5e66;
+    mesh(BOX, new THREE.MeshStandardMaterial({ color: col, emissive: full ? col : 0, emissiveIntensity: .35, roughness: .3, metalness: .4 }), 0, .016, 0, .12, .03, .026, g);
     mesh(BOX, TM.black, .07, .016, 0, .03, .02, .018, g);
     mesh(SPH, new THREE.MeshBasicMaterial({ color: col }), -.058, .02, 0, .012, .012, .012, g);
   } else if (type === 'drink') {
@@ -2614,7 +2660,7 @@ function itemModel(type) {
     mesh(CYL, std({ color: 0x1b1b1b }), 0, .018, 0, .036, .1, .036, g, 0, 0, Math.PI / 2);
     mesh(CYL, new THREE.MeshStandardMaterial({ color: 0xff9a20, emissive: 0x803000, emissiveIntensity: .5 }), .02, .018, 0, .037, .05, .037, g, 0, 0, Math.PI / 2);
   }
-  g.rotation.y = rnd() * 6.28;
+  g.rotation.y = r() * 6.28;
   return g;
 }
 function spawnItems() {
@@ -2673,7 +2719,7 @@ function removeItem(id) {
   const it = items[i]; it.obj.parent && it.obj.parent.remove(it.obj); items.splice(i, 1);
   if (it.conf) it.conf.items = it.conf.items.filter(e => e.id !== it.id);   // aus dem Lehrerzimmer geholt
 }
-// Wer eine Vape benutzt, den riecht der Direktor: egal wo er ist, 1 Minute lang läuft er zu dir
+// (alt) Direktor jagt einen Spieler – wird für Vapes nicht mehr benutzt, siehe directorSmell
 function directorHunt(P) {
   const D = teachers.find(t => t.type === 'direktor'); if (!D || !P) return;
   D.huntP = P; D.huntT = 60; D.state = 'rush'; D.rushF = P.f; D.lx = P.px; D.lz = P.pz; D.path = null; D.stairK = null; D.atTask = false;
@@ -2691,13 +2737,15 @@ function useItem(i) {
   if (it === 'vape') {
     const had = entries > 0;
     if (had) entries--;
-    inventory.splice(i, 1); renderPlayerHud();
-    if (mode === 'guest') netSend({ t: 'vape' }); else directorHunt(ME);
+    inventory[i] = 'vapeLeer'; renderPlayerHud();   // die Vape bleibt – nur leer
+    if (mode === 'guest') netSend({ t: 'vape', f: cur.f, x: +px.toFixed(2), z: +pz.toFixed(2) }); else directorSmell(cur.f, px, pz, ME);
     const s = $('smoke'); s.style.transition = 'none'; s.style.opacity = .9; requestAnimationFrame(() => { s.style.transition = 'opacity 1.8s'; s.style.opacity = 0; });
     noiseHit(.2, 0, 'bandpass', 2400, 1.2, .6);
     ME.vaped = (ME.vaped || 0) + 1; renderTasks();
-    toast(`💨 ${had ? `Klassenbucheintrag gelöscht! (${entries}/3)` : `Gevapt (${ME.vaped}×)`} – aber der Direktor hat's gerochen: 1 Minute lang ist er hinter dir her!`);
+    toast(`💨 ${had ? `Klassenbucheintrag gelöscht! (${entries}/3)` : `Gevapt (${ME.vaped}×)`} – aber der Direktor hat's gerochen und kommt hierher. Nichts wie weg! (Die Vape ist jetzt leer.)`);
     if (ME.vaped >= 5 && hasOpenTask(ME, 'vape5')) completeTask(ME, 'vape5');
+  } else if (it === 'vapeLeer') {
+    toast(`🪫 Die Vape ist leer. Mit [${ME.kb && !ME.kb.mouse ? '#' : 'X'}] kannst du sie ablegen.`); return;
   } else if (it === 'drink') {
     inventory.splice(i, 1); stamina = 1; boostT = 10; tones([660, 990], .1, 'triangle', .1); toast('⚡ Energydrink: 10 Sekunden unbegrenzt laufen!');
   } else if (it === 'kreide') {
@@ -2756,7 +2804,7 @@ function pickUp(it) {
   inventory.push(it.type); removeItem(it.id); netAfterPick(it);
   tones([520, 780], .08, 'sine', .1);
   renderInv();
-  if (it.type === 'vape') toast(`💨 Vape aufgehoben – Taste ${ME && ME.kb && !ME.kb.mouse ? ['7', '8', '9', '0', 'ß', '´'][inventory.length - 1] : inventory.length} löscht einen Klassenbucheintrag … aber der Direktor riecht das!`);
+  if (it.type === 'vape') toast(`💨 Vape aufgehoben – Taste ${ME && ME.kb && !ME.kb.mouse ? ['7', '8', '9', '0', 'ß', '´'][inventory.length - 1] : inventory.length} löscht einen Klassenbucheintrag … aber der Direktor riecht das und kommt nachschauen!`);
   else toast(`${ITEM[it.type].icon} ${ITEM[it.type].name} aufgehoben – Taste ${ME && ME.kb && !ME.kb.mouse ? ['7', '8', '9', '0', 'ß', '´'][inventory.length - 1] : inventory.length} zum Benutzen`);
 }
 
@@ -2841,7 +2889,7 @@ function makeAvatar(color) {
 // Figur blickt nach -z: rotation.x > 0 schwingt Bein/Arm nach vorne, Knie beugen mit rotation.x < 0.
 function animateAvatar(P, dt, t) {
   const A = P.avatar.userData, k = Math.min(1, dt * 12), e = (o, key, v) => { o[key] += (v - o[key]) * k; };
-  const air = P.ctrl === 'remote' ? !!P.air : !P.onGround, crouch = !!P.peek;
+  const air = P.ctrl === 'remote' ? !!P.air : !P.onGround, crouch = !!P.peek || (P.crouchA || 0) > .5;
   // Geschwindigkeit aus der Positionsänderung (funktioniert auch für Online-Mitspieler)
   if (A.lx === undefined) { A.lx = P.px; A.lz = P.pz; A.spd = 0; A.gait = 0; }
   let moved = Math.hypot(P.px - A.lx, P.pz - A.lz); A.lx = P.px; A.lz = P.pz;
@@ -2875,13 +2923,13 @@ function animateAvatar(P, dt, t) {
   A.body.position.y = by;
 }
 const KB_SINGLE = { fwd: ['KeyW', 'ArrowUp'], back: ['KeyS', 'ArrowDown'], left: ['KeyA'], right: ['KeyD'], turnL: ['ArrowLeft'], turnR: ['ArrowRight'],
-  lookU: [], lookD: [], run: ['ShiftLeft', 'ShiftRight'], jump: ['Space'], use: ['KeyE'], lamp: ['KeyF'], peek: ['KeyG'],
+  lookU: [], lookD: [], run: ['ShiftLeft', 'ShiftRight'], jump: ['Space'], use: ['KeyE'], lamp: ['KeyF'], peek: ['KeyG'], crouch: ['KeyC'], drop: ['KeyX'],
   items: [['Digit1'], ['Digit2'], ['Digit3'], ['Digit4'], ['Digit5'], ['Digit6']], mouse: true };
 const KB_SPLIT = [
   { fwd: ['KeyW'], back: ['KeyS'], left: ['KeyA'], right: ['KeyD'], turnL: ['KeyQ'], turnR: ['KeyR'], lookU: [], lookD: [],
-    run: ['ShiftLeft'], jump: ['Space'], use: ['KeyE'], lamp: ['KeyF'], peek: ['KeyG'], items: [['Digit1'], ['Digit2'], ['Digit3'], ['Digit4'], ['Digit5'], ['Digit6']], mouse: true },
+    run: ['ShiftLeft'], jump: ['Space'], use: ['KeyE'], lamp: ['KeyF'], peek: ['KeyG'], crouch: ['KeyC'], drop: ['KeyX'], items: [['Digit1'], ['Digit2'], ['Digit3'], ['Digit4'], ['Digit5'], ['Digit6']], mouse: true },
   { fwd: ['ArrowUp'], back: ['ArrowDown'], left: ['Comma'], right: ['Period'], turnL: ['ArrowLeft'], turnR: ['ArrowRight'], lookU: ['PageUp'], lookD: ['PageDown'],
-    run: ['ShiftRight'], jump: ['ControlRight', 'Numpad0'], use: ['Enter', 'NumpadEnter'], lamp: ['KeyL', 'NumpadDecimal'], peek: ['KeyK', 'NumpadAdd'],
+    run: ['ShiftRight'], jump: ['ControlRight', 'Numpad0'], use: ['Enter', 'NumpadEnter'], lamp: ['KeyL', 'NumpadDecimal'], peek: ['KeyK', 'NumpadAdd'], crouch: ['Slash', 'NumpadSubtract'], drop: ['Backslash', 'NumpadMultiply'],
     items: [['Digit7', 'Numpad1'], ['Digit8', 'Numpad2'], ['Digit9', 'Numpad3'], ['Digit0', 'Numpad4'], ['Minus', 'Numpad5'], ['Equal', 'Numpad6']], mouse: false },
 ];
 const hexCol = c => '#' + c.toString(16).padStart(6, '0');
@@ -2996,8 +3044,8 @@ function stashTable(F, x, z) {
   mesh(BOX, STASH_M.top, 0, .76, 0, 1.5, .06, .85, g);
   for (const [lx, lz] of [[-.68, -.36], [.68, -.36], [-.68, .36], [.68, .36]]) mesh(BOX, STASH_M.leg, lx, .37, lz, .05, .74, .05, g);
   mesh(PLANE, STASH_M.sign, 0, .87, -.33, .44, .16, 1, g, -.3);
-  addCol(F, x - .75, z - .43, x + .75, z + .43, .8);
-  F.lockers.push({ x, z, fx: 0, fz: 1, table: true });
+  const tc = addCol(F, x - .75, z - .43, x + .75, z + .43, .8); tc[7] = 1;
+  F.tables.push({ kind: 'table', idx: F.tables.length, x, z, x0: tc[0], z0: tc[1], x1: tc[2], z1: tc[3] });
 }
 // zwei Felder vor der Tür, zwischen denen der Lehrer auf und ab geht
 function guardCells(F, doors, cells) {
@@ -3113,7 +3161,7 @@ function shred() {
   toastAll(`📄 Schulverweis geschreddert – ${Q.name} ist zurück an der Schule!`);
 }
 function revive(Q, x, z) {
-  Object.assign(Q, { expelled: false, active: true, f: 0, px: x, pz: z, jumpY: 0, stairY: 0, vy: 0, hidden: false, hiddenIn: null, peek: null, planOpen: false });
+  Object.assign(Q, { expelled: false, active: true, f: 0, px: x, pz: z, jumpY: 0, stairY: 0, vy: 0, hidden: false, hiddenIn: null, peek: null, planOpen: false, crouch: false, crouchA: 0 });
   if (Q.hud) withP(Q, () => {
     setFloor(0); entries = 0; graceT = 5; renderInv(); renderPlayerHud();
     $('spec').classList.remove('show'); $('fade').classList.remove('on'); $('locker').style.display = 'none';
@@ -3132,7 +3180,8 @@ const SEC = { tasks: secCanvas(640, 360), map: secCanvas(640, 360), noise: secCa
 function teacherStatus(T) {
   if (mode === 'guest') return T.statusTxt || '…';
   if (T.state === 'chase') return 'JAGT GERADE JEMANDEN!';
-  if (T.state === 'rush') return T.huntT > 0 ? 'riecht eine Vape – rennt hin!' : 'rast los!';
+  if (T.state === 'rush') return T.huntT > 0 ? 'jagt jemanden!' : T.rushWhy === 'vape' ? 'riecht eine Vape – rennt hin!' : T.rushWhy === 'alarm' ? 'hat etwas bemerkt – kommt nachschauen!' : 'rast los!';
+  if (T.alarm && T.state === 'patrol') return 'ist alarmiert – sucht die Gegend ab';
   if (T.state === 'search') return 'sucht jemanden …';
   if (T.guarding && !(T.guardBreak > 0)) return 'bewacht sein Lehrerzimmer';
   if (T.task) return (T.atTask && T.wait > 0 ? '' : 'unterwegs → ') + T.task.name + ' (' + FLOOR_NAME[T.task.f] + ')';
@@ -3319,7 +3368,7 @@ function completeTask(P, id, extra) {
   renderShared();
 }
 function taskEffect(P, id, extra) {
-  if (id === 'robo') huntBy('kuschel', P, 180, 'Mein Roboter! Na warte!');
+  if (id === 'robo') { const R0 = ROBOT && ROBOT.f === P.f && ROBOT.x !== undefined ? ROBOT : { x: P.px, z: P.pz }; alarmAt('kuschel', P.f, R0.x, R0.z, 'Mein Roboter! Was war das?!', P); }
   if (id === 'maus') { MAUS.pending = true; MAUS.by = P; }
   if (id === 'buch') {
     // gefälscht: ein Eintrag weniger – aber der Direktor merkt es nach 15 Sekunden
@@ -3328,6 +3377,69 @@ function taskEffect(P, id, extra) {
   }
   if (id === 'tafel') huntBy('glatze', P, 60, 'Sooo … wer hat da an meine Tafel geschrieben?!');
   if (id === 'heiz') huntBy('wart', P, 120, 'Wer hat an meiner Heizung gedreht?!');
+}
+// Alarm: der Lehrer läuft zur Stelle (Roboter / Maus), sucht dort, bleibt dann eine Weile in der Gegend –
+// schneller und mit weiterem Blick (nicht durch Wände). Wer ihm entkommt, ist ihn los.
+const ALARM_SECS = 150;
+function alarmAt(type, f, x, z, line, P) {
+  const T = teachers.find(t => t.type === type); if (!T) return;
+  if (!T.alarm) T.baseMul = T.speedMul;
+  T.alarm = { f, x, z, t: ALARM_SECS };
+  T.speedMul = (T.baseMul || T.speedMul) * 1.3;
+  T.huntT = 0; T.huntP = null;
+  if (T.state !== 'chase') { T.state = 'rush'; T.rushWhy = 'alarm'; T.rushF = f; T.lx = x; T.lz = z; T.path = null; T.stairK = null; T.via = null; T.atTask = false; T.goal = null; }
+  if (P && line) withP(P, () => say(T, line, line));
+  for (const Q of local()) withP(Q, () => toast(`⚠️ ${TT[type].name} hat etwas bemerkt und kommt nachschauen – dort ist er jetzt eine Weile schneller und sieht weiter!`));
+}
+function alarmTick(T, dt) {
+  if (!T.alarm) return;
+  T.alarm.t -= dt;
+  if (T.alarm.t <= 0) { T.alarm = null; T.speedMul = T.baseMul || T.speedMul; T.goal = null; }
+}
+// alarmiert, aber niemand zu sehen: in der Nähe der Stelle hin und her gehen
+function alarmPatrol(T, tt, dt) {
+  const A = T.alarm;
+  if (T.f !== A.f) { T.state = 'rush'; T.rushWhy = 'alarm'; T.rushF = A.f; T.lx = A.x; T.lz = A.z; T.path = null; T.stairK = null; T.via = null; return; }
+  if (T.goal == null) {
+    const F = Fl[T.f], k0 = cellAt(A.x, A.z), seen = new Map([[k0, 0]]), q = [k0], c = [];
+    for (let h = 0; h < q.length; h++) {
+      const k = q[h], dd = seen.get(k);
+      if (dd >= 2 && !isWC(F, k) && F.type[k] !== STAIR && F.type[k] !== ELEV && !blockedAt(F, cx(k), cz(k), .45)) c.push(k);
+      if (dd >= 6) continue;
+      for (let d = 0; d < 4; d++) { const n = passable(F, k, d, tWide(T)); if (n >= 0 && !seen.has(n)) { seen.set(n, dd + 1); q.push(n); } }
+    }
+    T.goal = c.length ? pick(c) : k0;
+  }
+  if (moveTeacher(T, cx(T.goal), cz(T.goal), tt.patrol * 1.25 * T.speedMul, dt)) { T.goal = null; T.wait = 1.2 + rnd() * 2; T.atTask = false; }
+}
+// Vape benutzt: der Direktor riecht es und läuft zu der Stelle (nicht hinter dir her)
+function directorSmell(f, x, z, P) {
+  const D = teachers.find(t => t.type === 'direktor'); if (!D || D.state === 'chase') return;
+  D.huntT = 0; D.huntP = null; D.state = 'rush'; D.rushWhy = 'vape'; D.rushF = f; D.lx = x; D.lz = z; D.path = null; D.stairK = null; D.via = null; D.atTask = false;
+  for (const Q of local()) if (Q !== P) withP(Q, () => toast(`💨 ${P ? P.name : 'Jemand'} hat gevapt – der Direktor riecht es und kommt zu der Stelle!`));
+}
+// Items ablegen
+let dropN = 0;
+function placeDropped(id, type, f, x, z) {
+  if (items.some(o => o.id === id)) return;
+  const obj = itemModel(type, Math.random); obj.position.set(x, 0, z); Fl[f].group.add(obj);
+  items.push({ id, type, f, x, z, obj });
+}
+function dropItem(i) {
+  const it = inventory[i]; ME.dropMode = 0; if (!it) return;
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  let x = px + fx * .55, z = pz + fz * .55;
+  if (blockedAt(cur, x, z, .1)) { x = px; z = pz; }
+  inventory.splice(i, 1); renderInv();
+  const id = `d-${myKey || 'L' + local().indexOf(ME)}-${Date.now() % 1e7}-${dropN++}`;
+  placeDropped(id, it, cur.f, x, z);
+  if (mode === 'host' || mode === 'guest') netSend({ t: 'drop', id, ty: it, f: cur.f, x: +x.toFixed(2), z: +z.toFixed(2) });
+  noiseHit(.06, 0, 'lowpass', 900, .08); toast(`${ITEM[it].icon} ${ITEM[it].name} abgelegt.`);
+}
+function startDrop() {
+  if (!inventory.length) { toast('Du hast nichts zum Ablegen.'); return; }
+  if (inventory.length === 1) { dropItem(0); return; }
+  ME.dropMode = ME.dropMode > 0 ? 0 : 4;
 }
 // ein Lehrer jagt einen Spieler für eine bestimmte Zeit – egal wo er ist
 function huntBy(type, P, secs, line) {
@@ -3339,7 +3451,7 @@ function huntBy(type, P, secs, line) {
 
 /* ---- Aufgabe 1: Maus im KÜ-Saal (der Roller merkt es bei „Mäuse zählen“) ---- */
 let MAUS = { pending: false, by: null, pc: null };
-/* ---- Aufgabe 2: Roboter im Robotik-Labor gegen die Wand fahren (Kuschelwetter jagt dich) ---- */
+/* ---- Aufgabe 2: Roboter im Robotik-Labor gegen die Wand fahren (Kuschelwetter kommt nachschauen) ---- */
 let ROBOT = null, TPROPS = {};
 // Aufgaben, bei denen man ein paar Sekunden stillhalten muss
 const HOLDS = { buch: [4, '📕 Klassenbuch fälschen'], tafel: [3, '✏️ An die Tafel schreiben'], heiz: [3, '🔥 Heizung aufdrehen'] };
@@ -3830,15 +3942,15 @@ const overlayOpen = () => !overlay.classList.contains('hidden');
 function hideOverlay() { overlay.classList.add('hidden'); }
 function lock() { try { const p = renderer.domElement.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 const fullBtn = id => `<button id="${id}" class="secondary">⛶ Vollbild: ${fsPref ? 'an' : 'aus'}</button>`;
-const STORY = 'Nachts in der HTL Eisenstadt. Sechs Lehrer sind noch im Haus – und sie wollen euch erwischen. Jeder Fang bringt <b>dir</b> einen <b>Klassenbucheintrag</b> – bei 3 fliegst du von der Schule. Der <b>Direktor</b> gibt dir einen extra für jede Vape, die du dabeihast. Im Team spielt der andere weiter. Vapes (in jedem WC) löschen beim Benutzen einen Eintrag – aber dann ist der Direktor 1 Minute hinter dir her. WCs, Lift und der Security-Raum im Keller brauchen die Schlüsselkarte aus der <b>Direktion</b>. Jeder hat seine eigenen <b>Aufgaben</b> – erledigt ihr alle, ist das Level geschafft. Ins Klo traut sich kein Lehrer. Die Lehrer haben ihre eigenen Aufgaben im ganzen Haus – manchmal lassen sie dich laufen, weil sie woanders hinmüssen. Wer rausfliegt, bleibt draußen: Seine Sachen landen im Lehrerzimmer des Lehrers, der ihn erwischt hat – Mitspieler holen ihn zurück, indem sie den Schulverweis von dort in den Schredder vor der Garderobe bei der Direktion werfen. Selten und wertvoll: Wer Teile aus dem <b>Robotik-Labor</b>, dem <b>Hangar</b> und dem <b>KÜ-Saal</b> in der <b>Schmiede</b> zusammenbaut, bekommt das <b>Lehrer-Radar</b>: alle 10 Sekunden zeigt eine Welle auf der Minimap, wo die Lehrer sind. An den <b>Automaten</b> kauft ihr mit gefundenen Münzen Energydrinks, Batterien, Kreide und Vapes. Wer alle Aufgaben erledigt hat, repariert das <b>Flugzeug im Hangar</b> und haut damit ab!';
+const STORY = 'Nachts in der HTL Eisenstadt. Sechs Lehrer sind noch im Haus – und sie wollen euch erwischen. Jeder Fang bringt <b>dir</b> einen <b>Klassenbucheintrag</b> – bei 3 fliegst du von der Schule. Der <b>Direktor</b> gibt dir einen extra für jede Vape, die du dabeihast. Im Team spielt der andere weiter. Vapes (in jedem WC) löschen beim Benutzen einen Eintrag – aber der Direktor riecht das und kommt zu der Stelle. Danach ist die Vape leer. WCs, Lift und der Security-Raum im Keller brauchen die Schlüsselkarte aus der <b>Direktion</b>. Jeder hat seine eigenen <b>Aufgaben</b> – erledigt ihr alle, ist das Level geschafft. Ins Klo traut sich kein Lehrer. Die Lehrer haben ihre eigenen Aufgaben im ganzen Haus – manchmal lassen sie dich laufen, weil sie woanders hinmüssen. Wer rausfliegt, bleibt draußen: Seine Sachen landen im Lehrerzimmer des Lehrers, der ihn erwischt hat – Mitspieler holen ihn zurück, indem sie den Schulverweis von dort in den Schredder vor der Garderobe bei der Direktion werfen. Selten und wertvoll: Wer Teile aus dem <b>Robotik-Labor</b>, dem <b>Hangar</b> und dem <b>KÜ-Saal</b> in der <b>Schmiede</b> zusammenbaut, bekommt das <b>Lehrer-Radar</b>: alle 10 Sekunden zeigt eine Welle auf der Minimap, wo die Lehrer sind. An den <b>Automaten</b> kauft ihr mit gefundenen Münzen Energydrinks, Batterien, Kreide und Vapes. Wer alle Aufgaben erledigt hat, repariert das <b>Flugzeug im Hangar</b> und haut damit ab!';
 function helpHtml(kind) {
   const single = `<h3>Steuerung</h3><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen · <kbd>Shift</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus umsehen<br>
-    <kbd>E</kbd> aufheben / Spind / Plan / Tür auf &amp; zu / Lift · <kbd>G</kbd> durchs Schlüsselloch schauen · <kbd>1</kbd>–<kbd>6</kbd> Item · <kbd>F</kbd> Lampe · <kbd>M</kbd> Karte · <kbd>P</kbd> Pause`;
+    <kbd>C</kbd> ducken · <kbd>X</kbd> Item ablegen · <kbd>E</kbd> aufheben / Spindtür / Plan / Tür auf &amp; zu / Lift · <kbd>G</kbd> durchs Schlüsselloch schauen · <kbd>1</kbd>–<kbd>6</kbd> Item · <kbd>F</kbd> Lampe · <kbd>M</kbd> Karte · <kbd>P</kbd> Pause`;
   const split = `<h3>🟠 Spieler 1 (links)</h3><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen · Maus oder <kbd>Q</kbd>/<kbd>R</kbd> drehen · <kbd>Shift links</kbd> laufen · <kbd>Leertaste</kbd> springen ·
-    <kbd>E</kbd> benutzen / Tür · <kbd>G</kbd> Schlüsselloch · <kbd>F</kbd> Lampe · <kbd>1</kbd>–<kbd>6</kbd> Items
+    <kbd>E</kbd> benutzen / Tür · <kbd>G</kbd> Schlüsselloch · <kbd>F</kbd> Lampe · <kbd>C</kbd> ducken · <kbd>X</kbd> ablegen · <kbd>1</kbd>–<kbd>6</kbd> Items
     <h3>🔵 Spieler 2 (rechts)</h3><kbd>↑</kbd><kbd>↓</kbd> gehen · <kbd>←</kbd><kbd>→</kbd> drehen · <kbd>,</kbd><kbd>.</kbd> seitwärts · <kbd>Shift rechts</kbd> laufen · <kbd>Strg rechts</kbd> springen ·
-    <kbd>Enter</kbd> benutzen / Tür · <kbd>K</kbd> Schlüsselloch · <kbd>L</kbd> Lampe · <kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd><kbd>ß</kbd><kbd>´</kbd> Items (oder Ziffernblock 1–6)`;
-  const pad = `<h3>🎮 Gamepad</h3>Linker Stick gehen · rechter Stick schauen · <b>A</b> springen · <b>X</b> benutzen · <b>Y</b> Lampe · <b>LB</b> Schlüsselloch · <b>B</b>/<b>LT</b> laufen · Steuerkreuz Items 1–4 · <b>Start</b> Pause.
+    <kbd>Enter</kbd> benutzen / Tür · <kbd>K</kbd> Schlüsselloch · <kbd>L</kbd> Lampe · <kbd>-</kbd> ducken · <kbd>#</kbd> ablegen · <kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd><kbd>ß</kbd><kbd>´</kbd> Items (oder Ziffernblock 1–6)`;
+  const pad = `<h3>🎮 Gamepad</h3>Linker Stick gehen · rechter Stick schauen · <b>A</b> springen · <b>X</b> benutzen · <b>Y</b> Lampe · <b>LB</b> Schlüsselloch · <b>RB</b> ducken · <b>Back</b> ablegen · <b>B</b>/<b>LT</b> laufen · Steuerkreuz Items 1–4 · <b>Start</b> Pause.
     ${kind === 'split' ? 'Ein Gamepad gehört Spieler 2, zwei Gamepads teilen sich beide.' : ''}`;
   return `<div class="help">${kind === 'split' ? split : single}${pad}</div>`;
 }
@@ -4450,7 +4562,7 @@ function netTick() {
   const L = local()[0]; if (!L) return;
   if (++netStN % 15 === 0) sendMine();
   netSend({ t: 'p', k: myKey, f: L.f, x: +L.px.toFixed(2), z: +L.pz.toFixed(2), yw: +L.yaw.toFixed(3), pt: +L.pitch.toFixed(3), y: +(L.jumpY + L.stairY).toFixed(2),
-    h: L.hidden ? 1 : 0, l: +L.fl.val.toFixed(2), sp: L.sprinting ? 1 : 0, wk: L.walking ? 1 : 0, j: L.onGround ? 0 : 1, pk: L.peek ? 1 : 0, ex: L.expelled ? 1 : 0 });
+    h: L.hidden ? 1 : 0, l: +L.fl.val.toFixed(2), sp: L.sprinting ? 1 : 0, wk: L.walking ? 1 : 0, j: L.onGround ? 0 : 1, pk: L.peek ? 1 : 0, ex: L.expelled ? 1 : 0, cr: (L.crouchA || 0) > .5 ? 1 : 0, hs: hideId(L) });
   if (mode === 'host') netSend({ t: 'T', e: +elapsed.toFixed(1), ps: psOut(),
     d: teachers.map(T => [T.f, +T.x.toFixed(2), +T.z.toFixed(2), +T.dir.toFixed(2), T.state === 'patrol' && T.atTask && T.wait > 0 ? 'work' : T.state, +(T.moving || 0).toFixed(1), teacherStatus(T), T.onFoot ? 1 : 0]) });
 }
@@ -4538,7 +4650,8 @@ function onNet(m, c) {
       const R = S; if (!R || R.ctrl === 'local') return;
       if (R.f !== m.f || R.tx === undefined || Math.hypot(R.px - m.x, R.pz - m.z) > 4) { R.px = m.x; R.pz = m.z; }
       R.f = m.f; R.tx = m.x; R.tz = m.z; R.yaw = m.yw; R.pitch = m.pt; R.ry = m.y; R.hidden = !!m.h; R.fl.val = m.l;
-      R.sprinting = !!m.sp; R.walking = !!m.wk; R.air = !!m.j; R.peek = m.pk ? 1 : null;
+      R.sprinting = !!m.sp; R.walking = !!m.wk; R.air = !!m.j; R.peek = m.pk ? 1 : null; R.crouchA = m.cr ? 1 : 0;
+      { const was = R.hiddenIn; R.hiddenIn = m.h ? hideById(Fl[m.f], m.hs) : null; if (mode === 'host' && R.hiddenIn && !was) withP(R, onHideStart); }
       R.online = true; R.active = !R.expelled && !m.ex; R.posLevel = level;
       relay();
       break;
@@ -4619,14 +4732,16 @@ function onNet(m, c) {
       break;
     }
     case 'pick': if (mode === 'host') hostPick(m.id, S); break;
-    case 'vape': if (mode === 'host' && S) { if (S.entries > 0) S.entries--; directorHunt(S); } break;
+    case 'vape': if (mode === 'host' && S) { if (S.entries > 0) S.entries--; directorSmell(m.f ?? S.f, m.x ?? S.px, m.z ?? S.pz, S); } break;
+    case 'drop': placeDropped(m.id, m.ty, m.f, m.x, m.z); relay(); break;
+    case 'lk': { const F = Fl[m.f], L = F && F.lockerDoors && F.lockerDoors[m.i]; if (L) setLockerDoor(L, !!m.o, true); relay(); break; }
     case 'door': { const F = Fl[m.f], dr = F && F.doors && F.doors[m.i]; if (dr) setDoor(dr, !!m.o, true); relay(); break; }
     case 'say': { const T = teachers.find(o => o.type === m.k), P = local()[0]; if (T && P) withP(P, () => say(T, m.a, m.b)); } break;
     case 'caught': {
       if (mode !== 'guest') return;
       const P = local()[0], T = teachers.find(o => o.type === m.k) || teachers[0];
       killer = T; victim = P; victimOut = m.out || null; deadT = 0; state = 'caught'; scream();
-      withP(P, () => { if (planOpen) closePlan(); if (peek) stopPeek(); if (hidden) { hidden = false; $('locker').style.display = 'none'; hiddenIn = null; } $('flash').style.opacity = .85; $('prompt').style.display = 'none'; });
+      withP(P, () => { if (planOpen) closePlan(); if (peek) stopPeek(); if (hidden) pullOut(); $('flash').style.opacity = .85; $('prompt').style.display = 'none'; });
       break;
     }
     case 'exp': {   // jemand anderes wurde verwiesen (den eigenen Verweis erfährt man über 'caught')
@@ -4657,7 +4772,7 @@ function hostPick(id, S) {
 }
 function remoteCaught(P, T) {   // läuft am Host, wenn ein Lehrer einen Gast erwischt (Spielerwerte = die des Gasts)
   if (T.type === 'wart' && MOWER.holder === P) mountWart(T);
-  const add = T.type === 'direktor' ? 1 + inventory.filter(v => v === 'vape').length : 1;
+  const add = T.type === 'direktor' ? 1 + inventory.filter(v => v === 'vape' || v === 'vapeLeer').length : 1;
   entries = Math.min(3, entries + add);
   const out = entries >= 3 ? (T.type === 'direktor' ? 'direktor' : 'entries') : null;
   graceT = 5;
@@ -4669,21 +4784,22 @@ function remoteCaught(P, T) {   // läuft am Host, wenn ein Lehrer einen Gast er
 }
 
 /* ---------- Eingabe ---------- */
-function catchPlayer(T) {
+function catchPlayer(T, force) {
   if (state !== 'play' || graceT > 0) return;
   if (isWC(cur, cellAt(px, pz))) return;
-  if (hidden) return;                                       // im Spind bist du sicher
+  if (hidden && !force) return;                             // im Versteck bist du sicher – außer er hat gesehen, wie du hinein bist
+  if (hidden && hiddenIn && hiddenIn.kind === 'locker') setLockerDoor(hiddenIn, true);
   if (T.type === 'wart' && MOWER.holder === ME) mountWart(T);   // er holt sich seinen Mäher
   ME.repairT = null; ME.hold = null; if (ME.shopOpen) closeShop(ME);
   if (ROBOT && ROBOT.driver === ME) { ROBOT.driver = null; ME.drive = false; }
   if (ME.ctrl === 'remote') { remoteCaught(ME, T); return; }
   if (planOpen) closePlan();
   if (peek) stopPeek();
-  if (hidden) { hidden = false; $('locker').style.display = 'none'; px = hiddenIn.x + hiddenIn.fx * .5; pz = hiddenIn.z + hiddenIn.fz * .5; hiddenIn = null; }
+  if (hidden) pullOut();
   killer = T; victim = ME; deadT = 0; stairY = 0; jumpY = 0;
   scream(); $('flash').style.opacity = .85; $('prompt').style.display = 'none';
   // Direktor: 1 Eintrag plus 1 für jede Vape, die du dabeihast (0 Vapes → 1, 1 Vape → 2, 2 Vapes → 3)
-  const add = T.type === 'direktor' ? 1 + inventory.filter(v => v === 'vape').length : 1;
+  const add = T.type === 'direktor' ? 1 + inventory.filter(v => v === 'vape' || v === 'vapeLeer').length : 1;
   ME.lastAdd = add; entries = Math.min(3, entries + add); renderPlayerHud();
   victimOut = entries >= 3 ? (T.type === 'direktor' ? 'direktor' : 'entries') : null;
   state = 'caught';
@@ -4698,7 +4814,6 @@ document.addEventListener('pointerlockchange', () => {
 document.addEventListener('mousemove', e => {
   if (!locked || state !== 'play' || overlayOpen()) return;
   const P = local().find(p => p.kb && p.kb.mouse); if (!P || P.planOpen || P.expelled || P.camView != null || P.codeOpen) return;
-  if (P.hidden && P.hiddenIn) { P.yaw = hideLook(P.hiddenIn, P.yaw - e.movementX * .0022); P.pitch = clamp(P.pitch - e.movementY * .0022, -.7, .7); return; }
   if (P.peek) { P.peekYaw = clamp(P.peekYaw - e.movementX * .0018, -.55, .55); P.pitch = clamp(P.pitch - e.movementY * .0018, -.35, .35); return; }
   P.yaw -= e.movementX * .0022; P.pitch = clamp(P.pitch - e.movementY * .0022, -1.2, 1.2);
 });
@@ -4740,6 +4855,8 @@ function handleKey(P, code) {
   else if (has(b.use)) action(P, 'use');
   else if (has(b.jump)) action(P, 'jump');
   else if (has(b.peek)) action(P, 'peek');
+  else if (has(b.crouch)) action(P, 'crouch');
+  else if (has(b.drop)) action(P, 'drop');
   else { const n = b.items.findIndex(a => a.includes(code)); if (n >= 0) action(P, 'item', n); }
 }
 function action(P, a, n) {
@@ -4750,9 +4867,11 @@ function action(P, a, n) {
     if (peek) { if (a === 'peek' || a === 'use') stopPeek(); return; }
     if (a === 'lamp') { click(); fl.user = !fl.user; if (fl.user && fl.battery <= 0) toast('Klick … nichts. Die Batterie ist leer.'); }
     else if (a === 'use') { if (planOpen) closePlan(); else interact(); }
-    else if (a === 'jump') { if (onGround && !hidden && stunT <= 0 && !transitioning && !ME.mowMode && !ME.drive) { vy = 5.8; onGround = false; } }   // ~1,3 m hoch – reicht auch für Labor- und Werkbänke
+    else if (a === 'jump') { if (onGround && !hidden && !ME.crouch && stunT <= 0 && !transitioning && !ME.mowMode && !ME.drive) { vy = 5.8; onGround = false; } }   // ~1,3 m hoch – reicht auch für Labor- und Werkbänke
     else if (a === 'peek') { if (nearTask() === 'mower') { takeMower(ME, 'carry'); toast('🚜 Du trägst den Rasenmähroboter (langsam). [E] abstellen'); } else startPeek(); }
-    else if (a === 'item') useItem(n);
+    else if (a === 'crouch') toggleCrouch();
+    else if (a === 'drop') startDrop();
+    else if (a === 'item') { if (ME.dropMode > 0) dropItem(n); else useItem(n); }
   });
 }
 /* ---------- Türen & Schlüsselloch ---------- */
@@ -4806,12 +4925,96 @@ function readInput(P) {
     if (edge(2)) action(P, 'use');
     if (edge(3)) action(P, 'lamp');
     if (edge(4)) action(P, P.peek ? 'use' : 'peek');
+    if (edge(5) || edge(11)) action(P, 'crouch');
+    if (edge(8)) action(P, 'drop');
     [12, 13, 14, 15].forEach((bi, n) => { if (edge(bi)) action(P, 'item', n); });
     if (edge(9)) { if (overlayOpen()) { if (state === 'pause') resume(); } else openPause(); }
   }
   return { f: clamp(f, -1, 1), s: clamp(s, -1, 1), turn, lookY, run };
 }
 
+/* ---------- Ducken & Verstecken (dynamisch) ----------
+   [C] ducken: langsamer, leiser, tiefer. Unter einem Tisch geduckt = versteckt.
+   Im Spind mit geschlossener Tür = versteckt. Sieht ein Lehrer, wie du dich versteckst, holt er dich trotzdem. */
+const lockerInside = (L, x, z) => { const dx = x - L.x, dz = z - L.z, a = dx * L.tx + dz * L.tz, b = dx * L.fx + dz * L.fz; return Math.abs(a) < LK.W / 2 - .06 && b < LK.D / 2 - .04 && b > -LK.D / 2; };
+const tableAt = (F, x, z, r) => (F.tables || []).find(T => x + r > T.x0 && x - r < T.x1 && z + r > T.z0 && z - r < T.z1) || null;
+// Wo bin ich gerade versteckt? (Tisch: geduckt und ganz darunter · Spind: drin und Tür zu)
+function hideSpotAt(F, x, z, crA) {
+  if (crA > .75) for (const T of F.tables || []) if (x > T.x0 + .1 && x < T.x1 - .1 && z > T.z0 + .1 && z < T.z1 - .1) return T;
+  for (const L of F.lockerDoors || []) if (Math.abs(L.ang) < .2 && Math.hypot(L.x - x, L.z - z) < .6 && lockerInside(L, x, z)) return L;
+  return null;
+}
+const hideId = P => P.hiddenIn ? (P.hiddenIn.kind === 'table' ? 't' : 'l') + P.hiddenIn.idx : '';
+const hideById = (F, s) => !F || !s ? null : (s[0] === 't' ? F.tables : F.lockerDoors)[+s.slice(1)] || null;
+function setLockerDoor(L, open, fromNet) {
+  if (!L || L.open === open) return;
+  if (!open) for (const P of players) if (P.ctrl === 'local' && P.f === L.F.f) {   // beim Zuziehen: ganz rein oder ganz raus
+    const dx = P.px - L.x, dz = P.pz - L.z, a = dx * L.tx + dz * L.tz, b = dx * L.fx + dz * L.fz;
+    if (Math.abs(a) < LK.W / 2 + .2 && b > -LK.D / 2 && b < LK.D / 2 + .4) {
+      const nb2 = b < LK.D / 2 - .12 ? Math.min(b, -.03) : LK.D / 2 + .38, na = b < LK.D / 2 - .12 ? clamp(a, -.05, .05) : a;
+      P.px = L.x + L.tx * na + L.fx * nb2; P.pz = L.z + L.tz * na + L.fz * nb2;
+      if (P === ME) { px = P.px; pz = P.pz; }
+    }
+  }
+  L.open = open; doorSound(L, open);
+  if (!fromNet && (mode === 'host' || mode === 'guest')) netSend({ t: 'lk', f: L.F.f, i: L.idx, o: open ? 1 : 0 });
+}
+function toggleCrouch() {
+  if (ME.mowMode || ME.drive || transitioning) return;
+  if (ME.crouch) {
+    if (tableAt(cur, px, pz, R - .05)) { toast('Über dir ist ein Tisch – erst darunter hervorkriechen.'); return; }
+    ME.crouch = false;
+  } else ME.crouch = true;
+  noiseHit(.04, 0, 'lowpass', 500, .04);
+}
+// Versteck beginnt: Hat ein Lehrer das gesehen? Dann merkt er sich das Versteck.
+function onHideStart() {
+  for (const T of teachers) {
+    if (T.f !== cur.f) continue;
+    const dx = px - T.x, dz = pz - T.z, d = Math.hypot(dx, dz);
+    const saw = (T.state === 'chase' && T.lastTarget === ME && T.lost < .7 && d < 12) || canSee(T, d, dx, dz, true);
+    if (saw) { T.sawHide = hiddenIn; T.state = 'chase'; T.lastTarget = ME; T.lx = px; T.lz = pz; T.lost = 0; T.chaseT = 0; T.patience = Math.max(T.patience || 0, 14); T.atTask = false; }
+  }
+}
+// Erwischt im Versteck: Spind aufreißen bzw. unter dem Tisch hervorziehen
+function pullOut() {
+  const L = hiddenIn; hidden = false; hiddenIn = null; ME.crouch = false; ME.crouchA = 0;
+  if (!L) return;
+  if (L.kind === 'locker') { if (!L.open) setLockerDoor(L, true); px = L.x + L.fx * (LK.D / 2 + .45); pz = L.z + L.fz * (LK.D / 2 + .45); return; }
+  out: for (const dd of [.6, 1, 1.4, 1.8]) for (const a of [0, .8, -.8, 1.6, -1.6, 2.4, -2.4, 3.14]) {
+    const x = px - Math.sin(yaw + a) * dd, z = pz - Math.cos(yaw + a) * dd;
+    if (!blockedAt(cur, x, z, R) && !tableAt(cur, x, z, R)) { px = x; pz = z; break out; }
+  }
+}
+// Stelle, an die der Lehrer zum Versteck geht
+function hideApproach(L, T) {
+  if (L.kind === 'locker') return [L.x + L.fx * (LK.D / 2 + .55), L.z + L.fz * (LK.D / 2 + .55)];
+  return [clamp(T.x, L.x0 - .55, L.x1 + .55), clamp(T.z, L.z0 - .55, L.z1 + .55)];
+}
+// Umgebung absuchen: ein paar erreichbare Stellen rund um die letzte bekannte Position (Verstecke zuerst)
+function searchSpots(T) {
+  const F = Fl[T.f], k0 = cellAt(T.lx, T.lz); if (k0 < 0 || F.type[k0] === NONE) return [];
+  const seen = new Map([[k0, 0]]), q = [k0], cand = [];
+  for (let h = 0; h < q.length; h++) {
+    const k = q[h], dd = seen.get(k);
+    if (dd > 0 && !isWC(F, k) && F.type[k] !== STAIR && F.type[k] !== ELEV) cand.push(k);
+    if (dd >= 3) continue;
+    for (let d = 0; d < 4; d++) { const n = passable(F, k, d); if (n >= 0 && !seen.has(n)) { seen.set(n, dd + 1); q.push(n); } }
+  }
+  const hideCells = new Set([...(F.lockerDoors || []), ...(F.tables || [])].map(h => cellAt(h.x, h.z)));
+  const score = new Map(cand.map(k => [k, (hideCells.has(k) ? 1 : 0) + rnd() * .9]));
+  cand.sort((a, b) => score.get(b) - score.get(a));
+  const n = 3 + ((rnd() * 2) | 0), pts = [];
+  for (const k of cand) {
+    if (pts.length >= n) break;
+    let x = cx(k) + (rnd() - .5) * 1.2, z = cz(k) + (rnd() - .5) * 1.2;
+    if (blockedAt(F, x, z, .45)) { x = cx(k); z = cz(k); if (blockedAt(F, x, z, .45)) continue; }
+    pts.push([x, z]);
+  }
+  const out = []; let ox = T.lx, oz = T.lz;                                         // immer zur nächstgelegenen Stelle
+  while (pts.length) { let bi = 0, bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - ox, p[1] - oz); if (d < bd) { bd = d; bi = i; } }); const p = pts.splice(bi, 1)[0]; out.push(p); ox = p[0]; oz = p[1]; }
+  return out;
+}
 /* ---------- Spind, Plan, Lift ---------- */
 // Im Spind umschauen: Blick bleibt grob nach vorne (durch die Lüftungsschlitze), max. ~70° zur Seite
 function hideLook(L, y) {
@@ -4821,17 +5024,16 @@ function hideLook(L, y) {
   return base + clamp(d, -1.2, 1.2);
 }
 function findLocker() {
-  if (hidden || transitioning) return null;
+  if (transitioning) return null;
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
-  let best = null, bd = 1.25;
-  for (const L of cur.lockers) {
-    if (L.table) { const d = Math.hypot(L.x - px, L.z - pz) - .35; if (jumpY < .1 && d < bd) { bd = d; best = L; } continue; }
-    const ax = L.x + L.fx * .45, az = L.z + L.fz * .45, d = Math.hypot(ax - px, az - pz);
-    if (d < bd && (fx * -L.fx + fz * -L.fz) > .3) { bd = d; best = L; }
+  let best = null, bd = 1.45;
+  for (const L of cur.lockerDoors || []) {
+    if (lockerInside(L, px, pz)) return L;                                   // von innen: immer die eigene Tür
+    const ax = L.x + L.fx * LK.D / 2, az = L.z + L.fz * LK.D / 2, dx = ax - px, dz = az - pz, d = Math.hypot(dx, dz);
+    if (d < bd && d > .05 && (dx * fx + dz * fz) / d > .5) { bd = d; best = L; }
   }
   return best;
-}
-function findPlan() {
+}function findPlan() {
   if (hidden || transitioning) return null;
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
   for (const p of cur.plans || []) if (Math.hypot(p.x - px, p.z - pz) < 1.5 && (fx * -p.fx + fz * -p.fz) > .4) return p;
@@ -4870,27 +5072,8 @@ function nearTask() {
   return null;
 }
 function interact() {
-  if (hidden) {
-    const L = hiddenIn;
-    hidden = false; hiddenIn = null; $('locker').style.display = 'none'; clank();
-    if (L.table) {
-      // unter dem Tisch hervorkriechen – bevorzugt in Blickrichtung
-      out: for (const dd of [1.2, 1.6]) for (const a of [0, .8, -.8, 1.6, -1.6, 2.4, -2.4, 3.14]) {
-        const x = L.x - Math.sin(yaw + a) * dd, z = L.z - Math.cos(yaw + a) * dd;
-        if (!blockedAt(cur, x, z, R)) { px = x; pz = z; break out; }
-      }
-    } else { const x = L.x + L.fx * .75, z = L.z + L.fz * .75; if (!blockedAt(cur, x, z, R)) { px = x; pz = z; } }
-    return;
-  }
   if (nearIt) { pickUp(nearIt); return; }
-  if (nearLocker) {
-    hidden = true; hiddenIn = nearLocker; $('locker').style.display = 'block'; $('locker').classList.toggle('under', !!nearLocker.table); clank();
-    if (!nearLocker.table) yaw = Math.atan2(-nearLocker.fx, -nearLocker.fz); pitch = 0;
-    for (const T of teachers) if (T.f === cur.f && T.state === 'chase' && T.lost < .8 && Math.hypot(T.x - px, T.z - pz) < 9) T.sawHide = nearLocker;
-    toast(nearLocker.table ? 'Du versteckst dich unter dem Tisch – hier kriegt dich kein Lehrer. Zum Rauskommen nochmal benutzen' : 'Du versteckst dich im Spind – hier kriegt dich kein Lehrer. Zum Verlassen nochmal benutzen');
-    return;
-  }
-  if (!nearIt) { const fo = findForge(); if (fo && !ME.radar && ME.parts.length >= 3) { craftRadar(); return; } }
+  if (nearLocker) { setLockerDoor(nearLocker, !nearLocker.open); return; }  if (!nearIt) { const fo = findForge(); if (fo && !ME.radar && ME.parts.length >= 3) { craftRadar(); return; } }
   if (!nearIt && ME.carry.length && findShredder()) { shred(); return; }
   // Aufgaben
   if (ME.drive) { ME.drive = false; if (ROBOT) ROBOT.driver = null; return; }
@@ -5120,7 +5303,7 @@ const PORTRAIT_TEXT = {
   kuschel: 'Groß und dick. In seiner Nähe flackert deine Taschenlampe. Ruft „ETE Kuschelwetter!“, wenn er dich sieht. Startet im Robotik-Labor.',
   kue: 'Ein ganz normaler Typ – mit einer riesigen KÜ-Zeichnung in der Hand. Startet im KÜ-Saal im 2. Stock.',
   roller: 'Füllt 3/4 des Gangs aus, passt durch keine Tür und nimmt nur den Aufzug. Startet im KÜ-Saal. Rollt auf dich zu: „Du hast eine Maus ausgesteckt, dich überroll ich!“',
-  direktor: 'Klein, dick, schwebt durch die Gänge. Startet in der Direktion. „Sie waren das!“ Seine roten Augen leuchten im Dunkeln – man sieht sie schon von weitem. Benutzt du eine Vape, riecht er das: egal wo er ist, läuft er 1 Minute lang zu dir. Erwischt er dich, gibt es einen Eintrag – und einen extra für jede Vape, die du dabeihast.',
+  direktor: 'Klein, dick, schwebt durch die Gänge. Startet in der Direktion. „Sie waren das!“ Seine roten Augen leuchten im Dunkeln – man sieht sie schon von weitem. Benutzt du eine Vape, riecht er das: egal wo er ist, läuft er zu der Stelle. Erwischt er dich, gibt es einen Eintrag – und einen extra für jede Vape, die du dabeihast.',
 };
 function portrait(type) {
   if (!pScene) {
@@ -5156,8 +5339,7 @@ function portrait(type) {
 const clock = new THREE.Clock(), fwd = new THREE.Vector3(), tmpV = new THREE.Vector3();
 function updatePlayer(dt, t, inp) {
   justLanded = false;
-  graceT = Math.max(0, graceT - dt); stunT = Math.max(0, stunT - dt); boostT = Math.max(0, boostT - dt);
-  if (inp && hidden && hiddenIn) { yaw = hideLook(hiddenIn, yaw + inp.turn * 2.4 * dt); pitch = clamp(pitch + inp.lookY * 1.8 * dt, -.7, .7); }
+  graceT = Math.max(0, graceT - dt); stunT = Math.max(0, stunT - dt); boostT = Math.max(0, boostT - dt); if (ME.dropMode > 0) ME.dropMode -= dt;
   if (ME.drive) { updateRobot(dt, inp); sprinting = walking = false; inp = null; }
   // Aufgabe mit Stillhalten (Klassenbuch, Tafel, Heizung)
   if (ME.hold) {
@@ -5173,29 +5355,32 @@ function updatePlayer(dt, t, inp) {
       inp = null;
     }
   }
-  if (inp && !transitioning && !hidden && !peek && stunT <= 0 && !planOpen && ME.camView == null && !ME.codeOpen && !ME.shopOpen) {
+  if (inp && !transitioning && !peek && stunT <= 0 && !planOpen && ME.camView == null && !ME.codeOpen && !ME.shopOpen) {
     yaw += inp.turn * 2.4 * dt; pitch = clamp(pitch + inp.lookY * 1.8 * dt, -1.2, 1.2);
     let f = inp.f, s = inp.s;
     const len = Math.hypot(f, s), mag = Math.min(1, len);
-    sprinting = inp.run && len > .1 && !ME.mowMode && (boostT > 0 || (stamina > .02 && !(stamina < .25 && !sprinting)));
+    sprinting = inp.run && len > .1 && !ME.mowMode && !ME.crouch && (boostT > 0 || (stamina > .02 && !(stamina < .25 && !sprinting)));
     walking = len > .1;
     if (walking) {
       f /= len; s /= len;
-      const sp = (ME.mowMode === 'ride' ? 6.0 : ME.mowMode === 'carry' ? 2.0 : sprinting ? 5.7 : 3.2) * dt * mag, sn = Math.sin(yaw), cs = Math.cos(yaw);
+      const sp = (ME.mowMode === 'ride' ? 6.0 : ME.mowMode === 'carry' ? 2.0 : sprinting ? 5.7 : ME.crouch ? 1.6 : 3.2) * dt * mag, sn = Math.sin(yaw), cs = Math.cos(yaw);
       const dx = (-sn * f + cs * s) * sp, dz = (-cs * f - sn * s) * sp;
       const noStair = (x, z) => ME.mowMode !== 'ride' || cur.type[cellAt(x, z)] !== STAIR;   // mit dem Mäher keine Stiegen
-      if (!blockedAt(cur, px + dx, pz, R, jumpY) && noStair(px + dx, pz)) px += dx;
-      if (!blockedAt(cur, px, pz + dz, R, jumpY) && noStair(px, pz + dz)) pz += dz;
+      const crB = (ME.crouchA || 0) > .6;
+      if (!blockedAt(cur, px + dx, pz, R, jumpY, crB) && noStair(px + dx, pz)) px += dx;
+      if (!blockedAt(cur, px, pz + dz, R, jumpY, crB) && noStair(px, pz + dz)) pz += dz;
       if (ME.mowMode === 'ride') sprinting = true;   // laut – Lehrer hören dich
       // pro Schritt (0,8 m gehen / 1,1 m sprinten) wächst bob um π
       const st0 = Math.floor(bob / Math.PI);
       bob += sp / (sprinting ? 1.1 : .8) * Math.PI;
-      if (onGround && Math.floor(bob / Math.PI) !== st0) thud(sprinting ? .07 : .035, 0, sprinting ? 210 : 170);
+      if (onGround && Math.floor(bob / Math.PI) !== st0) thud(sprinting ? .07 : ME.crouch ? .012 : .035, 0, sprinting ? 210 : 170);
     }
     if (boostT <= 0) stamina = sprinting && !ME.mowMode ? Math.max(0, stamina - dt * .2) : Math.min(1, stamina + dt * .13);
     bobAmp += ((walking && onGround ? (sprinting ? 1.6 : 1) : 0) - bobAmp) * Math.min(1, dt * 8);
     stairCheck();
   } else { sprinting = walking = false; }
+  ME.crouchA = (ME.crouchA || 0) + ((ME.crouch ? 1 : 0) - (ME.crouchA || 0)) * Math.min(1, dt * 9);
+  { const wasHidden = hidden; hiddenIn = state === 'play' ? hideSpotAt(cur, px, pz, ME.crouchA) : null; hidden = !!hiddenIn; if (hidden && !wasHidden) onHideStart(); }
   const ground = surfaceAt(cur, px, pz, R, jumpY);
   if (jumpY > ground + .001 || vy > 0) {
     vy -= 13 * dt; jumpY += vy * dt; onGround = false;
@@ -5213,9 +5398,10 @@ function postPlayer(t) {
   const pr = $('prompt'), kb = ME.kb, useKey = kb && !kb.mouse ? 'Enter' : 'E';
   const show = txt => { pr.textContent = txt; pr.style.display = 'block'; };
   if (ME.camView != null || ME.codeOpen) pr.style.display = 'none';
-  else if (hidden) show(hiddenIn && hiddenIn.table ? `[${useKey}] Unter dem Tisch hervorkommen` : `[${useKey}] Spind verlassen`);
+  else if (ME.dropMode > 0) show(`📦 Welches Item ablegen? Taste ${kb && !kb.mouse ? '7 – ´' : '1 – 6'} · [${kb && !kb.mouse ? '#' : 'X'}] abbrechen`);
+  else if (nearLocker) show(`[${useKey}] Spind ${nearLocker.open ? 'zuziehen' : 'öffnen'}${hidden ? ' · 🫣 du bist versteckt' : nearLocker.open && lockerInside(nearLocker, px, pz) ? ' – dann bist du versteckt' : ''}`);
+  else if (hidden) show('🫣 Versteckt unter dem Tisch');
   else if (nearIt) show(`[${useKey}] ${ITEM[nearIt.type].icon} ${itemLabel(nearIt)} aufheben`);
-  else if (nearLocker) show(nearLocker.table ? `[${useKey}] Unter dem Tisch verstecken` : `[${useKey}] Im Spind verstecken`);
   else if (ME.hold) show(`${ME.hold.label} … ${Math.round(ME.hold.t / ME.hold.dur * 100)} % – nicht bewegen!`);
   else if (HOLDS[nearTask()]) show(`[${useKey}] ${HOLDS[nearTask()][1]} (${HOLDS[nearTask()][0]} s stillhalten)`);
   else if (ME.repairT != null) show(`🔧 Reparieren … ${Math.round(ME.repairT / 6 * 100)} % – nicht bewegen!`);
@@ -5233,6 +5419,7 @@ function postPlayer(t) {
   else if (nearPlan && !planOpen) show(`[${useKey}] 🗺️ Plan ansehen`);
   else if (nearDr && !peek) { const pk = kb && !kb.mouse ? 'K' : 'G'; show(nearDr.locked && !nearDr.open && !hasCard ? '🔒 Zugesperrt – Schlüsselkarte aus der Direktion nötig' : nearDr.open ? `[${useKey}] Tür schließen` : `[${useKey}] Tür öffnen · [${pk}] durchs Schlüsselloch schauen`); }
   else if (inElevator()) show(hasCard ? `[${useKey}] Lift → ${FLOOR_LONG[nextElevFloor()]}` : '🔒 Lift – nur mit Schlüsselkarte aus der Direktion');
+  else if (!ME.crouch && tableAt(cur, px, pz, 1.0)) show(`[${kb && !kb.mouse ? '-' : 'C'}] ducken – geduckt unter dem Tisch bist du versteckt`);
   else pr.style.display = 'none';
   const zn = zoneName(cellAt(px, pz));
   if (zn !== lastZone) { lastZone = zn; $('zone').textContent = zn; }
@@ -5249,7 +5436,7 @@ function pickTarget(T) {
   if (!act.length) return null;
   const same = act.filter(P => P.f === T.f);
   if (!same.length) return T.lastTarget && act.includes(T.lastTarget) ? T.lastTarget : act[0];
-  if (T.state === 'chase' && T.lastTarget && same.includes(T.lastTarget) && !T.lastTarget.hidden) return T.lastTarget;
+  if (T.state === 'chase' && T.lastTarget && same.includes(T.lastTarget) && (!T.lastTarget.hidden || (T.sawHide && T.lastTarget.hiddenIn === T.sawHide))) return T.lastTarget;
   let best = same[0], bd = 1e9;
   for (const P of same) { const d = Math.hypot(P.px - T.x, P.pz - T.z) + (P.hidden ? 40 : 0) + (P.graceT > 0 ? 30 : 0); if (d < bd) { bd = d; best = P; } }
   return best;
@@ -5284,11 +5471,11 @@ function updateTeachers(dt, t) {
         if (T.gAway > 6) { T.gAway = 0; moveToFloor(T, G.f); T.x = cx(G.a); T.z = cz(G.a); T.state = 'patrol'; T.path = null; T.goal = null; T.wait = 1; }
       }
       // (Der Glatzkopf teleportiert sich nicht mehr in Klassenzimmer – er geht zu Fuß zu seinen Aufgaben.)
-      if ((T.type === 'kuschel' || T.type === 'kue') && T.f !== cur.f && !G) {
+      if ((T.type === 'kuschel' || T.type === 'kue') && T.f !== cur.f && !G && !T.alarm) {
         T.awayT += dt;
         if (T.awayT > 55) { T.awayT = 0; const ss = stairs.filter(s => cur.type[s.e] !== NONE && cur.type[s.k] === STAIR); if (ss.length) { const s = pick(ss); moveToFloor(T, cur.f); T.x = cx(s.e); T.z = cz(s.e); T.state = 'patrol'; T.path = null; T.goal = null; pickTask(T, false, true); } }
       } else if (T.type !== 'roller' && T.type !== 'wart') T.awayT = 0;
-      if (T.type === 'roller' && !G) {          // der Schulwart verlässt den Keller nie
+      if (T.type === 'roller' && !G && !T.alarm) {          // der Schulwart verlässt den Keller nie
         if (T.f !== cur.f) {
           T.awayT += dt;
           if (T.awayT > 600 && elevator && cur.type[elevator.k] === ELEV) {   // nur sehr selten kommt er mit dem Lift nach
@@ -5370,7 +5557,7 @@ function placeCamera(t) {
   // Kopf: tiefster Punkt beim Auftreten (bob = n·π), höchster dazwischen; seitliches Wiegen über zwei Schritte
   const land = ME.land || 0; ME.land = Math.max(0, land - .012);
   const sway = hidden ? 0 : Math.sin(bob) * .022 * bobAmp;
-  const y = cur.f * FH + EYE + stairY + jumpY - land + (ME.mowMode === 'ride' ? .3 : 0) + (hidden ? -.1 : (Math.abs(Math.sin(bob)) - .7) * .045 * bobAmp);
+  const y = cur.f * FH + EYE + stairY + jumpY - land + (ME.mowMode === 'ride' ? .3 : 0) + - (ME.crouchA || 0) * 1.05 + (Math.abs(Math.sin(bob)) - .7) * .045 * bobAmp;
   if (peek) {
     // Blick durchs Schlüsselloch: Kamera sitzt in der Tür, schaut auf die andere Seite
     const dr = peek, nX = dr.vert ? 1 : 0, nZ = dr.vert ? 0 : 1;
@@ -5380,9 +5567,7 @@ function placeCamera(t) {
     camera.fov = 46;
   } else {
     camera.fov = 72;
-    if (hidden && hiddenIn.table) camera.position.set(hiddenIn.x, cur.f * FH + .5, hiddenIn.z);
-    else if (hidden) camera.position.set(hiddenIn.x + hiddenIn.fx * .05, y, hiddenIn.z + hiddenIn.fz * .05);
-    else camera.position.set(px + Math.cos(yaw) * sway, y, pz - Math.sin(yaw) * sway);
+    camera.position.set(px + Math.cos(yaw) * sway, y, pz - Math.sin(yaw) * sway);
     camera.rotation.set(pitch - land * .25, yaw, stunT > 0 ? Math.sin(t * 20) * .05 : Math.sin(bob) * .006 * bobAmp);
   }
   camera.updateMatrixWorld(); camera.getWorldDirection(fwd);
@@ -5521,7 +5706,7 @@ window.__lab = {
   peace: () => { for (const T of teachers) { T.state = 'patrol'; T.speedMul = 0; T.tpT = 1e9; T.awayT = -1e9; } },
   god: () => players.forEach(P => { P.graceT = 1e9; }),
   items: () => items.map(i => ({ id: i.id, type: i.type, f: i.f, x: +i.x.toFixed(1), z: +i.z.toFixed(1) })),
-  lockers: f => Fl[f].lockers.map(L => ({ x: +L.x.toFixed(2), z: +L.z.toFixed(2), fx: L.fx, fz: L.fz })),
+  lockers: f => Fl[f].lockerDoors.map(L => ({ x: +L.x.toFixed(2), z: +L.z.toFixed(2), fx: L.fx, fz: L.fz, open: L.open })), tables: f => Fl[f].tables.map(T => ({ x: +T.x.toFixed(2), z: +T.z.toFixed(2) })),
   P: i => players[i], T: type => teachers.find(o => o.type === type),
   dbg: s => eval(s), version: () => VERSION, joinOnly: () => JOIN_ONLY, analyse: () => ANALYSE,
   forges: f => Fl[f].forges || [], parts: i => ({ parts: players[i].parts.slice(), radar: players[i].radar }),
