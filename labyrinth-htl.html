@@ -1066,9 +1066,10 @@ function animateDoors(dt) {
       dr.pivot.rotation.y = dr.ang;
     }
     for (const L of F.lockerDoors || []) {
-      const tg = L.open ? L.openAng : 0; if (L.ang === tg) continue;
-      L.ang += (tg - L.ang) * Math.min(1, dt * 8); if (Math.abs(tg - L.ang) < .01) L.ang = tg;
-      L.pivot.rotation.y = L.base + L.sg * L.ang;
+      const tg = L.open ? L.openAng : 0; if (L.ang === tg && !(L.rattle > 0)) continue;
+      if (L.ang !== tg) { L.ang += (tg - L.ang) * Math.min(1, dt * 8); if (Math.abs(tg - L.ang) < .01) L.ang = tg; }
+      let w = 0; if (L.rattle > 0) { L.rattle -= dt; w = Math.max(0, Math.sin(performance.now() * .045)) * .05 * Math.min(1, L.rattle); }   // Tür klappert
+      L.pivot.rotation.y = L.base + L.sg * (L.ang + w);
     }
   }
 }
@@ -1101,6 +1102,8 @@ function barricade(F, B, k, d) {
 }
 
 /* ---------- Möbel ---------- */
+// jede Tischplatte: geduckt kommt man darunter, ganz darunter = versteckt
+function tableCol(F, a, x, z) { a[7] = 1; F.tables.push({ kind: 'table', idx: F.tables.length, x, z, x0: a[0], z0: a[1], x1: a[2], z1: a[3] }); return a; }
 function desk(B, P) {
   put(B, BOX, MT.wood, P, 0, .74, 0, 1.2, .04, .6);
   put(B, BOX, MT.metal, P, -.56, .37, 0, .04, .72, .5);
@@ -1200,7 +1203,7 @@ function teacherDeskBoard(F, B, R) {
   else B.add(BOX, bMat, M((x0 + x1) / 2, 1.55, z0 + pad + .03, Math.min(3.6, x1 - x0 - 1.6), 1.2, .05));
   const tx = A ? x0 + 1.3 : (x0 + x1) / 2 + 1, tz = A ? (z0 + z1) / 2 + 1 : z0 + 1.3;
   const P = M(tx, 0, tz, 1, 1, 1, ry);
-  put(B, BOX, MT.tdesk, P, 0, .75, 0, 1.6, .05, .8); put(B, BOX, MT.tdesk, P, 0, .38, -.38, 1.6, .74, .04); addColR(F, tx, tz, .8, .42, ry, .8);
+  put(B, BOX, MT.tdesk, P, 0, .75, 0, 1.6, .05, .8); put(B, BOX, MT.tdesk, P, 0, .38, -.38, 1.6, .74, .04); tableCol(F, addColR(F, tx, tz, .8, .42, ry, .8), tx, tz);
   chair(B, M(tx + (A ? .6 : 0), 0, tz + (A ? 0 : .6), 1, 1, 1, A ? -Math.PI / 2 : Math.PI), true);
 }
 function furnishRoom(F, B, room) {
@@ -1222,8 +1225,7 @@ function furnishRoom(F, B, room) {
       for (const [lx, lz] of [[-.6, -.38], [.6, -.38], [-.6, .38], [.6, .38]]) put(B, BOX, MT.metal, P, lx, .36, lz, .04, .72, .04);
       put(B, BOX, MT.paper, P, 0, .87, .02, 1.15, .03, .75, 0, -.32);
       put(B, BOX, MT.kueSheet, P, 0, .887, .02, .95, .005, .6, 0, -.32);
-      const tc = addColR(F, x, z, .66, .44, ry, .95); tc[7] = 1;   // geduckt kommt man darunter
-      F.tables.push({ kind: 'table', idx: F.tables.length, x, z, x0: tc[0], z0: tc[1], x1: tc[2], z1: tc[3] });
+      tableCol(F, addColR(F, x, z, .66, .44, ry, .95), x, z);   // geduckt kommt man darunter
       if (rnd() < .7) chair(B, M(x + (R.A ? .75 : 0), 0, z + (R.A ? 0 : .75), 1, 1, 1, ry + (rnd() - .5) * .6));
     }
     const far = room.corLow ? bHi - .13 : bLo + .13, [wx, wz] = XZ((aLo + aHi) / 2, far);
@@ -1238,7 +1240,8 @@ function furnishRoom(F, B, room) {
     if (!room.stash && (room.kind === 'robotik' || (room.kind === 'class' && F.f === 1))) { room.stash = [x, z]; continue; }
     if (lab) {
       const P = M(x, 0, z, 1, 1, 1, ry);
-      put(B, BOX, MT.table, P, 0, .9, 0, 2.2, .06, .8); put(B, BOX, MT.machineDark, P, 0, .44, 0, 2.1, .88, .7);
+      put(B, BOX, MT.table, P, 0, .9, 0, 2.2, .06, .8);
+      for (const [lx, lz] of [[-1.03, -.35], [1.03, -.35], [-1.03, .35], [1.03, .35]]) put(B, BOX, MT.machineDark, P, lx, .44, lz, .06, .88, .06);
       if (room.kind === 'robotik') {
         const r = rnd() * 6;
         put(B, CYL, MT.machineDark, P, -.4, 1.0, 0, .3, .1, .3);
@@ -1252,13 +1255,13 @@ function furnishRoom(F, B, room) {
       } else if (room.kind === 'mech') {
         put(B, BOX, MT.metal, P, -.5, 1.0, 0, .3, .14, .25); put(B, BOX, MT.machine, P, .5, 1.1, 0, .5, .35, .4);
       } else { put(B, BOX, MT.metal, P, .7, .97, -.2, .35, .08, .3); put(B, CYL, MT.metal, P, .7, 1.15, -.32, .04, .3, .04); }
-      addColR(F, x, z, 1.1, .42, ry, .95);
+      tableCol(F, addColR(F, x, z, 1.1, .42, ry, .95), x, z);
       if (rnd() < .5) chair(B, M(x + (R.A ? .7 : 0), 0, z + (R.A ? 0 : .7), 1, 1, 1, ry + (rnd() - .5)));
       continue;
     }
     const tipped = rnd() < .1;
     const P = tipped ? M(x, .3, z, 1, 1, 1, ry + rnd(), 0, Math.PI / 2) : M(x, 0, z, 1, 1, 1, ry + (rnd() - .5) * .12);
-    desk(B, P); if (!tipped) addColR(F, x, z, .62, .32, ry, .78);
+    desk(B, P); if (!tipped) tableCol(F, addColR(F, x, z, .62, .32, ry, .78), x, z);
     const cxo = R.A ? .55 : 0, czo = R.A ? 0 : .55;
     if (rnd() < .2) chair(B, M(x + cxo * 1.5 + (rnd() - .5) * .4, .22, z + czo * 1.5 + (rnd() - .5) * .4, 1, 1, 1, rnd() * 6, Math.PI / 2));
     else chair(B, M(x + cxo, 0, z + czo, 1, 1, 1, ry + (rnd() - .5) * .3));
@@ -1279,9 +1282,10 @@ const MX = {
 const nearDoor = (room, x, z, r) => (room.doors || []).some(([k, d]) => { const [mx, mz] = edgeMid(k, d); return Math.hypot(mx - x, mz - z) < r; });
 function shopItem(F, B, P, t, x, z, ry, idx) {
   if (t === 'bench') {
-    put(B, BOX, MT.wood, P, 0, .88, 0, 2, .08, .8); put(B, BOX, MT.machineDark, P, 0, .42, 0, 1.9, .84, .7);
+    put(B, BOX, MT.wood, P, 0, .88, 0, 2, .08, .8);
+    for (const [lx, lz] of [[-.93, -.35], [.93, -.35], [-.93, .35], [.93, .35]]) put(B, BOX, MT.machineDark, P, lx, .42, lz, .06, .84, .06);
     put(B, BOX, MT.metal, P, .7, .98, .25, .22, .14, .18); put(B, BOX, MT.tool, P, -.4, .95, .05, .3, .05, .08, rnd());
-    addColR(F, x, z, 1, .42, ry, .93);
+    tableCol(F, addColR(F, x, z, 1, .42, ry, .93), x, z);
   } else if (t === 'drill') {
     put(B, BOX, MT.machine, P, 0, .05, 0, .6, .1, .5); put(B, CYL, MT.metal, P, 0, .85, -.15, .09, 1.6, .09);
     put(B, BOX, MT.machine, P, 0, 1.55, 0, .35, .35, .55); put(B, BOX, MT.metal, P, 0, .85, .05, .4, .04, .35);
@@ -1342,7 +1346,7 @@ function furnishEDV(F, B, room, R) {
   const { aLo, aHi, bLo, bHi, XZ, ry } = R;
   for (let a = aLo + 2.6; a < aHi - .7; a += 1.9) for (let b = bLo + 1.2; b < bHi - 1.0; b += 1.6) {
     const [x, z] = XZ(a, b), P = M(x, 0, z, 1, 1, 1, ry);
-    desk(B, P); addColR(F, x, z, .62, .32, ry, .78);
+    desk(B, P); tableCol(F, addColR(F, x, z, .62, .32, ry, .78), x, z);
     put(B, BOX, MT.machineDark, P, 0, 1.0, -.18, .55, .36, .04); put(B, PLANE, rnd() < .25 ? MT.machineDark : MX.screen, P, 0, 1.0, -.157, .5, .3, 1);
     put(B, BOX, MT.machineDark, P, 0, .8, -.18, .06, .1, .06); put(B, BOX, MT.machineDark, P, 0, .77, .1, .4, .02, .14);
     chair(B, M(x + (R.A ? .55 : 0), 0, z + (R.A ? 0 : .55), 1, 1, 1, ry + (rnd() - .5) * .5));
@@ -1369,7 +1373,7 @@ function furnishDirektion(F, B, room, R) {
   put(B, BOX, MX.exec, P, 0, .78, 0, 2.2, .07, 1.0); put(B, BOX, MX.exec, P, -.85, .38, 0, .45, .76, .9); put(B, BOX, MX.exec, P, .85, .38, 0, .45, .76, .9);
   put(B, BOX, MT.machineDark, P, -.5, .98, -.1, .45, .3, .04); put(B, PLANE, MX.screen, P, -.5, .98, -.077, .4, .25, 1);
   put(B, BOX, MX.leather, P, 0, .5, .75, .6, .12, .6); put(B, BOX, MX.leather, P, 0, .95, 1.02, .6, .9, .1);
-  addColC(F, xm, dz, 1.12, .55);
+  tableCol(F, addColC(F, xm, dz, 1.12, .55, .82), xm, dz);
   B.add(BOX, MX.frameGold, M(xm, 1.9, z1 - TW / 2 - .03, 1.0, 1.2, .04));
   for (let z = z0 + 1.5; z < z1 - 3.5; z += 2.2) {
     const P2 = M(x1 - .45, 0, z, 1, 1, 1, Math.PI / 2); shopItem(F, B, P2, 'shelf', x1 - .45, z, Math.PI / 2, 0);
@@ -1407,7 +1411,7 @@ function furnishStage(F, B, room, R) {
     const x = cx(k), z = cz(k);
     if (x > sx0 - 1.2 && x < sx1 + 1.2 && z > sz0 - 1.2 && z < sz1 + 1.2) continue;
     if (nearDoor(room, x, z, 2.1)) continue;
-    put(B, CYL, MT.table, null, x, .74, z, 1.3, .05, 1.3); put(B, CYL, MT.metal, null, x, .37, z, .1, .72, .1); addColC(F, x, z, .66, .66, .77);
+    put(B, CYL, MT.table, null, x, .74, z, 1.3, .05, 1.3); for (let q = 0; q < 4; q++) put(B, CYL, MT.metal, null, x + Math.cos(q * 1.571 + .785) * .5, .37, z + Math.sin(q * 1.571 + .785) * .5, .05, .72, .05); tableCol(F, addColC(F, x, z, .66, .66, .77), x, z);
     for (let c = 0; c < 4; c++) {
       const a = c * Math.PI / 2 + (rnd() - .5) * .4;
       if (rnd() < .15) chair(B, M(x + Math.sin(a) * 1.3, .22, z + Math.cos(a) * 1.3, 1, 1, 1, rnd() * 6, Math.PI / 2), true);
@@ -1599,8 +1603,8 @@ function furnishSaal(F, B) {
     if (stageCells.has(k) || rnd() < .15) continue;
     if (F.saalDoor && k === F.saalDoor.k) continue;
     const x = cx(k), z = cz(k);
-    put(B, CYL, MT.table, null, x, .74, z, 1.3, .05, 1.3); put(B, CYL, MT.metal, null, x, .37, z, .1, .72, .1);
-    addColC(F, x, z, .66, .66, .77);
+    put(B, CYL, MT.table, null, x, .74, z, 1.3, .05, 1.3); for (let q = 0; q < 4; q++) put(B, CYL, MT.metal, null, x + Math.cos(q * 1.571 + .785) * .5, .37, z + Math.sin(q * 1.571 + .785) * .5, .05, .72, .05);
+    tableCol(F, addColC(F, x, z, .66, .66, .77), x, z);
     for (let c = 0; c < 4; c++) {
       const a = c * Math.PI / 2 + (rnd() - .5) * .4;
       if (rnd() < .15) chair(B, M(x + Math.sin(a) * 1.3, .22, z + Math.cos(a) * 1.3, 1, 1, 1, rnd() * 6, Math.PI / 2), true);
@@ -2326,9 +2330,15 @@ function updateTeacher(T, dt, t) {
     if (T.chaseT > (T.patience || 15) && (!T.guarding || T.guardBreak > 0) && !hidden && !T.alarm) leaveForTask(T);
     else if (hidden) {
       if (T.sawHide && T.sawHide === hiddenIn) {
-        // er hat gesehen, wo du dich versteckt hast: Spind aufreißen / unter den Tisch greifen
+        // er hat gesehen, wo du dich versteckt hast: Tisch → hervorziehen, Spind → nur rütteln
         const [ax, az] = hideApproach(hiddenIn, T);
-        if (moveTeacher(T, ax, az, chaseV, dt) || Math.hypot(ax - T.x, az - T.z) < .9) { T.sawHide = null; say(T, 'Hab ich dich!', 'Hab ich dich!'); catchPlayer(T, true); }
+        if (moveTeacher(T, ax, az, chaseV, dt) || Math.hypot(ax - T.x, az - T.z) < .9) {
+          T.sawHide = null;
+          if (hiddenIn.kind === 'locker') {          // im Spind bist du sicher: er rüttelt nur und sucht dann in der Nähe
+            rattleLocker(hiddenIn); say(T, 'Ich weiß genau, dass du da drin bist …', 'Ich weiß genau, dass du da drin bist …');
+            T.state = 'search'; T.searchT = 7; T.lx = ax; T.lz = az; T.path = null; T.spotsKey = null;
+          } else { say(T, 'Hab ich dich!', 'Hab ich dich!'); catchPlayer(T, true); }   // unter dem Tisch zieht er dich hervor
+        }
       } else { T.sawHide = null; T.state = 'search'; T.searchT = 7; T.path = null; }   // aus den Augen verloren: dort suchen, wo er dich zuletzt gesehen hat
     } else if (T.lost > 4) { T.state = 'search'; T.searchT = 7; T.path = null; }
     else {
@@ -3044,8 +3054,7 @@ function stashTable(F, x, z) {
   mesh(BOX, STASH_M.top, 0, .76, 0, 1.5, .06, .85, g);
   for (const [lx, lz] of [[-.68, -.36], [.68, -.36], [-.68, .36], [.68, .36]]) mesh(BOX, STASH_M.leg, lx, .37, lz, .05, .74, .05, g);
   mesh(PLANE, STASH_M.sign, 0, .87, -.33, .44, .16, 1, g, -.3);
-  const tc = addCol(F, x - .75, z - .43, x + .75, z + .43, .8); tc[7] = 1;
-  F.tables.push({ kind: 'table', idx: F.tables.length, x, z, x0: tc[0], z0: tc[1], x1: tc[2], z1: tc[3] });
+  tableCol(F, addCol(F, x - .75, z - .43, x + .75, z + .43, .8), x, z);
 }
 // zwei Felder vor der Tür, zwischen denen der Lehrer auf und ab geht
 function guardCells(F, doors, cells) {
@@ -4734,6 +4743,7 @@ function onNet(m, c) {
     case 'pick': if (mode === 'host') hostPick(m.id, S); break;
     case 'vape': if (mode === 'host' && S) { if (S.entries > 0) S.entries--; directorSmell(m.f ?? S.f, m.x ?? S.px, m.z ?? S.pz, S); } break;
     case 'drop': placeDropped(m.id, m.ty, m.f, m.x, m.z); relay(); break;
+    case 'lr': { const F = Fl[m.f], L = F && F.lockerDoors && F.lockerDoors[m.i]; if (L) rattleLocker(L, true); relay(); break; }
     case 'lk': { const F = Fl[m.f], L = F && F.lockerDoors && F.lockerDoors[m.i]; if (L) setLockerDoor(L, !!m.o, true); relay(); break; }
     case 'door': { const F = Fl[m.f], dr = F && F.doors && F.doors[m.i]; if (dr) setDoor(dr, !!m.o, true); relay(); break; }
     case 'say': { const T = teachers.find(o => o.type === m.k), P = local()[0]; if (T && P) withP(P, () => say(T, m.a, m.b)); } break;
@@ -4946,6 +4956,10 @@ function hideSpotAt(F, x, z, crA) {
 }
 const hideId = P => P.hiddenIn ? (P.hiddenIn.kind === 'table' ? 't' : 'l') + P.hiddenIn.idx : '';
 const hideById = (F, s) => !F || !s ? null : (s[0] === 't' ? F.tables : F.lockerDoors)[+s.slice(1)] || null;
+function rattleLocker(L, fromNet) {
+  L.rattle = 1.4; clank(); setTimeout(clank, 350); setTimeout(clank, 700);
+  if (!fromNet && (mode === 'host' || mode === 'guest')) netSend({ t: 'lr', f: L.F.f, i: L.idx });
+}
 function setLockerDoor(L, open, fromNet) {
   if (!L || L.open === open) return;
   if (!open) for (const P of players) if (P.ctrl === 'local' && P.f === L.F.f) {   // beim Zuziehen: ganz rein oder ganz raus
@@ -5419,7 +5433,7 @@ function postPlayer(t) {
   else if (nearPlan && !planOpen) show(`[${useKey}] 🗺️ Plan ansehen`);
   else if (nearDr && !peek) { const pk = kb && !kb.mouse ? 'K' : 'G'; show(nearDr.locked && !nearDr.open && !hasCard ? '🔒 Zugesperrt – Schlüsselkarte aus der Direktion nötig' : nearDr.open ? `[${useKey}] Tür schließen` : `[${useKey}] Tür öffnen · [${pk}] durchs Schlüsselloch schauen`); }
   else if (inElevator()) show(hasCard ? `[${useKey}] Lift → ${FLOOR_LONG[nextElevFloor()]}` : '🔒 Lift – nur mit Schlüsselkarte aus der Direktion');
-  else if (!ME.crouch && tableAt(cur, px, pz, 1.0)) show(`[${kb && !kb.mouse ? '-' : 'C'}] ducken – geduckt unter dem Tisch bist du versteckt`);
+  else if (!ME.crouch && tableAt(cur, px, pz, 1.0) && teachers.some(T => T.f === cur.f && Math.hypot(T.x - px, T.z - pz) < 18)) show(`[${kb && !kb.mouse ? '-' : 'C'}] ducken – geduckt unter dem Tisch bist du versteckt`);
   else pr.style.display = 'none';
   const zn = zoneName(cellAt(px, pz));
   if (zn !== lastZone) { lastZone = zn; $('zone').textContent = zn; }
