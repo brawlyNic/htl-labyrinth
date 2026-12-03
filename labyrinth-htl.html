@@ -215,6 +215,7 @@ const HTL_IN = (() => { try { return window.HTL_JOIN || null; } catch (e) { retu
 const JOIN_ONLY = !!(HTL_IN && HTL_IN.only);   // Nur-Beitreten: kein eigenes Spiel starten
 // Map-Analyse: keine Lehrer, alles hell beleuchtet, Stockwerk per Bild↑/Bild↓ wechseln
 const ANALYSE = (() => { try { return /[?&]analyse\b/i.test(location.search) || /analyse/i.test(location.hash) || !!(HTL_IN && HTL_IN.analyse); } catch (e) { return false; } })();
+const ALL_TASKS = (() => { try { return /[?&]alleAufgaben\b/i.test(location.search); } catch (e) { return false; } })();
 if (ANALYSE) { document.title = 'HTL Labyrinth – Map-Analyse'; document.body.classList.add('analyse'); }
 const SRC = (() => {
   let s = null;
@@ -3380,8 +3381,8 @@ function tasksFor(P) {
   let h = levelSeed | 0; for (const ch of keyOf(P)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
   const r = seeded(h), ids = PTASKS.map(t => t.id);
   const pickN = (lvl, n) => { const a = ids.filter(id => taskLevel(id) === lvl); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-  // Map-Analyse: gleich alle Aufgaben auf einmal
-  P.ptasks = ANALYSE ? ids : [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)]; P.taskSeed = levelSeed; if (!P.pdone) P.pdone = [];
+  // ?alleAufgaben (z. B. aus labyrinth-htl-analyse.html): gleich alle Aufgaben auf einmal
+  P.ptasks = ALL_TASKS ? ids : [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)]; P.taskSeed = levelSeed; if (!P.pdone) P.pdone = [];
   return P.ptasks;
 }
 const hasOpenTask = (P, id) => !!P && tasksFor(P).includes(id) && !(P.pdone || []).includes(id);
