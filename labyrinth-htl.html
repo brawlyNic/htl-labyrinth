@@ -1394,8 +1394,10 @@ function furnishDirektion(F, B, room, R) {
     const P2 = M(x1 - .45, 0, z, 1, 1, 1, Math.PI / 2); shopItem(F, B, P2, 'shelf', x1 - .45, z, Math.PI / 2, 0);
   }
   const mz = (z0 + z1) / 2 - 2;
-  put(B, BOX, MX.exec, null, xm - .6, .74, mz, 1.1, .06, 2.6); put(B, BOX, MX.exec, null, xm - .6, .37, mz, .2, .72, 1.8); addColC(F, xm - .6, mz, .58, 1.32);
+  if (z1 - z0 >= 7) {   // Konferenztisch nur, wenn die Direktion groß genug ist (sonst stünde er im Gang)
+  put(B, BOX, MX.exec, null, xm - .6, .74, mz, 1.1, .06, 2.6); for (const s of [-1, 1]) put(B, BOX, MX.exec, null, xm - .6, .37, mz + s * 1.2, .9, .72, .08); tableCol(F, addColC(F, xm - .6, mz, .58, 1.32, .8), xm - .6, mz);   // Konferenztisch: Füße an den Enden, darunter ist Platz
   for (let i = 0; i < 3; i++) for (const s of [-1, 1]) chair(B, M(xm - .6 + s * .85, 0, mz - .8 + i * .8, 1, 1, 1, s * Math.PI / 2), true);
+  }
   for (const [px, pz] of [[x0 + .6, z1 - .6], [x1 - .6, z0 + .6]]) { put(B, CYL, MT.pot, null, px, .25, pz, .5, .5, .5); put(B, ICO, MT.plant, null, px, .9, pz, .9, 1.1, .9, rnd()); addColC(F, px, pz, .3, .3); }
 }
 function furnishStage(F, B, room, R) {
@@ -2356,14 +2358,14 @@ function updateTeacher(T, dt, t) {
     if (T.chaseT > (T.patience || 15) && (!T.guarding || T.guardBreak > 0) && !hidden && !T.alarm) leaveForTask(T);
     else if (hidden) {
       if (T.sawHide && T.sawHide === hiddenIn) {
-        // er hat gesehen, wo du dich versteckt hast: Tisch → hervorziehen, Spind → nur rütteln
+        // er hat gesehen, wo du dich versteckt hast – im Spind und unter jedem Tisch bist du trotzdem sicher:
+        // er rüttelt am Spind bzw. klopft auf den Tisch und sucht dann in der Nähe weiter
         const [ax, az] = hideApproach(hiddenIn, T);
         if (moveTeacher(T, ax, az, chaseV, dt) || Math.hypot(ax - T.x, az - T.z) < .9) {
           T.sawHide = null;
-          if (hiddenIn.kind === 'locker') {          // im Spind bist du sicher: er rüttelt nur und sucht dann in der Nähe
-            rattleLocker(hiddenIn); say(T, 'Ich weiß genau, dass du da drin bist …', 'Ich weiß genau, dass du da drin bist …');
-            T.state = 'search'; T.searchT = 7; T.lx = ax; T.lz = az; T.path = null; T.spotsKey = null;
-          } else { say(T, 'Hab ich dich!', 'Hab ich dich!'); catchPlayer(T, true); }   // unter dem Tisch zieht er dich hervor
+          if (hiddenIn.kind === 'locker') { rattleLocker(hiddenIn); say(T, 'Ich weiß genau, dass du da drin bist …', 'Ich weiß genau, dass du da drin bist …'); }
+          else { thud(.12, 0, 260); setTimeout(() => thud(.12, 0, 260), 260); say(T, 'Komm sofort da unten raus!', 'Komm sofort da unten raus!'); }
+          T.state = 'search'; T.searchT = 7; T.lx = ax; T.lz = az; T.path = null; T.spotsKey = null;
         }
       } else { T.sawHide = null; T.state = 'search'; T.searchT = 7; T.path = null; }   // aus den Augen verloren: dort suchen, wo er dich zuletzt gesehen hat
     } else if (T.lost > 4) { T.state = 'search'; T.searchT = 7; T.path = null; }
@@ -3378,7 +3380,8 @@ function tasksFor(P) {
   let h = levelSeed | 0; for (const ch of keyOf(P)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
   const r = seeded(h), ids = PTASKS.map(t => t.id);
   const pickN = (lvl, n) => { const a = ids.filter(id => taskLevel(id) === lvl); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-  P.ptasks = [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)]; P.taskSeed = levelSeed; if (!P.pdone) P.pdone = [];
+  // Map-Analyse: gleich alle Aufgaben auf einmal
+  P.ptasks = ANALYSE ? ids : [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)]; P.taskSeed = levelSeed; if (!P.pdone) P.pdone = [];
   return P.ptasks;
 }
 const hasOpenTask = (P, id) => !!P && tasksFor(P).includes(id) && !(P.pdone || []).includes(id);
@@ -4846,7 +4849,7 @@ function remoteCaught(P, T) {   // läuft am Host, wenn ein Lehrer einen Gast er
 function catchPlayer(T, force) {
   if (state !== 'play' || graceT > 0) return;
   if (isWC(cur, cellAt(px, pz))) return;
-  if (hidden && !force) return;                             // im Versteck bist du sicher – außer er hat gesehen, wie du hinein bist
+  if (hidden && !force) return;                             // im Spind und unter Tischen bist du immer sicher
   if (hidden && hiddenIn && hiddenIn.kind === 'locker') setLockerDoor(hiddenIn, true);
   if (T.type === 'wart' && MOWER.holder === ME) mountWart(T);   // er holt sich seinen Mäher
   ME.repairT = null; ME.hold = null; if (ME.shopOpen) closeShop(ME);
