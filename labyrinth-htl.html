@@ -253,10 +253,10 @@ const PLAN = [
   '    KKK      qqqq              hhhhhhhh   ',
   '   aaaaaaaaaPqqqq              hhhhhhhh   ',
   '   aaaaaaaaaaqqqq              hhhhhhhh   ',
-  '   aaaaaaaaaaaaa        WWWWWW hh>hhhhh   ',
-  '   aaaaaaaaaaaaa        WWWWWW   pp..eeee ',
-  '   aaaaaaaaaaaaaO       WWWWWW   uu..eeee ',
-  '   aaaaaaaaaaaaaOQQ     WWWWWW     ..ffff ',
+  '   aaaaaaaaaaaaaOOOOOQ  WWWWWW hh>hhhhh   ',
+  '   aaaaaaaaaaaaaOOOOQQ  WWWWWW   pp..eeee ',
+  '   aaaaaaaaaaaaaOOOQQQ  WWWWWW   uu..eeee ',
+  '   aaaaaaaaaaaaaOOQQQQ  WWWWWW     ..ffff ',
   '...................^........       ..ffff ',
   '.....................................gggg ',
   '  BBBB...v.v...HHHHH   11..EEE  445..gggg ',
@@ -277,7 +277,7 @@ const PLAN = [
   '  AAbb##SSSSDDVV       rr..tt      90     ',
 ];
 const ROOMS = {
-  K: ['Cafeteria', 'cafe'], q: ['Vortragssaal', 'vortrag'], P: ['Regieraum', 'store'], O: ['Lager', 'store'], Q: ['Lager', 'store'],
+  K: ['Cafeteria', 'cafe'], q: ['Vortragssaal', 'vortrag'], P: ['Regieraum', 'store'], O: ['PC-Raum', 'edv'], Q: ['PC-Raum', 'edv'],   // zwei PC-Räume, getrennt durch eine schräge Wand mit Tür
   W: ['Windkanal', 'mech'], B: ['Bibliothek', 'bib'], G: ['Große Garderobe', 'garderobe'], H: ['Große Garderobe', 'garderobe'],
   L: ['Großes Lehrerzimmer', 'lz'], A: ['Abteilungsvorstand', 'av'], b: ['Abteilungsvorstand', 'av'], V: ['Abteilungsvorstand', 'av'],
   S: ['Sekretariat', 'sekr'], D: ['Direktion', 'direktion'], Z: ['Schulärztin', 'arzt'],
@@ -294,7 +294,7 @@ const ROOMS = {
 };
 // Türen [Spalte, Zeile, Richtung] – Richtung 0 = rechts, 1 = links, 2 = unten, 3 = oben
 const DOORS = [
-  [5, 1, 2], [12, 2, 2], [13, 3, 2], [15, 7, 0], [17, 7, 2], [26, 7, 2],
+  [5, 1, 2], [12, 2, 2], [13, 3, 2], [15, 7, 0], [17, 7, 2], [20, 7, 2], [26, 7, 2],
   [5, 11, 0], [5, 15, 0], [5, 19, 0], [5, 23, 0], [3, 25, 3], [4, 25, 3], [9, 25, 3], [12, 25, 3], [14, 25, 3], [15, 23, 2],
   [8, 14, 1], [8, 16, 1], [18, 10, 3], [18, 20, 2], [6, 23, 2], [7, 23, 2],
   [24, 10, 0], [24, 11, 0], [24, 12, 0], [24, 14, 0], [24, 16, 0], [24, 19, 0],
@@ -671,203 +671,312 @@ function generate() {
 }
 
 /* =====================================================================
-   3D-MODELLE DER SCHULEINRICHTUNG (Poly Pizza, Liste & Lizenzen unter „Steuerung“)
-   Die Plätze kommen aus dem Raumplaner (Raumzuordnung.json, gleicher Schulplan wie die Karte).
-   Räume mit vielen PCs (KÜ-Säle, PC-Werkstatt) bekommen auf jeden Tisch einen PC und davor einen Stuhl.
+   3D-MODELLE & EINRICHTUNG
+   Modelle: Poly Pizza (Liste & Lizenzen unter „Steuerung“) und Kenney Furniture Kit (CC0).
+   Die Räume werden nach Raumart sinnvoll eingerichtet (wie im Drohnenvideo: Tischreihen zur Tafel,
+   Beamer an der Decke, PCs mit Bürostühlen, Regale an den Wänden …).
    ===================================================================== */
-// [Datei, Art, Maß-Art, Maß, Höhe/Wand-Mitte, Breite, Tiefe]
-//   Art: wall = an der Wand · ceil = an der Decke · desk = auf einem Tisch · pc = PC auf einem Tisch · floor = am Boden
-//        wallfloor = am Boden an der Wand · table = Tisch (darunter kann man sich verstecken) · chair = Stuhl · printer = Kopierer
-const PLAN_MODELS = [
-  ['Deko-Zubehoer/Analog_clock_5gAoMR2YHs3.glb', 'wall', 'max', .35, 2.4],
-  ['Deko-Zubehoer/Clock_31XZ7p2-c1q.glb', 'wall', 'max', .35, 2.4],
-  ['Deko-Zubehoer/Clock_dwZRvbXlAus.glb', 'wall', 'max', .35, 2.4],
-  ['Stuehle/Couch_Small_ZOPP3KzNIk.glb', 'wallfloor', 'h', .85, 0, 1.6, .8],
-  ['Tische/Standing_Desk_uxIo5ge0pw.glb', 'table', 'h', 1.05, 0, 1.4, .7],
-  ['Technik/Desktop_computer_4Q4sEDTCk9X.glb', 'pc', 'h', .48],
-  ['Technik/projector_4oVHZbDvwV8.glb', 'ceil', 'max', .45],
-  ['Tafeln/Whiteboard_cYQOKE7Wd7D.glb', 'wall', 'max', 2.0, 1.5],
-  ['Tafeln/Whiteboard_ZJiCTnor3L.glb', 'wall', 'max', 2.0, 1.5],
-  ['Tafeln/Whiteboard_3H2QAoXoHnC.glb', 'wall', 'max', 2.0, 1.5],
-  ['Tafeln/Whiteboard_tqz30a7IQx.glb', 'wall', 'max', 2.0, 1.5],
-  ['Technik/Computer_2EHvZLax4Y3.glb', 'pc', 'h', .48],
-  ['Technik/projector_screen_dtfi0MpW8a5.glb', 'wall', 'max', 1.9, 2.1],
-  ['Schraenke-Regale/TT_-_A_lot_of_red_lockers_3jGb44V-Ske.glb', 'wallfloor', 'h', 1.9, 0, 2.2, .5],
-  ['Deko-Zubehoer/House_plant_3qh9saogdJd.glb', 'floor', 'h', 1.1, 0, .5, .5],
-  ['Deko-Zubehoer/Fiddle-leaf_Plant_2ag6_uuqsnb.glb', 'floor', 'h', 1.6, 0, .6, .6],
-  ['Deko-Zubehoer/Houseplant_bfLOqIV5uP.glb', 'floor', 'h', .8, 0, .4, .4],
-  ['Deko-Zubehoer/Plant_-_White_Pot_7ig0HcyfT93.glb', 'floor', 'h', .7, 0, .4, .4],
-  ['Schraenke-Regale/Bookshelf_15B0ihXkg3C.glb', 'wallfloor', 'h', 1.9, 0, 1.1, .4],
-  ['Schraenke-Regale/Bookcase_with_Books_tACDGJ4CGW.glb', 'wallfloor', 'h', 2.0, 0, 1.2, .4],
-  ['Deko-Zubehoer/Books_dxt7dETAy9.glb', 'desk', 'max', .3],
-  ['Deko-Zubehoer/Book_Stack_1WggoIFq8tx.glb', 'desk', 'max', .3],
-  ['Tische/Desk_ISpMh81QGq.glb', 'table', 'h', .78, 0, 1.4, .7],
-  ['Werkstatt/Anvil_aTcKrofhCXS.glb', 'floor', 'h', .55, 0, .7, .35],
-  ['Stuehle/Executive_Chair_hW11P9DDXa.glb', 'chair', 'h', 1.15],
-  ['Stuehle/Office_Chair_dCEsSsJJ1Md.glb', 'chair', 'h', 1.0],
-  ['Stuehle/Chair_aB4-AS93Wd7.glb', 'chair', 'h', .9],
-  ['Werkstatt/Makerx27s_Desk_o8tTxLfAJZ.glb', 'table', 'h', .95, 0, 1.6, .8],
-  ['Technik/Gaming_Computer_5cN7W4ufoII.glb', 'pc', 'h', .55],
-  ['Deko-Zubehoer/Globe_2445qv4neDQ.glb', 'desk', 'h', .4],
-  ['Technik/Office_Printer_Copier_bgNnmejxBa-.glb', 'printer', 'h', 1.0],
-  ['Deko-Zubehoer/Pencil_78Vy9pYbJCX.glb', 'desk', 'max', .18],
-  ['Deko-Zubehoer/Simple_Pencil_b03PQ_a7ojX.glb', 'desk', 'max', .18],
-  ['Deko-Zubehoer/Pencil_3Sd2klX0_s4.glb', 'desk', 'max', .18],
-  ['Deko-Zubehoer/Open_Book_FsCIGEfTEs.glb', 'desk', 'max', .35],
-  ['Deko-Zubehoer/Open_Backpack_26m92LMKK4e.glb', 'floor', 'h', .45],
-  ['Deko-Zubehoer/Mug_With_Office_Tool_4jSgnM5WWk.glb', 'desk', 'max', .2],
-  ['Schraenke-Regale/File_Cabinet_9732ObD3OY.glb', 'wallfloor', 'h', 1.3, 0, .5, .6],
-  ['Werkstatt/Forge_2ZnLsJJL4Pe.glb', 'floor', 'h', 1.4, 0, 1.2, 1.0],
-  ['Deko-Zubehoer/Trash_can_0yT-YR5yO4L.glb', 'floor', 'h', .55, 0, .4, .4],
-  ['Deko-Zubehoer/Trash_Can_3n-T6f35rdm.glb', 'floor', 'h', .55, 0, .4, .4],
-];
-const MODEL_CHAIR = PLAN_MODELS.findIndex(m => m[0].includes('Chair_aB4'));
+// Name: [Datei, Maß-Art, …]   'h' = auf Höhe skalieren · 'max' = größte Seite · 'box' = genau Breite × Tiefe × Höhe
+const MODEL_LIB = {
+  clockA: ['Deko-Zubehoer/Analog_clock_5gAoMR2YHs3.glb', 'max', .38], clockB: ['Deko-Zubehoer/Clock_dwZRvbXlAus.glb', 'max', .38],
+  whiteboard: ['Tafeln/Whiteboard_ZJiCTnor3L.glb', 'max', 2.0], projector: ['Technik/projector_4oVHZbDvwV8.glb', 'max', .45],
+  screen: ['Technik/projector_screen_dtfi0MpW8a5.glb', 'max', 1.7], printer: ['Technik/Office_Printer_Copier_bgNnmejxBa-.glb', 'h', 1.0],
+  pcPoly: ['Technik/Computer_2EHvZLax4Y3.glb', 'h', .46], pcTower: ['Technik/Desktop_computer_4Q4sEDTCk9X.glb', 'h', .46], pcGaming: ['Technik/Gaming_Computer_5cN7W4ufoII.glb', 'h', .5],
+  officeChair: ['Stuehle/Office_Chair_dCEsSsJJ1Md.glb', 'h', 1.0], execChair: ['Stuehle/Executive_Chair_hW11P9DDXa.glb', 'h', 1.15], swivel: ['Stuehle/Chair_aB4-AS93Wd7.glb', 'h', .92],
+  plantFiddle: ['Deko-Zubehoer/Fiddle-leaf_Plant_2ag6_uuqsnb.glb', 'h', 1.6], plantHouse: ['Deko-Zubehoer/House_plant_3qh9saogdJd.glb', 'h', 1.1],
+  plantWhite: ['Deko-Zubehoer/Plant_-_White_Pot_7ig0HcyfT93.glb', 'h', .55], houseplant: ['Deko-Zubehoer/Houseplant_bfLOqIV5uP.glb', 'h', .8],
+  bookStack: ['Deko-Zubehoer/Book_Stack_1WggoIFq8tx.glb', 'max', .28], booksPoly: ['Deko-Zubehoer/Books_dxt7dETAy9.glb', 'max', .3], openBook: ['Deko-Zubehoer/Open_Book_FsCIGEfTEs.glb', 'max', .34],
+  pencil: ['Deko-Zubehoer/Simple_Pencil_b03PQ_a7ojX.glb', 'max', .17], mug: ['Deko-Zubehoer/Mug_With_Office_Tool_4jSgnM5WWk.glb', 'max', .18], globe: ['Deko-Zubehoer/Globe_2445qv4neDQ.glb', 'h', .42],
+  fileCabinet: ['Schraenke-Regale/File_Cabinet_9732ObD3OY.glb', 'h', 1.3], bookcaseBooks: ['Schraenke-Regale/Bookcase_with_Books_tACDGJ4CGW.glb', 'h', 2.0], bookshelf: ['Schraenke-Regale/Bookshelf_15B0ihXkg3C.glb', 'h', 1.9],
+  forge: ['Werkstatt/Forge_2ZnLsJJL4Pe.glb', 'h', 1.4], anvil: ['Werkstatt/Anvil_aTcKrofhCXS.glb', 'h', .55], makerDesk: ['Werkstatt/Makerx27s_Desk_o8tTxLfAJZ.glb', 'h', .95],
+  trash: ['Deko-Zubehoer/Trash_can_0yT-YR5yO4L.glb', 'h', .55], backpack: ['Deko-Zubehoer/Open_Backpack_26m92LMKK4e.glb', 'h', .42],
+  kDesk: ['Kenney/desk.glb', 'box', 1.3, .65, .76], kSchoolDesk: ['Kenney/table.glb', 'box', 1.3, .65, .76], kChair: ['Kenney/chair.glb', 'h', .88], kChairDesk: ['Kenney/chairDesk.glb', 'h', .95],
+  kScreen: ['Kenney/computerScreen.glb', 'max', .55], kKeyboard: ['Kenney/computerKeyboard.glb', 'max', .44], kMouse: ['Kenney/computerMouse.glb', 'max', .1], kLaptop: ['Kenney/laptop.glb', 'max', .36],
+  kCaseOpen: ['Kenney/bookcaseOpen.glb', 'box', 1.0, .4, 2.0], kCaseClosed: ['Kenney/bookcaseClosed.glb', 'box', 1.0, .4, 2.0], kCaseDoors: ['Kenney/bookcaseClosedDoors.glb', 'box', 1.0, .45, 2.0],
+  kCaseWide: ['Kenney/bookcaseClosedWide.glb', 'box', 1.6, .45, 1.2], kBooks: ['Kenney/books.glb', 'max', .32], kPlant: ['Kenney/pottedPlant.glb', 'h', 1.0], kPlantS: ['Kenney/plantSmall2.glb', 'h', .35],
+  kTrash: ['Kenney/trashcan.glb', 'h', .5], kCoatStand: ['Kenney/coatRackStanding.glb', 'h', 1.8], kCoatRack: ['Kenney/coatRack.glb', 'box', 1.4, .2, .5],
+  kTable: ['Kenney/table.glb', 'box', 1.6, .9, .76], kTableRound: ['Kenney/tableRound.glb', 'box', 1.2, 1.2, .75], kCoffeeTable: ['Kenney/tableCoffee.glb', 'box', 1.0, .6, .42],
+  kSofa: ['Kenney/loungeSofa.glb', 'box', 2.0, .85, .85], kLounge: ['Kenney/loungeChair.glb', 'h', .85], kBench: ['Kenney/bench.glb', 'box', 1.6, .42, .46],
+  kCoffee: ['Kenney/kitchenCoffeeMachine.glb', 'max', .38], kCabinet: ['Kenney/kitchenCabinet.glb', 'box', .8, .6, .9], kDrawer: ['Kenney/kitchenCabinetDrawer.glb', 'box', .8, .6, .9],
+  kBar: ['Kenney/kitchenBar.glb', 'box', .9, .6, 1.05], kFridge: ['Kenney/kitchenFridge.glb', 'h', 1.8], kMicrowave: ['Kenney/kitchenMicrowave.glb', 'max', .5], kSink: ['Kenney/kitchenSink.glb', 'box', .8, .6, .9],
+  kBed: ['Kenney/bedSingle.glb', 'box', .95, 2.0, .6], kSideTable: ['Kenney/sideTableDrawers.glb', 'box', .5, .45, .6], kBox: ['Kenney/cardboardBoxClosed.glb', 'h', .4], kBoxOpen: ['Kenney/cardboardBoxOpen.glb', 'h', .35],
+  kRadio: ['Kenney/radio.glb', 'max', .3], kRug: ['Kenney/rugRectangle.glb', 'box', 2.4, 1.6, .02], kTV: ['Kenney/televisionModern.glb', 'max', 1.0], kStool: ['Kenney/stoolBar.glb', 'h', .7],
+  kWashbasin: ['Kenney/bathroomSink.glb', 'box', .6, .45, .9], kLowCabinet: ['Kenney/cabinetTelevisionDoors.glb', 'box', 1.2, .45, .6],
+};
 const MODEL_CREDITS = [
-  ['Standing Desk, Desk', 'dook'], ['Analog clock, Clock, Fiddle-leaf Plant, House plant, Whiteboard, Computer, Desktop computer, Pencil, Trash can, Anvil', 'Poly by Google'],
-  ['Book Stack', 'Danni Bittman'], ['Clock, Globe, Whiteboard', 'jeremy'], ['Open Backpack', 'Emmett “TawpShelf” Baber'], ['Pencil', 'Jarlan Perez'],
-  ['Plant - White Pot', 'Jakers_H'], ['Simple Pencil!', 'Aaron Fimple'], ['Trash Can', 'Zoe XR'], ['Bookshelf', 'Wanja Pflüger'], ['File Cabinet, Whiteboard', 'J-Toastie'],
-  ['TT - A lot of red lockers', 'TRASH - TANUKI'], ['Chair, Office Chair', 'CMHT Oculus'], ['Executive Chair', 'Zsky'], ['Whiteboard', 'AroniaStudios'],
-  ['Gaming Computer', 'Alex Safayan'], ['Office Printer / Copier', 'Bruno Oliveira'], ['projector, projector screen', 'Jonathan Granskog'], ['Forge', 'Don Carson'],
-  ["Maker's Desk", 'Chris Ross'],
+  ['Desk', 'dook'], ['Analog clock, Clock, Fiddle-leaf Plant, House plant, Whiteboard, Computer, Desktop computer, Anvil, Trash can', 'Poly by Google'],
+  ['Book Stack', 'Danni Bittman'], ['Globe', 'jeremy'], ['Open Backpack', 'Emmett “TawpShelf” Baber'], ['Plant - White Pot', 'Jakers_H'], ['Simple Pencil!', 'Aaron Fimple'],
+  ['Bookshelf', 'Wanja Pflüger'], ['File Cabinet', 'J-Toastie'], ['Chair, Office Chair', 'CMHT Oculus'], ['Executive Chair', 'Zsky'], ['Gaming Computer', 'Alex Safayan'],
+  ['Office Printer / Copier', 'Bruno Oliveira'], ['projector, projector screen', 'Jonathan Granskog'], ['Forge', 'Don Carson'], ["Maker's Desk", 'Chris Ross'],
 ];
-// Umrechnung Plan → Karte (dieselben Raster-Grenzen wie beim Übertragen des Schulplans, in Plan-Pixeln bei 2400 px Breite)
-const PLAN_CX = [67, 117, 171, 221, 271, 321, 371, 420, 468, 517, 566, 616, 665, 715, 757, 799, 855, 911, 967, 1023, 1078, 1132, 1186, 1241, 1296, 1352, 1394, 1437, 1489, 1541, 1593, 1654, 1716, 1770, 1825, 1879, 1929, 1979, 2027, 2075, 2124, 2172, 2229];
-const PLAN_RZ = [0, 46, 92, 142, 192, 243, 293, 344, 394, 455, 517, 568, 620, 671, 722, 774, 825, 876, 928, 979, 1031, 1082, 1128, 1174, 1228, 1282, 1345];
-const PLAN_OFF = [[0, 0], [-54, 165], [-206, 162]];   // Folie 2 und 3 sind am Stiegenhaus ausgerichtet
-function planToGame(sl, ux, uy) {
-  const [ox, oy] = PLAN_OFF[sl], px = ux * 1.8 + ox, py = uy * 1.8 + oy;
-  const seg = (B, v) => { if (v <= B[0]) return 0; for (let i = 0; i < B.length - 1; i++) if (v < B[i + 1]) return i + (v - B[i]) / (B[i + 1] - B[i]); return B.length - 1; };
-  return [seg(PLAN_CX, px) * C, seg(PLAN_RZ, py) * C];
-}
-// Plan-Einträge auf die Räume dieses Stockwerks verteilen (vor dem Einrichten, damit PC-Räume keine Kisten-Stühle bekommen)
-function assignPlanItems(F) {
-  F.planPrinter = null;
-  for (const r of F.rooms) { r.planItems = []; r.pcs = 0; r.pcModel = null; r.chairModel = null; r.pcFill = false; }
-  for (const [sl, ux, uy, mi, hint] of PLAN_ITEMS) {
-    if (sl !== F.f) continue;
-    const d = PLAN_MODELS[mi]; let [x, z] = planToGame(sl, ux, uy), k = cellAt(x, z);
-    if (d[1] === 'printer') continue;                     // der Kopierer kommt vor die Garderobe (siehe setupTeacherRooms)
-    // im Plan benannter Raum → in genau diesen Raum (am Rand liegt das 3-m-Raster sonst manchmal im Nachbarraum)
-    const want = hint && PLAN_ROOM_NAMES[hint];
-    if (want) {
-      let br = null, bk = -1, bd = 1e9;
-      for (const r of F.rooms) if (r.name === want) for (const m of r.cells) { if (F.type[m] !== ROOM) continue; const dd = Math.hypot(cx(m) - x, cz(m) - z); if (dd < bd) { bd = dd; br = r; bk = m; } }
-      if (br && bd < 6 * C && !(k >= 0 && F.type[k] === ROOM && F.room[k] === br.id)) { k = bk; x = clamp(x, cx(k) - C / 2 + .45, cx(k) + C / 2 - .45); z = clamp(z, cz(k) - C / 2 + .45, cz(k) + C / 2 - .45); }
-    }
-    if (!(k >= 0 && F.type[k] === ROOM)) {
-      let bk = -1, bd = 3.2 * C;
-      for (let m = 0; m < N; m++) if (F.type[m] === ROOM) { const dd = Math.hypot(cx(m) - x, cz(m) - z); if (dd < bd) { bd = dd; bk = m; } }
-      if (bk < 0) continue;
-      k = bk; x = clamp(x, cx(k) - C / 2 + .45, cx(k) + C / 2 - .45); z = clamp(z, cz(k) - C / 2 + .45, cz(k) + C / 2 - .45);
-    }
-    const room = F.rooms[F.room[k]]; if (!room) continue;
-    room.planItems.push({ mi, x, z });
-    if (d[1] === 'pc') { room.pcs++; if (room.pcModel == null) room.pcModel = mi; }
-    if (d[1] === 'chair' && room.chairModel == null) room.chairModel = mi;
-  }
-  // viele PCs im Plan → PC-Raum: auf jeden Tisch ein PC mit Stuhl (auch wenn der Raum im Spiel bisher ein Lager war)
-  for (const r of F.rooms) { r.pcFill = r.pcs >= 5; if (r.pcFill && r.kind !== 'kue' && r.kind !== 'edv') { r.kind = 'edv'; r.name = 'PC-Raum'; } }
-}
-const PLAN_ROOM_NAMES = { 'AV': 'Abteilungsvorstand', 'Bibliothek': 'Bibliothek', 'Direktor': 'Direktion', 'Große Garderobe': 'Große Garderobe', 'Großes LZ': 'Großes Lehrerzimmer',
-  'PC-Werkstatt': 'PC-Werkstatt', 'Robotik Labor': 'Robotik-Labor', 'Schmiede': 'Schmiede', 'Sekretariat': 'Sekretariat', 'KÜ-Saal mit Computern': 'KÜ-Saal', 'Kleiner KÜ-Saal mit Computern': 'Kleiner KÜ-Saal', 'LZ': 'Lehrerzimmer' };
+/* ---------- Platzieren ---------- */
 let MODEL_PLACE = [];
-const placeModel = (F, mi, x, y, z, ry, mode, extra) => MODEL_PLACE.push(Object.assign({ F, mi, x, y, z, ry, mode }, extra || {}));
-const hash01 = (a, b) => { let h = Math.imul((a * 73856093) ^ (b * 19349663), 2654435761) >>> 0; return (h % 10000) / 10000; };
-// freie Stelle im Raum in der Nähe suchen
-function freeSpotIn(F, room, x, z, r) {
-  for (let ring = 0; ring <= 6; ring++) {
-    const n = ring ? 8 + ring * 2 : 1;
-    for (let i = 0; i < n; i++) {
-      const a = i / n * Math.PI * 2, qx = x + Math.cos(a) * ring * .3, qz = z + Math.sin(a) * ring * .3, k = cellAt(qx, qz);
-      if (k < 0 || F.type[k] !== ROOM || F.room[k] !== room.id) continue;
-      if (blockedAt(F, qx, qz, r) || nearDoor(room, qx, qz, 1.1)) continue;
-      return [qx, qz];
-    }
-  }
-  return null;
+const placeModel = (F, key, x, y, z, ry, mode, extra) => { if (MODEL_LIB[key]) MODEL_PLACE.push(Object.assign({ F, key, x, y, z, ry, mode: mode || 'floor' }, extra || {})); };
+const hash01 = (a, b) => { const h = Math.imul((Math.round(a * 10) * 73856093) ^ (Math.round(b * 10) * 19349663), 2654435761) >>> 0; return (h % 10000) / 10000; };
+// Richtung im Raum-Rahmen (a = weg von der Tafel, b = quer) → Drehung (Modell-Vorderseite = +z)
+const faceRy = (R, da, db) => { const [fx, fz] = R.A ? [da, db] : [db, da]; return Math.atan2(fx, fz); };
+const half = (R, w, d) => R.A ? [d / 2, w / 2] : [w / 2, d / 2];   // w quer zur a-Achse, d entlang
+function inRoomRect(F, room, x, z, hx, hz) {
+  for (const [qx, qz] of [[x, z], [x - hx, z - hz], [x + hx, z - hz], [x - hx, z + hz], [x + hx, z + hz]]) { const k = cellAt(qx, qz); if (k < 0 || F.type[k] !== ROOM || F.room[k] !== room.id) return false; }
+  return true;
 }
-// Platz an einer Innenwand des Raums (nächste Wand zuerst; nicht auf der Kreidetafel, nicht an Türen, jede Wandseite nur einmal)
-function wallSpotIn(F, room, x, z, w, depth, onFloor) {
-  const cand = [];
+const freeRect = (F, room, x, z, hx, hz, door = 1.1) => inRoomRect(F, room, x, z, hx, hz) && !blockedAt(F, x, z, Math.min(hx, hz)) && !blockedAt(F, x - hx * .6, z - hz * .6, .05) && !blockedAt(F, x + hx * .6, z + hz * .6, .05) && !nearDoor(room, x, z, door + Math.max(hx, hz) * .5);
+// Tisch (Modell) mit Kollision; darunter kann man sich verstecken
+function modelTable(F, key, x, z, ry, w, d, h) { const s = Math.abs(Math.sin(ry)) > .7; tableCol(F, addColC(F, x, z, (s ? d : w) / 2, (s ? w : d) / 2, h + .02), x, z, h); placeModel(F, key, x, 0, z, ry); }
+function modelBlock(F, key, x, z, ry, w, d, h) { const s = Math.abs(Math.sin(ry)) > .7; addColC(F, x, z, (s ? d : w) / 2, (s ? w : d) / 2, h); placeModel(F, key, x, 0, z, ry); }
+// alle geraden Wandstücke des Raums (je Feldkante), innen = keine Fenster
+function wallEdges(F, room) {
+  const out = [];
   for (const k of room.cells) for (let d = 0; d < 4; d++) {
-    const n = nb(k, d); if (n < 0 || F.type[n] === NONE || F.room[n] === room.id || getE(F, k, d) !== WALL) continue;
-    if (F.modelEdges.has(k * 4 + d)) continue;
-    const [mx, mz] = edgeMid(k, d), ix = -DI[d], iz = -DJ[d], tx = d < 2 ? 0 : 1, tz = d < 2 ? 1 : 0;
-    const t = w >= C - .2 ? 0 : clamp((x - mx) * tx + (z - mz) * tz, -C / 2 + w / 2 + .1, C / 2 - w / 2 - .1);
-    const off = TW / 2 + .02 + (onFloor ? depth / 2 : 0);
-    const px = mx + tx * t + ix * off, pz = mz + tz * t + iz * off;
-    if ((F.boards || []).some(b => Math.abs(b.nx) === Math.abs(ix) && Math.abs((px - b.x) * ix + (pz - b.z) * iz) < .8 && Math.abs((px - b.x) * tx + (pz - b.z) * tz) < b.w / 2 + w / 2)) continue;
-    if (nearDoor(room, px, pz, w / 2 + .6)) continue;
-    if (onFloor && blockedAt(F, px + ix * .05, pz + iz * .05, Math.min(w, depth) / 2 - .05)) continue;
-    cand.push({ px, pz, ry: Math.atan2(ix, iz), e: k * 4 + d, dist: Math.hypot(px - x, pz - z) });
+    const n = nb(k, d), inner = n >= 0 && F.type[n] !== NONE;
+    if (inner && (F.room[n] === room.id || getE(F, k, d) !== WALL)) continue;
+    if (F.hidden && F.hidden.has(edgeId(k, d))) continue;
+    const [mx, mz] = edgeMid(k, d), ix = -DI[d], iz = -DJ[d];
+    out.push({ k, d, mx, mz, ix, iz, tx: d < 2 ? 0 : 1, tz: d < 2 ? 1 : 0, inner, ry: Math.atan2(ix, iz) });
   }
-  cand.sort((a, b) => a.dist - b.dist);
-  const c = cand[0]; if (!c) return null;
-  F.modelEdges.add(c.e); return c;
+  return out;
 }
-function nearTableIn(F, room, x, z, maxD) {
-  let best = null, bd = maxD;
-  for (const t of F.tables) { if (F.room[cellAt(t.x, t.z)] !== room.id) continue; const d = Math.hypot(t.x - x, t.z - z); if (d < bd) { bd = d; best = t; } }
-  return best;
+// Möbel an der Wand entlang: Stellplatz vor einer Wandkante (t = Versatz entlang der Kante)
+function wallPos(e, t, depth) { const off = TW / 2 + .02 + depth / 2; return [e.mx + e.tx * t + e.ix * off, e.mz + e.tz * t + e.iz * off]; }
+function nearestEdge(edges, x, z, pred) { let b = null, bd = 1e9; for (const e of edges) { if (pred && !pred(e)) continue; const dd = Math.hypot(e.mx - x, e.mz - z); if (dd < bd) { bd = dd; b = e; } } return b; }
+// etwas an eine Wand hängen (Uhr, Whiteboard, Leinwand, Garderobenhaken)
+function hangOnWall(F, room, edges, key, x, z, y, w, used) {
+  const e = nearestEdge(edges, x, z, e => e.inner && !used.has(e.k * 4 + e.d) && !nearDoor(room, e.mx, e.mz, w / 2 + .7)
+    && !(F.boards || []).some(b => Math.abs(b.nx) === Math.abs(e.ix) && Math.abs((e.mx - b.x) * e.ix + (e.mz - b.z) * e.iz) < .5 && Math.abs((e.mx - b.x) * e.tx + (e.mz - b.z) * e.tz) < b.w / 2 + w / 2));
+  if (!e) return null;
+  used.add(e.k * 4 + e.d);
+  const o = TW / 2 + .02; placeModel(F, key, e.mx + e.ix * o, y, e.mz + e.iz * o, e.ry, 'wall'); return e;
 }
-// alle Modelle dieses Stockwerks einplanen (Kollision sofort, die Modelle selbst laden danach)
-function placeRoomModels(F, B) {
-  F.modelEdges = new Set();
-  for (const room of F.rooms) {
-    if (!room.planItems || room.cells.some(k => F.type[k] !== ROOM)) continue;
-    // PC-Räume: auf jeden Tisch ein PC, davor ein Stuhl
-    if (room.pcFill) for (const s of (F.slots || []).filter(s => s.room === room)) {
-      const dx = s.chx - s.x, dz = s.chz - s.z, l = Math.hypot(dx, dz) || 1;
-      placeModel(F, room.pcModel, s.x - dx / l * .12, s.y, s.z - dz / l * .12, Math.atan2(dx, dz), 'floor');
-      placeModel(F, room.chairModel != null ? room.chairModel : MODEL_CHAIR, s.chx, 0, s.chz, Math.atan2(-dx, -dz), 'floor');
-    }
-    for (const it of room.planItems) {
-      const d = PLAN_MODELS[it.mi], t = d[1], w = d[5] || .5, dep = d[6] || .5, hsh = hash01(Math.round(it.x * 10), Math.round(it.z * 10));
-      if (room.pcFill && (t === 'pc' || t === 'chair')) continue;
-      if (t === 'wall') { const s = wallSpotIn(F, room, it.x, it.z, d[3], .05, false); if (s) placeModel(F, it.mi, s.px, d[4], s.pz, s.ry, 'wall'); continue; }
-      if (t === 'wallfloor') {
-        const s = wallSpotIn(F, room, it.x, it.z, w, dep, true); if (!s) continue;
-        addColR(F, s.px, s.pz, w / 2, dep / 2, s.ry, d[3]); placeModel(F, it.mi, s.px, 0, s.pz, s.ry, 'floor'); continue;
-      }
-      if (t === 'ceil') { const k = cellAt(it.x, it.z); placeModel(F, it.mi, it.x, cellH(F, k) - .05, it.z, roomFrame(room).ry, 'hang'); continue; }
-      if (t === 'desk' || t === 'pc') {
-        let tb = nearTableIn(F, room, it.x, it.z, 2.2);
-        if (!tb && t === 'pc') {               // PC ohne Tisch: einen Tisch dazustellen
-          const sp = freeSpotIn(F, room, it.x, it.z, .7); if (!sp) continue;
-          const ry = roomFrame(room).ry; desk(B, M(sp[0], 0, sp[1], 1, 1, 1, ry)); tableCol(F, addColR(F, sp[0], sp[1], .62, .32, ry, .78), sp[0], sp[1]);
-          tb = F.tables[F.tables.length - 1]; tb.top = .76;
-        }
-        if (tb) placeModel(F, it.mi, clamp(it.x, tb.x0 + .18, tb.x1 - .18), tb.top || .76, clamp(it.z, tb.z0 + .18, tb.z1 - .18), hsh * 6.28, 'floor');
-        else { const sp = freeSpotIn(F, room, it.x, it.z, .2); if (sp) placeModel(F, it.mi, sp[0], 0, sp[1], hsh * 6.28, 'floor'); }
-        continue;
-      }
-      if (t === 'chair') {
-        const sp = freeSpotIn(F, room, it.x, it.z, .3); if (!sp) continue;
-        const tb = nearTableIn(F, room, sp[0], sp[1], 2);
-        placeModel(F, it.mi, sp[0], 0, sp[1], tb ? Math.atan2(tb.x - sp[0], tb.z - sp[1]) : hsh * 6.28, 'floor'); continue;
-      }
-      if (t === 'table') {
-        const ry = roomFrame(room).ry, sp = freeSpotIn(F, room, it.x, it.z, Math.max(w, dep) / 2); if (!sp) continue;
-        const tb = tableCol(F, addColR(F, sp[0], sp[1], w / 2, dep / 2, ry, d[3]), sp[0], sp[1]); F.tables[F.tables.length - 1].top = d[3] - .02;
-        placeModel(F, it.mi, sp[0], 0, sp[1], ry, 'floor'); continue;
-      }
-      // floor: Pflanzen, Mülleimer, Amboss, Esse, Rucksack …
-      const sp = freeSpotIn(F, room, it.x, it.z, Math.max(.2, Math.max(w, dep) / 2)); if (!sp) continue;
-      if (d[5]) addColR(F, sp[0], sp[1], w / 2, dep / 2, 0, d[3]);
-      placeModel(F, it.mi, sp[0], 0, sp[1], hsh * 6.28, 'floor');
+// Kreidetafel (bleibt beschreibbar) an der Stirnwand
+function chalkBoard(F, B, R) {
+  const { x0, x1, z0, z1, A } = R, pad = TW / 2, w = Math.min(3.6, (A ? z1 - z0 : x1 - x0) - 1.6);
+  if (w < 1.2) return null;
+  B.add(BOX, pick(MT.boards), A ? M(x0 + pad + .03, 1.55, (z0 + z1) / 2, .05, 1.2, w) : M((x0 + x1) / 2, 1.55, z0 + pad + .03, w, 1.2, .05));
+  const bd = A ? { F, idx: F.boards.length, x: x0 + pad + .066, y: 1.55, z: (z0 + z1) / 2, w, h: 1.2, nx: 1, nz: 0 } : { F, idx: F.boards.length, x: (x0 + x1) / 2, y: 1.55, z: z0 + pad + .066, w, h: 1.2, nx: 0, nz: 1 };
+  F.boards.push(bd); return bd;
+}
+/* ---------- Unterrichtsraum: Tischreihen zur Tafel (Klasse, KÜ-Saal, PC-Räume) ---------- */
+function furnishLessonRoom(F, B, room, R, pc) {
+  const { aLo, aHi, bLo, bHi, XZ } = R, W = bHi - bLo, edges = wallEdges(F, room), used = new Set();
+  const board = room.diag ? null : chalkBoard(F, B, R);
+  const toBoard = faceRy(R, -1, 0), fromBoard = faceRy(R, 1, 0), bm = (bLo + bHi) / 2;
+  // Lehrertisch vor der Tafel, Lehrer sitzt zwischen Tafel und Tisch
+  if (board) {
+    const [tx, tz] = XZ(aLo + 1.45, bm + Math.min(1.6, W / 4)), [hx, hz] = half(R, 1.3, .65);
+    if (freeRect(F, room, tx, tz, hx, hz, .9)) {
+      modelTable(F, 'kDesk', tx, tz, toBoard, 1.3, .65, .76);
+      const [cx2, cz2] = XZ(aLo + .75, bm + Math.min(1.6, W / 4)); placeModel(F, 'execChair', cx2, 0, cz2, fromBoard);
+      placeModel(F, pc ? 'pcTower' : 'kLaptop', tx, .76, tz, toBoard);
+      const [mgx, mgz] = XZ(aLo + 1.45, bm + Math.min(1.6, W / 4) + .45); placeModel(F, 'mug', mgx, .76, mgz, 0);
     }
   }
+  // Schülertische: Reihen mit Mittelgang; je Tisch zwei Plätze
+  const aStart = aLo + (board ? 3.1 : 1.4), rowStep = pc ? 1.9 : 1.75, deskW = 1.3, gap = .35;
+  const nCol = Math.max(1, Math.floor((W - 1.0 + gap) / (deskW + gap)));
+  const span = nCol * deskW + (nCol - 1) * gap + (nCol >= 3 ? .5 : 0), b0 = bm - span / 2 + deskW / 2;
+  let seat = 0;
+  for (let a = aStart; a + 1.0 < aHi - .25; a += rowStep) {
+    for (let c = 0; c < nCol; c++) {
+      const b = b0 + c * (deskW + gap) + (nCol >= 3 && c >= Math.ceil(nCol / 2) ? .5 : 0);
+      const [x, z] = XZ(a, b), [hx, hz] = half(R, deskW, .65);
+      if (!freeRect(F, room, x, z, hx, hz) || !freeRect(F, room, ...XZ(a + .65, b), .3, .3)) continue;
+      if (!room.stash && room.wantStash) { room.stash = [x, z]; continue; }   // Platz für den Beschlagnahme-Tisch
+      modelTable(F, 'kSchoolDesk', x, z, fromBoard, deskW, .65, .76);
+      for (const s of [-.32, .32]) {
+        const [sx, sz] = XZ(a + .6, b + s), h = hash01(sx, sz);
+        placeModel(F, pc ? (room.kind === 'kue' ? 'officeChair' : 'swivel') : 'kChair', sx, 0, sz, toBoard + (h - .5) * .35);
+        const [mx, mz] = XZ(a - .12, b + s);
+        if (pc) { placeModel(F, room.kind === 'kue' ? 'pcPoly' : 'kScreen', mx, .76, mz, fromBoard); if (room.kind !== 'kue') { const [kx, kz] = XZ(a + .14, b + s); placeModel(F, 'kKeyboard', kx, .76, kz, fromBoard); } }
+        else if (h < .22) { const [ox, oz] = XZ(a + .05, b + s); placeModel(F, 'openBook', ox, .76, oz, fromBoard); }
+        else if (h < .4) placeModel(F, 'pencil', XZ(a + .1, b + s)[0], .76, XZ(a + .1, b + s)[1], h * 9);
+        if (!pc && h > .82) placeModel(F, 'backpack', XZ(a + .65, b + s + .3)[0], 0, XZ(a + .65, b + s + .3)[1], h * 9);
+        seat++;
+      }
+    }
+  }
+  // Beamer an der Decke, auf die Tafel gerichtet; Leinwand neben der Tafel
+  if (board || pc) {
+    const [px2, pz2] = XZ(Math.min(aHi - 1, aLo + (aHi - aLo) * .45), bm), k = cellAt(px2, pz2);
+    if (k >= 0 && F.room[k] === room.id) placeModel(F, 'projector', px2, cellH(F, k) - .05, pz2, toBoard, 'hang');
+  }
+  if (board) {
+    const sideB = board.w / 2 + 1.0;
+    if (W / 2 - sideB > .2) { const [sx, sz] = XZ(aLo, bm - sideB); const e = nearestEdge(edges, sx, sz, e => e.inner && Math.abs(e.mx - sx) + Math.abs(e.mz - sz) < 1.6); if (e && !used.has(e.k * 4 + e.d)) { used.add(e.k * 4 + e.d); const o = TW / 2 + .02; placeModel(F, 'screen', sx + e.ix * o, 1.95, sz + e.iz * o, e.ry, 'wall'); } }
+  }
+  // Uhr an der Rückwand, Whiteboard an einer Seitenwand, Haken bei der Tür
+  hangOnWall(F, room, edges, hash01(aHi, bm) < .5 ? 'clockA' : 'clockB', ...XZ(aHi, bm), 2.45, .4, used);
+  if (!pc) hangOnWall(F, room, edges, 'whiteboard', ...XZ(aLo + 2.5, bHi), 1.45, 2.0, used);
+  if ((room.doors || []).length) { const [k, d] = room.doors[0], [dx, dz] = edgeMid(k, d); hangOnWall(F, room, edges, 'kCoatRack', dx, dz, 1.6, 1.4, used); }
+  furnishWallsBack(F, room, R, edges, pc);
 }
-// Modelle laden (zuerst neben dem Spiel, sonst von GitHub Pages) und als Instanzen einsetzen
+// Rückwand & Ecken: Schränke, Pflanzen, Mülleimer
+function furnishWallsBack(F, room, R, edges, pc) {
+  const { aHi, bLo, bHi, XZ } = R;
+  for (const [b, key] of [[bLo + .55, 'plantHouse'], [bHi - .55, 'plantFiddle']]) { const [x, z] = XZ(aHi - .55, b); if (freeRect(F, room, x, z, .3, .3, .9)) modelBlock(F, key, x, z, hash01(x, z) * 6, .5, .5, 1.2); }
+  // zwei Schränke an der Rückwand (nur Innenwand, sonst stehen sie vor den Fenstern)
+  const back = edges.filter(e => e.inner && Math.abs((e.mx - (R.A ? R.x1 : 0)) * (R.A ? 1 : 0) + (e.mz - (R.A ? 0 : R.z1)) * (R.A ? 0 : 1)) < .1);
+  let n = 0;
+  for (const e of back) { if (n >= 2) break; const [x, z] = wallPos(e, 0, .45); const [hx, hz] = Math.abs(e.ix) ? [.23, .5] : [.5, .23]; if (!freeRect(F, room, x, z, hx, hz, 1.0)) continue; modelBlock(F, n ? 'kCaseOpen' : 'kCaseDoors', x, z, e.ry, 1.0, .45, 2.0); n++; }
+  const d0 = (room.doors || [])[0];
+  if (d0) { const [mx, mz] = edgeMid(d0[0], d0[1]), ix = -DI[d0[1]], iz = -DJ[d0[1]], tx = d0[1] < 2 ? 0 : 1, tz = d0[1] < 2 ? 1 : 0;
+    for (const s of [1, -1]) { const x = mx + ix * .5 + tx * s * 1.05, z = mz + iz * .5 + tz * s * 1.05; if (freeRect(F, room, x, z, .2, .2, .2)) { modelBlock(F, pc ? 'trash' : 'kTrash', x, z, 0, .4, .4, .55); break; } } }
+}
+/* ---------- Bibliothek ---------- */
+function furnishLibrary(F, B, room, R) {
+  const edges = wallEdges(F, room), used = new Set(), { XZ, aLo, aHi, bLo, bHi } = R;
+  // Regale an allen Innenwänden, an Fensterwänden niedrige Regale
+  for (const e of edges) for (const t of [-.95, .1]) {
+    const tall = e.inner, dep = tall ? .42 : .45, [x, z] = wallPos(e, t + .45, dep), [hx, hz] = Math.abs(e.ix) ? [dep / 2, .5] : [.5, dep / 2];
+    if (!freeRect(F, room, x, z, hx, hz, 1.0)) continue;
+    modelBlock(F, tall ? (hash01(x, z) < .5 ? 'bookcaseBooks' : 'kCaseOpen') : 'kCaseWide', x, z, e.ry, 1.0, dep, tall ? 2.0 : 1.2);
+  }
+  // Lesetische mit Stühlen
+  for (let a = aLo + 2.2; a < aHi - 1.6; a += 2.8) {
+    const [x, z] = XZ(a, (bLo + bHi) / 2), [hx, hz] = half(R, 1.6, .9);
+    if (!freeRect(F, room, x, z, hx + .5, hz + .5)) continue;
+    modelTable(F, 'kTable', x, z, faceRy(R, 0, 1), 1.6, .9, .76);
+    for (const [da, db] of [[-.75, -.4], [-.75, .4], [.75, -.4], [.75, .4]]) { const [cx2, cz2] = XZ(a + da, (bLo + bHi) / 2 + db); placeModel(F, 'kChair', cx2, 0, cz2, faceRy(R, -Math.sign(da), 0)); }
+    placeModel(F, hash01(x, z) < .5 ? 'bookStack' : 'openBook', x, .76, z, hash01(z, x) * 6);
+  }
+  const [gx, gz] = XZ(aLo + 1.2, bLo + 1.2); if (freeRect(F, room, gx, gz, .35, .35)) { modelTable(F, 'kSideTable', gx, gz, 0, .5, .45, .6); placeModel(F, 'globe', gx, .6, gz, 0); }
+  for (const [a, b] of [[aHi - .55, bLo + .55], [aHi - .55, bHi - .55]]) { const [x, z] = XZ(a, b); if (freeRect(F, room, x, z, .3, .3, .9)) modelBlock(F, 'plantFiddle', x, z, 0, .5, .5, 1.6); }
+  hangOnWall(F, room, edges, 'clockA', ...XZ(aHi, (bLo + bHi) / 2), 2.45, .4, used);
+}
+/* ---------- Lehrerzimmer: Tischblock, Kaffeeecke, Aktenschränke ---------- */
+function furnishStaffRoom(F, B, room, R) {
+  const edges = wallEdges(F, room), used = new Set(), { XZ, aLo, aHi, bLo, bHi } = R, bm = (bLo + bHi) / 2, L = aHi - aLo;
+  // Tischblock in der Mitte: Tische aneinander, Stühle rundherum
+  const n = Math.max(1, Math.min(4, Math.floor((L - 2.4) / 1.35)));
+  for (let i = 0; i < n; i++) for (const side of [-1, 1]) {
+    const a = aLo + (L - n * 1.3) / 2 + .65 + i * 1.3, [x, z] = XZ(a, bm + side * .33), [hx, hz] = half(R, .66, 1.3);
+    if (!freeRect(F, room, x, z, hx, hz, .8)) continue;
+    modelTable(F, 'kSchoolDesk', x, z, faceRy(R, 0, -side), 1.3, .65, .76);
+    const [cx2, cz2] = XZ(a, bm + side * 1.05); placeModel(F, 'officeChair', cx2, 0, cz2, faceRy(R, 0, -side));
+    const h = hash01(x, z); if (h < .35) placeModel(F, 'bookStack', x, .76, z, h * 9); else if (h < .6) placeModel(F, 'mug', x, .76, z, h * 9); else if (h < .8) placeModel(F, 'kLaptop', x, .76, z, faceRy(R, 0, side));
+  }
+  // Wände: Aktenschränke, Kaffeeecke, Regal
+  let i = 0;
+  for (const e of edges) {
+    if (!e.inner) continue;
+    const [x, z] = wallPos(e, 0, .6), [hx, hz] = Math.abs(e.ix) ? [.3, .45] : [.45, .3];
+    if (!freeRect(F, room, x, z, hx, hz, 1.0)) continue;
+    if (i === 0) { modelBlock(F, 'kCabinet', x, z, e.ry, .8, .6, .9); placeModel(F, 'kCoffee', x, .9, z, e.ry); }
+    else if (i === 1) modelBlock(F, 'kFridge', x, z, e.ry, .7, .7, 1.8);
+    else if (i % 2) modelBlock(F, 'fileCabinet', x, z, e.ry, .55, .6, 1.3);
+    else modelBlock(F, 'bookshelf', x, z, e.ry, 1.0, .4, 1.9);
+    if (++i >= 6) break;
+  }
+  for (const [a, b] of [[aLo + .55, bLo + .55], [aHi - .55, bHi - .55]]) { const [x, z] = XZ(a, b); if (freeRect(F, room, x, z, .3, .3, .9)) modelBlock(F, 'plantHouse', x, z, 0, .5, .5, 1.1); }
+  hangOnWall(F, room, edges, 'clockB', ...XZ(aLo, bm), 2.45, .4, used);
+}
+/* ---------- Büro (Abteilungsvorstand, Sekretariat): Schreibtisch mit PC, Schränke ---------- */
+function furnishOffice(F, B, room, R, desks) {
+  const edges = wallEdges(F, room), used = new Set(), { XZ, aLo, aHi, bLo, bHi } = R;
+  let placed = 0;
+  // Schreibtische an der Fensterwand (wie in den Laboren im Video), sonst in der Mitte
+  for (const e of [...edges.filter(e => !e.inner), ...edges.filter(e => e.inner)]) {
+    if (placed >= desks) break;
+    const [x, z] = wallPos(e, 0, .65), [hx, hz] = Math.abs(e.ix) ? [.33, .65] : [.65, .33];
+    if (!freeRect(F, room, x, z, hx, hz, 1.0) || !freeRect(F, room, x + e.ix * .8, z + e.iz * .8, .3, .3, .6)) continue;
+    modelTable(F, 'kDesk', x, z, e.ry, 1.3, .65, .76);
+    placeModel(F, 'kScreen', x - e.ix * .12, .76, z - e.iz * .12, e.ry); placeModel(F, 'kKeyboard', x + e.ix * .14, .76, z + e.iz * .14, e.ry);
+    placeModel(F, placed ? 'officeChair' : 'execChair', x + e.ix * .75, 0, z + e.iz * .75, e.ry + Math.PI);
+    if (!placed) placeModel(F, 'mug', x + e.tx * .45, .76, z + e.tz * .45, 0);
+    placed++;
+  }
+  let n = 0;
+  for (const e of edges) { if (!e.inner || n >= 3) continue; const [x, z] = wallPos(e, 0, .6), [hx, hz] = Math.abs(e.ix) ? [.3, .3] : [.3, .3]; if (!freeRect(F, room, x, z, hx, hz, 1.0)) continue; modelBlock(F, n === 1 ? 'kCaseDoors' : 'fileCabinet', x, z, e.ry, n === 1 ? 1.0 : .55, .6, n === 1 ? 2.0 : 1.3); n++; }
+  for (const [a, b] of [[aLo + .5, bLo + .5], [aHi - .5, bHi - .5]]) { const [x, z] = XZ(a, b); if (freeRect(F, room, x, z, .3, .3, .9)) { modelBlock(F, 'plantWhite', x, z, 0, .4, .4, .6); break; } }
+  hangOnWall(F, room, edges, 'clockA', ...XZ(aHi, (bLo + bHi) / 2), 2.4, .4, used);
+}
+/* ---------- Schulärztin: Liege, Waschbecken, Schreibtisch ---------- */
+function furnishMedic(F, B, room, R) {
+  const edges = wallEdges(F, room), { XZ, aLo, bLo } = R;
+  let bed = false, sink = false;
+  for (const e of edges) {
+    if (!e.inner) continue;
+    if (!bed) { const [x, z] = wallPos(e, 0, .95), [hx, hz] = Math.abs(e.ix) ? [.48, 1.0] : [1.0, .48]; if (freeRect(F, room, x, z, hx, hz, .9)) { modelBlock(F, 'kBed', x, z, e.ry + Math.PI / 2, .95, 2.0, .6); bed = true; continue; } }
+    if (!sink) { const [x, z] = wallPos(e, 0, .45); if (freeRect(F, room, x, z, .3, .3, .9)) { modelBlock(F, 'kWashbasin', x, z, e.ry, .6, .45, .9); sink = true; } }
+  }
+  furnishOffice(F, B, room, R, 1);
+}
+/* ---------- Cafeteria: runde Tische, Theke, Kühlschrank ---------- */
+function furnishCafe(F, B, room, R) {
+  const edges = wallEdges(F, room), { XZ, aLo, aHi, bLo, bHi } = R;
+  for (let a = aLo + 1.6; a < aHi - 1.2; a += 2.4) for (let b = bLo + 1.6; b < bHi - 1.2; b += 2.4) {
+    const [x, z] = XZ(a, b); if (!freeRect(F, room, x, z, 1.1, 1.1)) continue;
+    modelTable(F, 'kTableRound', x, z, 0, 1.2, 1.2, .75);
+    for (let q = 0; q < 4; q++) { const an = q * Math.PI / 2 + .4; placeModel(F, 'kChair', x + Math.sin(an) * .95, 0, z + Math.cos(an) * .95, an + Math.PI); }
+  }
+  let i = 0;
+  for (const e of edges) { if (!e.inner) continue; const [x, z] = wallPos(e, 0, .6); if (!freeRect(F, room, x, z, .45, .45, 1.0)) continue;
+    if (i === 0) { modelBlock(F, 'kBar', x, z, e.ry, .9, .6, 1.05); placeModel(F, 'kCoffee', x, 1.05, z, e.ry); } else if (i === 1) modelBlock(F, 'kFridge', x, z, e.ry, .7, .7, 1.8); else if (i === 2) { modelBlock(F, 'kCabinet', x, z, e.ry, .8, .6, .9); placeModel(F, 'kMicrowave', x, .9, z, e.ry); } else break; i++; }
+}
+/* ---------- Ergänzungen für Räume, die prozedural bleiben (Labore, Werkstätten, Direktion …) ---------- */
+function decorateRoom(F, B, room, R) {
+  const edges = wallEdges(F, room), used = new Set(), { XZ, aLo, aHi, bLo, bHi } = R, k = room.kind;
+  if (['lab', 'elektro', 'mech', 'robotik'].includes(k)) {
+    hangOnWall(F, room, edges, 'clockB', ...XZ(aHi, (bLo + bHi) / 2), 2.45, .4, used);
+    let n = 0; for (const e of edges) { if (!e.inner || n >= 2) continue; const [x, z] = wallPos(e, 0, .6); if (!freeRect(F, room, x, z, .45, .45, 1.0)) continue; modelBlock(F, n ? 'kCaseDoors' : 'kDrawer', x, z, e.ry, n ? 1.0 : .8, .6, n ? 2.0 : .9); n++; }
+    if (k === 'robotik') { const e = edges.find(e => e.inner); if (e) { const [x, z] = wallPos(e, .6, .8); if (freeRect(F, room, x, z, .8, .4, 1.0)) { modelTable(F, 'makerDesk', x, z, e.ry, 1.6, .8, .95); placeModel(F, 'pcGaming', x, .95, z, e.ry); placeModel(F, 'execChair', x + e.ix * .9, 0, z + e.iz * .9, e.ry + Math.PI); } } }
+  }
+  if (k === 'schmiede') { let n = 0; for (const e of edges) { if (!e.inner || n >= 1) continue; const [x, z] = wallPos(e, 0, 1.0); if (!freeRect(F, room, x, z, .6, .5, 1.0)) continue; modelBlock(F, 'forge', x, z, e.ry, 1.2, 1.0, 1.4); const [ax, az] = [x + e.ix * 1.4, z + e.iz * 1.4]; if (freeRect(F, room, ax, az, .35, .2)) modelBlock(F, 'anvil', ax, az, e.ry, .7, .35, .55); n++; } }
+  if (k === 'direktion') { for (const [a, b] of [[aLo + .5, bHi - .5], [aHi - .5, bLo + .5]]) { const [x, z] = XZ(a, b); if (freeRect(F, room, x, z, .3, .3, .8)) { modelBlock(F, 'plantFiddle', x, z, 0, .5, .5, 1.6); break; } } hangOnWall(F, room, edges, 'clockA', ...XZ(aLo, (bLo + bHi) / 2), 2.45, .4, used); }
+  if (k === 'garderobe') { for (const e of edges) { if (!e.inner) continue; const [x, z] = wallPos(e, 0, .1); if (nearDoor(room, x, z, 1.4)) continue; hangOnWall(F, room, edges, 'kCoatRack', x, z, 1.6, 1.4, used); break; } }
+  if (k === 'store') { let n = 0; for (const kk of room.cells) { if (n >= 3) break; const x = cx(kk) + (hash01(kk, 1) - .5), z = cz(kk) + (hash01(kk, 2) - .5); if (freeRect(F, room, x, z, .25, .25, .8)) { modelBlock(F, n % 2 ? 'kBoxOpen' : 'kBox', x, z, hash01(x, z) * 6, .45, .45, .4); n++; } } }
+}
+// Einstieg aus furnishRoom: true = Raum komplett mit Modellen eingerichtet
+function furnishModelRoom(F, B, room, R) {
+  const k = room.kind;
+  room.wantStash = k === 'kue' || (k === 'class' && F.f === 1);
+  if (k === 'class') { furnishLessonRoom(F, B, room, R, false); return true; }
+  if (k === 'kue' || k === 'edv') { furnishLessonRoom(F, B, room, R, true); return true; }
+  if (k === 'bib') { furnishLibrary(F, B, room, R); return true; }
+  if (k === 'lz') { furnishStaffRoom(F, B, room, R); return true; }
+  if (k === 'av') { furnishOffice(F, B, room, R, 1); return true; }
+  if (k === 'sekr') { furnishOffice(F, B, room, R, 2); return true; }
+  if (k === 'arzt') { furnishMedic(F, B, room, R); return true; }
+  if (k === 'cafe') { furnishCafe(F, B, room, R); return true; }
+  return false;
+}
+/* ---------- Schräge Wand mit Tür zwischen den zwei PC-Räumen beim Gang (östlich der Aula) ---------- */
+const DIAG = { f: 0, a: 'O', b: 'Q', x0: 63, z0: 12, x1: 51, z1: 24 };
+function diagPrepare(F) {
+  F.hidden = new Set();
+  if (F.f !== DIAG.f) return;
+  const ra = F.rooms.find(r => r.ch === DIAG.a), rb = F.rooms.find(r => r.ch === DIAG.b); if (!ra || !rb) return;
+  for (const k of ra.cells) for (let d = 0; d < 4; d++) { const n = nb(k, d); if (n >= 0 && F.room[n] === rb.id && F.type[n] === ROOM) F.hidden.add(edgeId(k, d)); }
+  ra.diag = rb.diag = true;
+}
+function buildDiagWall(F, B) {
+  if (F.f !== DIAG.f || !F.hidden || !F.hidden.size) return;
+  const { x0, z0, x1, z1 } = DIAG, L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, ry = -Math.atan2(uz, ux);
+  const ra = F.rooms.find(r => r.ch === DIAG.a), mat = wallMatFor(F, ra.cells[0], -1);
+  const dw = 1.1, dA = L / 2 - dw / 2, dB = L / 2 + dw / 2;
+  const seg2 = (t0, t1, y0, y1, m) => { const tm = (t0 + t1) / 2; B.add(BOX, m || mat, M(x0 + ux * tm, (y0 + y1) / 2, z0 + uz * tm, t1 - t0, y1 - y0, TW, ry)); };
+  seg2(-.15, dA, 0, H0); seg2(dB, L + .15, 0, H0); seg2(dA, dB, 2.15, H0);
+  seg2(dA - .06, dA, 0, 2.2, MT.doorFrame); seg2(dB, dB + .06, 0, 2.2, MT.doorFrame); seg2(dA - .06, dB + .06, 2.15, 2.22, MT.doorFrame);
+  for (let t = 0; t <= L; t += .2) if (t < dA - .05 || t > dB + .05) addColC(F, x0 + ux * t, z0 + uz * t, .16, .16);
+  // Tür (öffnet wie jede andere, Lehrer nehmen aber den Weg über den Gang)
+  const hx = x0 + ux * (dA + .02), hz = z0 + uz * (dA + .02), outer = new THREE.Group(); outer.position.set(hx, 0, hz); outer.rotation.y = ry;
+  const pivot = new THREE.Group(), Ld = dw - .04; outer.add(pivot);
+  mesh(BOX, MT.door, Ld / 2, 1.06, 0, Ld, 2.1, .05, pivot); for (const s of [-1, 1]) mesh(BOX, MT.metal, Ld - .12, 1.0, s * .05, .14, .03, .05, pivot);
+  F.group.add(outer);
+  const mx = x0 + ux * L / 2, mz = z0 + uz * L / 2;
+  const dr = { F, k: -1, d: -1, eid: -1, vert: false, diag: true, sg: 1, pivot, x: mx, z: mz, w: dw, locked: false, idx: F.doors.length, openAng: 1.6, open: false, ang: 0 };
+  for (let t = dA + .1; t <= dB - .1; t += .2) { const c = addColC(F, x0 + ux * t, z0 + uz * t, .16, .16); c[6] = dr; }
+  F.doors.push(dr);
+}
+/* ---------- Laden (zuerst neben dem Spiel, sonst von GitHub Pages) und als Instanzen einsetzen ---------- */
 const MODEL_WEB = 'https://brawlynic.github.io/htl-labyrinth/modelle/';
 const MODEL_CACHE = new Map();
-function loadModel(mi) {
-  if (MODEL_CACHE.has(mi)) return MODEL_CACHE.get(mi);
+function loadModel(key) {
+  if (MODEL_CACHE.has(key)) return MODEL_CACHE.get(key);
   const p = new Promise(res => {
     if (!THREE.GLTFLoader) return res(null);
-    const bases = location.protocol === 'file:' ? [MODEL_WEB] : ['modelle/', MODEL_WEB], path = PLAN_MODELS[mi][0].split('/').map(encodeURIComponent).join('/');
+    const bases = location.protocol === 'file:' ? [MODEL_WEB] : ['modelle/', MODEL_WEB], path = MODEL_LIB[key][0].split('/').map(encodeURIComponent).join('/');
     const tryAt = i => {
-      if (i >= bases.length) return res(null);
+      if (i >= bases.length) { MODEL_CACHE.delete(key); return res(null); }   // beim nächsten Level nochmal versuchen
       new THREE.GLTFLoader().load(bases[i] + path, g => {
         const sc = g.scene; sc.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(sc), meshes = [];
@@ -877,41 +986,45 @@ function loadModel(mi) {
     };
     tryAt(0);
   });
-  MODEL_CACHE.set(mi, p); return p;
+  MODEL_CACHE.set(key, p); return p;
 }
+const MODEL_FALLBACK = new THREE.MeshStandardMaterial({ color: 0x8a8f96, roughness: .8 });
 function flushModels() {
   const groups = new Map();
-  for (const p of MODEL_PLACE) { const key = p.F.f + ':' + p.mi; if (!groups.has(key)) groups.set(key, []); groups.get(key).push(p); }
+  for (const p of MODEL_PLACE) { const g = p.F.f + ':' + p.key; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); }
   MODEL_PLACE = [];
   for (const list of groups.values()) {
-    const { F, mi } = list[0], grp = F.group;
-    loadModel(mi).then(m => {
-      if (!m || !grp.parent) return;                              // offline / schon nächstes Level
-      const d = PLAN_MODELS[mi], sz = m.size, bx = m.box;
-      const s = d[2] === 'max' ? d[3] / Math.max(sz.x, sz.y, sz.z) : d[3] / (sz.y || 1);
+    const { F, key } = list[0], grp = F.group, d = MODEL_LIB[key];
+    loadModel(key).then(m => {
+      if (!grp.parent) return;                                     // inzwischen schon das nächste Level
+      if (!m) {                                                    // offline: einfache Kiste in der richtigen Größe
+        if (d[1] !== 'box') return;
+        const im = new THREE.InstancedMesh(BOX, MODEL_FALLBACK, list.length), tmp = new THREE.Matrix4();
+        list.forEach((p, i) => { tmp.makeRotationY(p.ry).setPosition(p.x, p.y + d[4] / 2, p.z); tmp.multiply(new THREE.Matrix4().makeScale(d[2], d[4], d[3])); im.setMatrixAt(i, tmp); });
+        im.frustumCulled = false; grp.add(im); return;
+      }
+      const sz = m.size, bx = m.box;
+      const sc = d[1] === 'box' ? [d[2] / (sz.x || 1), d[4] / (sz.y || 1), d[3] / (sz.z || 1)]
+        : (() => { const s = d[1] === 'max' ? d[2] / Math.max(sz.x, sz.y, sz.z) : d[2] / (sz.y || 1); return [s, s, s]; })();
       const cxm = (bx.min.x + bx.max.x) / 2, czm = (bx.min.z + bx.max.z) / 2;
       const norm = mode => {
-        const thinX = mode === 'wall' && sz.x < sz.z, th = (thinX ? sz.x : sz.z) * s;
+        const thinX = mode === 'wall' && sz.x * sc[0] < sz.z * sc[2], th = thinX ? sz.x * sc[0] : sz.z * sc[2];
         const yRef = mode === 'wall' ? (bx.min.y + bx.max.y) / 2 : mode === 'hang' ? bx.max.y : bx.min.y;
-        const T1 = new THREE.Matrix4().makeTranslation(-cxm, -yRef, -czm), S = new THREE.Matrix4().makeScale(s, s, s);
+        const T1 = new THREE.Matrix4().makeTranslation(-cxm, -yRef, -czm), S = new THREE.Matrix4().makeScale(sc[0], sc[1], sc[2]);
         const Rm = new THREE.Matrix4().makeRotationY(thinX ? Math.PI / 2 : 0), T2 = new THREE.Matrix4().makeTranslation(0, 0, mode === 'wall' ? th / 2 : 0);
         return T2.multiply(Rm).multiply(S).multiply(T1);
       };
       const NM = { floor: norm('floor'), wall: norm('wall'), hang: norm('hang') };
       for (const ms of m.meshes) {
         const im = new THREE.InstancedMesh(ms.geometry, ms.material, list.length), tmp = new THREE.Matrix4();
-        list.forEach((p, i) => {
-          const P = new THREE.Matrix4().makeRotationY(p.ry).setPosition(p.x, p.y, p.z);
-          tmp.copy(P).multiply(NM[p.mode]).multiply(ms.matrixWorld); im.setMatrixAt(i, tmp);
-        });
+        list.forEach((p, i) => { tmp.makeRotationY(p.ry).setPosition(p.x, p.y, p.z).multiply(NM[p.mode]).multiply(ms.matrixWorld); im.setMatrixAt(i, tmp); });
         im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; grp.add(im);
       }
       for (const p of list) if (p.onload) p.onload();
     });
   }
 }
-// [Stockwerk-Folie, x, y (Plan-Einheiten 1/100 Zoll), Modell, Raumname im Plan]
-const PLAN_ITEMS = [[1,176.2,191.6,0],[1,180.7,104.0,1],[1,333.1,100.6,2],[1,433.2,114.3,1],[1,535.6,147.2,0],[1,507.2,274.6,1],[1,526.5,414.5,2],[1,545.8,533.9,2],[1,491.2,648.8,0],[1,310.4,638.6,1],[1,175.1,464.6,2],[1,180.7,348.6,1],[1,211.4,648.8,0],[1,158.0,564.7,2],[1,360.4,171.1,3],[1,377.5,580.6,3],[1,333.1,581.7,3],[1,320.6,182.5,3],[2,416.2,495.3,4,'LZ'],[0,731.2,519.2,5,'PC-Werkstatt'],[0,710.7,514.6,5,'PC-Werkstatt'],[0,733.5,510.1,5,'PC-Werkstatt'],[0,721.0,523.7,5,'PC-Werkstatt'],[0,705.1,519.2,5,'PC-Werkstatt'],[0,724.4,524.8,5,'PC-Werkstatt'],[0,741.4,528.3,5,'PC-Werkstatt'],[0,719.8,524.8,5,'PC-Werkstatt'],[1,159.1,652.2,6],[1,161.4,560.1,6],[1,169.4,474.8,6],[1,172.8,337.2,6],[1,179.6,229.1,6],[1,166.0,124.5,6],[1,320.6,110.9,6],[1,421.9,117.7,6],[1,534.5,134.7,6],[1,541.3,288.3,6],[1,514.0,407.7,6],[1,525.4,543.0,6],[1,518.5,659.0,6],[1,344.5,660.2,6],[1,208.0,654.5,7],[1,173.9,563.5,8],[1,189.8,457.7,9],[1,193.3,355.4,10],[1,177.3,223.4,8],[1,195.5,105.2,9],[1,343.4,118.8,7],[1,424.1,123.4,10],[1,529.9,419.1,8],[1,463.9,653.4,8],[1,518.5,261.0,8],[1,514.0,134.7,7],[1,506.0,562.4,10],[1,360.4,657.9,9],[2,250.1,203.0,11,'KÜ-Saal mit Computern'],[2,262.6,183.6,11,'KÜ-Saal mit Computern'],[2,217.1,196.2,11,'KÜ-Saal mit Computern'],[2,179.6,204.1,11,'KÜ-Saal mit Computern'],[2,267.2,158.6,11,'KÜ-Saal mit Computern'],[2,219.4,147.2,11,'KÜ-Saal mit Computern'],[2,295.6,178.0,11,'KÜ-Saal mit Computern'],[2,278.6,152.9,11,'KÜ-Saal mit Computern'],[2,250.1,157.5,11,'KÜ-Saal mit Computern'],[2,303.6,156.3,11,'KÜ-Saal mit Computern'],[2,312.7,148.4,11,'KÜ-Saal mit Computern'],[2,230.8,192.7,11,'KÜ-Saal mit Computern'],[2,198.9,203.0,11,'KÜ-Saal mit Computern'],[2,268.3,203.0,11,'KÜ-Saal mit Computern'],[2,213.7,197.3,11,'KÜ-Saal mit Computern'],[2,250.1,195.0,11,'KÜ-Saal mit Computern'],[2,278.6,182.5,11,'KÜ-Saal mit Computern'],[2,289.9,163.2,11,'KÜ-Saal mit Computern'],[2,261.5,181.4,11,'KÜ-Saal mit Computern'],[2,229.6,173.4,11,'KÜ-Saal mit Computern'],[2,280.8,185.9,11,'KÜ-Saal mit Computern'],[2,249.0,160.9,11,'KÜ-Saal mit Computern'],[2,235.3,182.5,11,'KÜ-Saal mit Computern'],[2,171.6,164.3,11,'KÜ-Saal mit Computern'],[2,208.0,168.9,11,'KÜ-Saal mit Computern'],[2,251.3,185.9,11,'KÜ-Saal mit Computern'],[2,291.1,537.4,11,'KÜ-Saal mit Computern'],[2,289.9,502.1,11,'KÜ-Saal mit Computern'],[2,275.1,519.2,11,'KÜ-Saal mit Computern'],[2,262.6,522.6,11,'KÜ-Saal mit Computern'],[2,233.1,539.6,11,'KÜ-Saal mit Computern'],[2,180.7,505.5,11,'KÜ-Saal mit Computern'],[2,193.3,497.5,11,'KÜ-Saal mit Computern'],[2,246.7,499.8,11,'KÜ-Saal mit Computern'],[2,197.8,555.6,11,'KÜ-Saal mit Computern'],[2,235.3,556.7,11,'KÜ-Saal mit Computern'],[2,251.3,510.1,11,'KÜ-Saal mit Computern'],[2,226.2,510.1,11,'KÜ-Saal mit Computern'],[2,307.0,562.4,11,'KÜ-Saal mit Computern'],[2,237.6,505.5,11,'KÜ-Saal mit Computern'],[2,205.8,508.9,11,'KÜ-Saal mit Computern'],[2,269.5,529.4,11,'KÜ-Saal mit Computern'],[2,270.6,486.2,11,'KÜ-Saal mit Computern'],[2,231.9,545.3,11,'KÜ-Saal mit Computern'],[2,253.5,521.4,11,'KÜ-Saal mit Computern'],[2,307.0,518.0,11,'KÜ-Saal mit Computern'],[2,230.8,546.5,11,'KÜ-Saal mit Computern'],[2,206.9,537.4,11,'KÜ-Saal mit Computern'],[2,288.8,512.3,11,'KÜ-Saal mit Computern'],[2,212.6,521.4,11,'KÜ-Saal mit Computern'],[2,218.3,560.1,11,'KÜ-Saal mit Computern'],[2,178.5,527.1,11,'KÜ-Saal mit Computern'],[2,203.5,493.0,11,'KÜ-Saal mit Computern'],[2,277.4,507.8,11,'KÜ-Saal mit Computern'],[2,271.7,508.9,11,'KÜ-Saal mit Computern'],[2,187.6,522.6,11,'KÜ-Saal mit Computern'],[2,250.1,496.4,11,'KÜ-Saal mit Computern'],[2,267.2,531.7,11,'KÜ-Saal mit Computern'],[2,302.4,539.6,11,'KÜ-Saal mit Computern'],[2,206.9,501.0,11,'KÜ-Saal mit Computern'],[2,274.0,501.0,11,'KÜ-Saal mit Computern'],[2,308.1,554.4,11,'KÜ-Saal mit Computern'],[2,291.1,504.4,11,'KÜ-Saal mit Computern'],[2,260.4,482.8,11,'KÜ-Saal mit Computern'],[2,205.8,544.2,11,'KÜ-Saal mit Computern'],[2,192.1,510.1,11,'KÜ-Saal mit Computern'],[2,317.2,527.1,11,'KÜ-Saal mit Computern'],[2,254.7,498.7,11,'KÜ-Saal mit Computern'],[2,249.0,465.7,11,'KÜ-Saal mit Computern'],[2,285.4,515.7,11,'KÜ-Saal mit Computern'],[2,260.4,386.1,11,'Kleiner KÜ-Saal mit Computern'],[2,206.9,300.8,11,'Kleiner KÜ-Saal mit Computern'],[2,246.7,315.6,11,'Kleiner KÜ-Saal mit Computern'],[2,297.9,380.4,11,'Kleiner KÜ-Saal mit Computern'],[2,303.6,307.6,11,'Kleiner KÜ-Saal mit Computern'],[2,327.5,349.7,11,'Kleiner KÜ-Saal mit Computern'],[2,227.4,303.1,11,'Kleiner KÜ-Saal mit Computern'],[2,237.6,379.3,11,'Kleiner KÜ-Saal mit Computern'],[2,255.8,307.6,11,'Kleiner KÜ-Saal mit Computern'],[2,271.7,387.2,11,'Kleiner KÜ-Saal mit Computern'],[2,241.0,311.0,11,'Kleiner KÜ-Saal mit Computern'],[2,275.1,387.2,11,'Kleiner KÜ-Saal mit Computern'],[2,238.7,313.3,11,'Kleiner KÜ-Saal mit Computern'],[2,261.5,378.1,11,'Kleiner KÜ-Saal mit Computern'],[2,249.0,307.6,11,'Kleiner KÜ-Saal mit Computern'],[2,297.9,391.8,11,'Kleiner KÜ-Saal mit Computern'],[1,184.2,656.8,12],[1,160.3,564.7,12],[1,177.3,450.9,12],[1,178.5,325.8,12],[1,173.9,222.3,12],[1,197.8,124.5,12],[1,358.2,118.8,12],[1,453.7,115.4,12],[1,504.9,122.2,12],[1,547.0,270.1,12],[1,557.2,407.7,12],[1,547.0,545.3,12],[1,489.0,662.5,12],[1,314.9,655.6,12],[0,178.5,494.1,13,'Große Garderobe'],[0,142.1,504.4,13,'Große Garderobe'],[0,153.4,496.4,13,'Große Garderobe'],[0,153.4,507.8,13,'Große Garderobe'],[0,168.2,510.1,13,'Große Garderobe'],[0,159.1,497.5,13,'Große Garderobe'],[0,161.4,370.2,14,'Bibliothek'],[0,147.8,374.7,15,'Bibliothek'],[0,145.5,358.8,16,'Bibliothek'],[0,143.2,357.7,17,'Bibliothek'],[0,140.9,342.9,18,'Bibliothek'],[0,148.9,363.3,19,'Bibliothek'],[0,156.9,358.8,20,'Bibliothek'],[0,171.6,355.4,21,'Bibliothek'],[0,148.9,347.4,20,'Bibliothek'],[0,171.6,345.1,21,'Bibliothek'],[0,168.2,371.3,22,'Bibliothek'],[0,1183.9,298.5,23,'Schmiede'],[0,322.9,737.5,24,'Sekretariat'],[0,335.4,745.5,24,'Sekretariat'],[0,416.2,744.3,25,'Direktor'],[0,314.9,753.4,24,'Sekretariat'],[0,313.8,748.9,24,'Sekretariat'],[2,242.2,510.1,26,'KÜ-Saal mit Computern'],[2,322.9,526.0,26,'KÜ-Saal mit Computern'],[2,231.9,516.9,26,'KÜ-Saal mit Computern'],[2,194.4,578.3,26,'KÜ-Saal mit Computern'],[2,189.8,556.7,26,'KÜ-Saal mit Computern'],[2,246.7,543.0,26,'KÜ-Saal mit Computern'],[2,239.9,538.5,26,'KÜ-Saal mit Computern'],[2,341.1,557.8,26,'KÜ-Saal mit Computern'],[2,236.5,544.2,26,'KÜ-Saal mit Computern'],[2,181.9,518.0,26,'KÜ-Saal mit Computern'],[2,251.3,530.5,26,'KÜ-Saal mit Computern'],[2,252.4,527.1,26,'KÜ-Saal mit Computern'],[2,231.9,554.4,26,'KÜ-Saal mit Computern'],[2,214.9,553.3,26,'KÜ-Saal mit Computern'],[2,205.8,543.0,26,'KÜ-Saal mit Computern'],[2,198.9,572.6,26,'KÜ-Saal mit Computern'],[2,269.5,579.4,26,'KÜ-Saal mit Computern'],[2,282.0,532.8,26,'KÜ-Saal mit Computern'],[2,238.7,565.8,26,'KÜ-Saal mit Computern'],[2,246.7,199.6,26,'KÜ-Saal mit Computern'],[2,213.7,217.8,26,'KÜ-Saal mit Computern'],[2,206.9,204.1,26,'KÜ-Saal mit Computern'],[2,262.6,224.6,26,'KÜ-Saal mit Computern'],[2,227.4,181.4,26,'KÜ-Saal mit Computern'],[2,197.8,192.7,26,'KÜ-Saal mit Computern'],[2,275.1,213.2,26,'KÜ-Saal mit Computern'],[2,220.5,222.3,26,'KÜ-Saal mit Computern'],[2,263.8,182.5,26,'KÜ-Saal mit Computern'],[2,202.3,207.5,26,'KÜ-Saal mit Computern'],[2,235.3,314.4,26,'Kleiner KÜ-Saal mit Computern'],[2,211.4,312.2,26,'Kleiner KÜ-Saal mit Computern'],[2,317.2,303.1,26,'Kleiner KÜ-Saal mit Computern'],[2,308.1,313.3,26,'Kleiner KÜ-Saal mit Computern'],[2,256.9,316.7,26,'Kleiner KÜ-Saal mit Computern'],[2,283.1,316.7,26,'Kleiner KÜ-Saal mit Computern'],[2,230.8,378.1,26,'Kleiner KÜ-Saal mit Computern'],[2,193.3,386.1,26,'Kleiner KÜ-Saal mit Computern'],[2,188.7,380.4,26,'Kleiner KÜ-Saal mit Computern'],[2,217.1,391.8,26,'Kleiner KÜ-Saal mit Computern'],[2,267.2,381.5,26,'Kleiner KÜ-Saal mit Computern'],[2,188.7,319.0,26,'Kleiner KÜ-Saal mit Computern'],[0,736.9,688.6,27,'Robotik Labor'],[0,735.8,698.9,28,'Robotik Labor'],[0,723.2,698.9,24,'Robotik Labor'],[0,154.6,355.4,29,'Bibliothek'],[0,498.1,191.6,11],[0,502.6,182.5,11],[0,552.6,215.5,11],[0,565.2,208.7,11],[0,501.5,193.9,11],[0,566.3,208.7,11],[0,499.2,192.7,11],[0,567.4,210.9,11],[0,550.4,213.2,11],[0,496.9,197.3,11],[0,566.3,228.0,11],[0,502.6,205.3,11],[0,567.4,213.2,11],[0,517.4,206.4,11],[0,565.2,225.7,11],[0,226.2,518.0,30,'Große Garderobe'],[1,200.1,640.9,31],[1,181.9,637.4,31],[1,193.3,630.6,32],[1,230.8,638.6,33],[1,146.6,541.9,32],[1,198.9,530.5,33],[1,170.5,553.3,31],[1,154.6,430.4,32],[1,188.7,464.6,33],[1,186.4,456.6,33],[1,169.4,440.7,31],[1,214.9,349.7,33],[1,192.1,350.8,32],[1,151.2,356.5,31],[1,160.3,332.6,33],[1,167.1,201.8,33],[1,169.4,218.9,32],[1,133.0,228.0,31],[1,201.2,98.3,33],[1,188.7,105.2,32],[1,181.9,112.0,31],[1,342.2,100.6,33],[1,342.2,93.8,32],[1,332.0,107.4,31],[1,553.8,140.4,33],[1,512.8,297.4,32],[1,529.9,404.3,31],[1,498.1,544.2,32],[1,532.2,379.3,33],[1,493.5,538.5,32],[1,487.8,636.3,31],[1,543.6,647.7,32],[1,369.5,648.8,31],[1,299.0,632.9,33],[1,524.2,148.4,32],[1,437.8,108.6,31],[1,424.1,124.5,33],[1,559.5,416.8,32],[1,148.9,326.9,34],[1,146.6,226.9,34],[1,184.2,98.3,34],[1,293.3,112.0,34],[1,428.7,99.5,34],[1,506.0,132.5,34],[1,517.4,279.2,34],[1,526.5,417.9,34],[1,537.9,547.6,34],[1,489.0,638.6,34],[1,311.5,646.5,34],[1,204.6,656.8,34],[1,145.5,556.7,34],[1,183.0,463.4,34],[1,161.4,333.8,35],[1,500.3,636.3,35],[1,554.9,140.4,35],[1,506.0,400.9,35],[1,201.2,651.1,35],[1,320.6,114.3,35],[0,304.7,738.7,36,'Sekretariat'],[0,130.7,676.1,21,'Großes LZ'],[0,156.9,660.2,21,'Großes LZ'],[0,170.5,667.0,0,'Großes LZ'],[0,184.2,661.3,37,'Großes LZ'],[0,166.0,671.6,37,'Großes LZ'],[0,144.3,660.2,37,'Großes LZ'],[0,158.0,660.2,37,'Großes LZ'],[0,112.5,739.8,22,'AV'],[0,186.4,742.1,22,'AV'],[0,473.0,753.4,22,'AV'],[0,1155.4,450.9,38],[1,191.0,440.7,39],[1,166.0,339.5,40],[1,147.8,209.8,39],[1,225.1,104.0,40],[1,341.1,92.7,39],[1,436.6,104.0,40],[1,531.0,108.6,39],[1,529.9,280.3,40],[1,514.0,533.9,39],[1,345.7,664.7,39],[1,514.0,638.6,39],[1,524.2,416.8,39],[1,191.0,656.8,40],[1,185.3,549.9,39]];
+
 /* =====================================================================
    RENDERER
    ===================================================================== */
@@ -1470,6 +1583,8 @@ function furnishRoom(F, B, room) {
   const R = roomFrame(room), { aLo, aHi, bLo, bHi, XZ, ry } = R;
   if (room.kind === 'wc') return furnishWC(F, B, room, R);
   if (room.kind === 'security') return furnishSecurity(F, B, room, R);
+  room.modelled = false;
+  if (furnishModelRoom(F, B, room, R)) { room.modelled = true; return; }
   if (SHOP_KINDS.includes(room.kind)) return furnishShop(F, B, room, R);
   if (room.kind === 'garderobe') return furnishGarderobe(F, B, room, R);
   if (room.kind === 'direktion') return furnishDirektion(F, B, room, R);
@@ -1939,6 +2054,7 @@ function buildFloor(F) {
   const g = new THREE.Group(); g.position.y = F.f * FH; g.visible = false; world.add(g); F.group = g;
   const B = new Batch();
   F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.boards = []; F.slots = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map();
+  diagPrepare(F);
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t === NONE) continue;
     const x = cx(k), z = cz(k), h = cellH(F, k);
@@ -1949,7 +2065,7 @@ function buildFloor(F) {
       if (np) {
         if (d === 1 || d === 3) continue;
         const e = getE(F, k, d), hn = cellH(F, n), hmax = Math.max(h, hn), hmin = Math.min(h, hn), mat = wallMatFor(F, k, n);
-        if (e === WALL) wallFull(F, B, mat, k, d, hmax);
+        if (e === WALL) { if (!F.hidden.has(edgeId(k, d))) wallFull(F, B, mat, k, d, hmax); }   // hinter der schrägen Wand: keine gerade Wand
         else if (e === DOOR) doorEdge(F, B, mat, k, d, hmax, n);
         else { if (hmax > hmin + .01) seg(B, upperOf(mat), k, d, hmin, hmax, 0, C, TW, null, false); if (e === BLOCK) barricade(F, B, k, d); }
       } else {
@@ -1962,9 +2078,8 @@ function buildFloor(F) {
   }
   for (const [k, st] of F.stairAt) if (F.type[k] === STAIR) stairGeo(F, B, k, st);
   if (F.elev >= 0 && F.type[F.elev] === ELEV) elevGeo(F, B, F.elev);
-  assignPlanItems(F);
-  for (const room of F.rooms) furnishRoom(F, B, room);
-  placeRoomModels(F, B);
+  buildDiagWall(F, B);
+  for (const room of F.rooms) { furnishRoom(F, B, room); if (!room.modelled && room.cells.every(k => F.type[k] === ROOM)) decorateRoom(F, B, room, roomFrame(room)); }
   placePlans(F, B);
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t !== COR && t !== HALL) continue;
@@ -3388,7 +3503,7 @@ function setupTeacherRooms() {
         mesh(BOX, STASH_M.dark, 0, .4, 0, .6, .8, .5, gp); mesh(BOX, STASH_M.printer, 0, .95, 0, .56, .3, .46, gp);
         mesh(BOX, STASH_M.printer, 0, .86, .3, .4, .02, .18, gp); mesh(BOX, STASH_M.paper, 0, .88, .3, .3, .01, .16, gp);
         mesh(SPH, STASH_M.led, .2, 1.05, .231, .02, .02, .02, gp);
-        { const pmi = PLAN_MODELS.findIndex(m => m[1] === 'printer'); if (pmi >= 0) placeModel(F0, pmi, qx, 0, qz, ry, 'floor', { onload: () => { gp.visible = false; } }); }
+        placeModel(F0, 'printer', qx, 0, qz, ry, 'floor', { onload: () => { gp.visible = false; } });
         addColC(F0, qx, qz, .33, .33, 1.1);
         const gs = new THREE.Group(); gs.position.set(sx, 0, sz); gs.rotation.y = ry; F0.group.add(gs);
         mesh(BOX, STASH_M.dark, 0, .36, 0, .44, .72, .34, gs); mesh(BOX, STASH_M.printer, 0, .745, 0, .46, .05, .36, gs);
@@ -4308,7 +4423,7 @@ function helpMenu() {
   screenFn = helpMenu;
   screen(`<h1>Steuerung</h1>${helpHtml('single')}${helpHtml('split').replace(/<h3>🎮[\s\S]*$/, '</div>')}
     <p class="small">Vollbild: Der Browser blendet dabei Adressleiste und Tabs aus. Mit <kbd>Esc</kbd> kommst du heraus.</p>
-    <p class="small" style="opacity:.6">3D-Einrichtung: Modelle von Poly Pizza (poly.pizza), Lizenz CC-BY 3.0 bzw. CC0 – ${MODEL_CREDITS.map(([t, a]) => `„${t}“ von ${a}`).join(' · ')}.</p>
+    <p class="small" style="opacity:.6">3D-Einrichtung: Modelle von Poly Pizza (poly.pizza), Lizenz CC-BY 3.0 bzw. CC0 – ${MODEL_CREDITS.map(([t, a]) => `„${t}“ von ${a}`).join(' · ')} · Möbel-Set „Furniture Kit“ von Kenney (kenney.nl, CC0).</p>
     <div class="menu"><button id="hBack" class="primary">Zurück</button></div>`, { hBack: mainMenu });
 }
 function startLocal(kind) {
@@ -5205,7 +5320,7 @@ function findDoorNear() {
 }
 function useDoor(dr) {
   if (dr.locked && !dr.open && !hasCard) { tones([180, 140], .12, 'square', .08); toast('🔒 Zugesperrt – dafür brauchst du deine Schlüsselkarte aus der Direktion.'); return; }
-  if (dr.open) {   // beim Zumachen nicht in der Tür stehen bleiben
+  if (dr.open && !dr.diag) {   // beim Zumachen nicht in der Tür stehen bleiben
     const nX = dr.vert ? 1 : 0, nZ = dr.vert ? 0 : 1, s = (px - dr.x) * nX + (pz - dr.z) * nZ;
     if (Math.abs(s) < R + .12 && Math.abs((px - dr.x) * nZ + (pz - dr.z) * nX) < dr.w / 2 + R) { const side = s >= 0 ? 1 : -1; px = dr.x + nX * side * (R + .2); pz = dr.z + nZ * side * (R + .2); }
   }
@@ -5213,6 +5328,7 @@ function useDoor(dr) {
 }
 function startPeek() {
   const dr = nearDr;
+  if (dr && dr.diag) { toast('Diese Tür hat kein Schlüsselloch.'); return; }
   if (!dr || dr.open || Math.abs(dr.ang) > .05) { toast('Zum Durchschauen musst du vor einer geschlossenen Tür stehen.'); return; }
   peek = dr; peekYaw = 0; pitch = 0; $('keyhole').classList.add('show'); $('prompt').style.display = 'none';
   noiseHit(.08, 0, 'highpass', 2000, .05);
