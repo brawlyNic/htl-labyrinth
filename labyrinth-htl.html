@@ -260,16 +260,16 @@ const PLAN = [
   '...................^........       ..ffff ',
   '.....................................gggg ',
   '  BBBB...v.v...ccHHH   11..EEE  445..gggg ',
-  '  BBBB.........ccHHH   33..EEE  445..iiii ',
-  '  BBBB.........ccHHH   22..EEE  666..iiii ',
-  '  GGGG..ww.......HHH   XX..FFF  777..jjjj ',
-  '  GGGG..ww.......HHH   XX..FFF  III..jjjj ',
-  '  GGGG..xx.......HHH   XX..FFF  III..llll ',
-  '  GGGG..xx.......HHH   YY..NNN  JJJ..llll ',
-  '  GGGG...........HHH   YY..NNN  JJJ..mmmm ',
-  '  GGGG..@........HHH   UU..MMM  TTT..mmmm ',
-  '  GGGG...........HHH   UU..MMM  TTT..nnnn ',
-  '  GGGG...........HHH   UU..MMM  888..nnnn ',
+  '  BBBB..#####..ccHHH   33..EEE  445..iiii ',
+  '  BBBB..#####..ccHHH   22..EEE  666..iiii ',
+  '  GGGG..ww###....HHH   XX..FFF  777..jjjj ',
+  '  GGGG..ww###....HHH   XX..FFF  III..jjjj ',
+  '  GGGG..xx###....HHH   XX..FFF  III..llll ',
+  '  GGGG..xx###....HHH   YY..NNN  JJJ..llll ',
+  '  GGGG..#####....HHH   YY..NNN  JJJ..mmmm ',
+  '  GGGG..@####....HHH   UU..MMM  TTT..mmmm ',
+  '  GGGG..#####....HHH   UU..MMM  TTT..nnnn ',
+  '  GGGG..#####....HHH   UU..MMM  888..nnnn ',
   '  ####...^.^.........................oooo ',
   '  LLLL.........Zv....v...............oooo ',
   '  LLLL..#######Z       RR..ss    dd..kkkkk',
@@ -328,16 +328,16 @@ const PLAN1 = [
   '  EEEE.........DDDD                       ',
   '  EEEE.........DDDD                       ',
   '  EEEE...v.v...FFFF                       ',
-  '  EEEE.........FFFF                       ',
-  '  GGGG.........FFFF                       ',
-  '  GGGG..ww.....FFFF                       ',
-  '  GGGG..ww.....IIII                       ',
-  '  GGGG..xx.....IIII                       ',
-  '  JJJJ..xx.....IIII                       ',
-  '  JJJJ.........IIII                       ',
-  '  JJJJ..@......KKKK                       ',
-  '  JJJJ.........KKKK                       ',
-  '  JJJJ.........KKKK                       ',
+  '  EEEE..#####..FFFF                       ',
+  '  GGGG..#####..FFFF                       ',
+  '  GGGG..ww###..FFFF                       ',
+  '  GGGG..ww###..IIII                       ',
+  '  GGGG..xx###..IIII                       ',
+  '  JJJJ..xx###..IIII                       ',
+  '  JJJJ..#####..IIII                       ',
+  '  JJJJ..@####..KKKK                       ',
+  '  JJJJ..#####..KKKK                       ',
+  '  JJJJ..#####..KKKK                       ',
   '  LLLL...^.^...KKKK                       ',
   '  LLLL.........KKKK                       ',
   '  LLLL.........                           ',
@@ -642,7 +642,7 @@ function generate() {
   for (let k = 0; k < N; k++) {
     const ch = chr[k];
     if (STAIR_DIR[ch] !== undefined) { const d = STAIR_DIR[ch], rg = STAIR_RANGE[(k % nx) + ',' + ((k / nx) | 0)] || [-1, 2]; stairs.push({ k, e: nb(k, d), d, fmin: rg[0], fmax: rg[1] }); }
-    else if (ch === '@') elevator = { k, e: nb(k, 3), d: 3, fmin: -1, fmax: 2 };
+    else if (ch === '@') elevator = { k, e: nb(k, 1), d: 1, fmin: -1, fmax: 2 };   // Tür nach links zum Gang (rundherum ist Beton)
   }
   for (const f of [0, 1, 2]) buildPlanFloor(Fl[f], FLOOR_DEF[f]);
   buildKeller(Fl[-1]);
@@ -1952,6 +1952,25 @@ function furnishStage(F, B, room, R) {
     if (rnd() < .3) papers(B, x, z, 2, .6);
   }
 }
+// 1. Stock, Gang rund ums Stiegenhaus: an der unteren kurzen Seite zwei Bänke, an der oberen ein Tisch mit Sesseln
+function furnishStairRing(F, B) {
+  const cor = (i, j) => F.type[j * nx + i] === COR;
+  // zwei Bänke an der Südwand (Zeile 23) zwischen den Klassentüren, Blick zum Stiegenhaus
+  for (const [i0, i1] of [[7, 8], [11, 12]]) {
+    if (!cor(i0, 23) || !cor(i1, 23)) continue;
+    const x = i1 * C, z = 24 * C - TW / 2 - .32, P = M(x, 0, z);   // mittig über der Feldgrenze
+    placeModel(F, 'benchC', x, 0, z, Math.PI, 'floor', { fb: b => { put(b, BOX, MT.bench, P, 0, .45, 0, 1.6, .05, .4); put(b, BOX, MT.metal, P, -.7, .22, 0, .05, .44, .35); put(b, BOX, MT.metal, P, .7, .22, 0, .05, .44, .35); } });
+    addColR(F, x, z, .8, .28, 0, .48);
+    for (const i of [i0, i1]) { const k = 23 * nx + i; F.reserved[k] = 1; F.used.add(k * 4 + 2); }
+  }
+  // Tisch mit vier Sesseln an der Nordseite (Zeile 8), zwischen den Klassentüren
+  if (cor(10, 8)) {
+    const x = 10.5 * C, z = 8 * C + TW / 2 + 1.5;
+    modelTable(F, 'kTable', x, z, 0, 1.6, .9, .76);
+    for (const s of [-1, 1]) for (const dx of [-.42, .42]) placeModel(F, 'kChair', x + dx, 0, z + s * .72, s < 0 ? 0 : Math.PI);   // Sessel schauen zum Tisch
+    for (const i of [9, 10, 11]) { const k = 8 * nx + i; F.reserved[k] = 1; F.used.add(k * 4 + 3); }
+  }
+}
 function exitDoorEdge(F, B, k, d, h) {
   const mat = wallMatFor(F, k, -1);
   seg(B, MT.glass, k, d, 0, 2.3, 0, C, .04, F, true);
@@ -2292,6 +2311,7 @@ function buildFloor(F) {
     const o = nb(k, d); if (o < 0 || F.type[o] === ROOM) continue;
     F.reserved[o] = 1; for (const dd of d < 2 ? [2, 3] : [0, 1]) { const m = nb(o, dd); if (m >= 0 && F.type[m] !== ROOM) F.reserved[m] = 1; }
   }
+  if (F.f === 1) furnishStairRing(F, B);
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t !== COR && t !== HALL) continue;
     const h = F.hall[k], x = cx(k), z = cz(k), keller = F.f < 0, res = F.reserved[k] || k === startK;
