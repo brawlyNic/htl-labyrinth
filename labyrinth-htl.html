@@ -259,17 +259,17 @@ const PLAN = [
   '   aaaaaaaaaaaaaOOQQQQ  WWWWWW     ..ffff ',
   '...................^........       ..ffff ',
   '.....................................gggg ',
-  '  BBBB...v.v...HHHHH   11..EEE  445..gggg ',
-  '  BBBB.........HHHHH   22..EEE  445..iiii ',
-  '  BBBB.........HHHHH   33..EEE  666..iiii ',
-  '  GGGG..ww.....HHHHH   XX..FFF  777..jjjj ',
-  '  GGGG..ww.....HHHHH   XX..FFF  III..jjjj ',
-  '  GGGG..xx.....HHHHH   XX..FFF  III..llll ',
-  '  GGGG..xx.....HHHHH   YY..NNN  JJJ..llll ',
-  '  GGGG.........HHHHH   YY..NNN  JJJ..mmmm ',
-  '  GGGG..@......HHHHH   UU..MMM  TTT..mmmm ',
-  '  GGGG.........HHHHH   UU..MMM  TTT..nnnn ',
-  '  GGGG.........HHHHH   UU..MMM  888..nnnn ',
+  '  BBBB...v.v...ccHHH   11..EEE  445..gggg ',
+  '  BBBB.........ccHHH   33..EEE  445..iiii ',
+  '  BBBB.........ccHHH   22..EEE  666..iiii ',
+  '  GGGG..ww.......HHH   XX..FFF  777..jjjj ',
+  '  GGGG..ww.......HHH   XX..FFF  III..jjjj ',
+  '  GGGG..xx.......HHH   XX..FFF  III..llll ',
+  '  GGGG..xx.......HHH   YY..NNN  JJJ..llll ',
+  '  GGGG...........HHH   YY..NNN  JJJ..mmmm ',
+  '  GGGG..@........HHH   UU..MMM  TTT..mmmm ',
+  '  GGGG...........HHH   UU..MMM  TTT..nnnn ',
+  '  GGGG...........HHH   UU..MMM  888..nnnn ',
   '  ####...^.^.........................oooo ',
   '  LLLL.........Zv....v...............oooo ',
   '  LLLL..#######Z       RR..ss    dd..kkkkk',
@@ -279,9 +279,10 @@ const PLAN = [
 const ROOMS = {
   K: ['Cafeteria', 'cafe'], q: ['Vortragssaal', 'vortrag'], P: ['Regieraum', 'store'], O: ['PC-Raum', 'edv'], Q: ['PC-Raum', 'edv'],   // zwei PC-Räume, getrennt durch eine schräge Wand mit Tür
   W: ['Windkanal', 'mech'], B: ['Bibliothek', 'bib'], G: ['Große Garderobe', 'garderobe'], H: ['Große Garderobe', 'garderobe'],
+  c: ['Kleine Garderobe', 'garderobe', 'karte'],   // kleiner Spindraum, nur mit Schlüsselkarte
   L: ['Großes Lehrerzimmer', 'lz'], A: ['Abteilungsvorstand', 'av'], b: ['Abteilungsvorstand', 'av'], V: ['Abteilungsvorstand', 'av'],
   S: ['Sekretariat', 'sekr'], D: ['Direktion', 'direktion'], Z: ['Schulärztin', 'arzt'],
-  w: ['WC', 'wc'], x: ['WC', 'wc'], 1: ['WC', 'wc'], 3: ['WC', 'wc'], 5: ['WC', 'wc'], 6: ['WC', 'wc'], 7: ['WC', 'wc'],
+  w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], 1: ['WC Mädchen', 'wc'], 3: ['WC Jungs', 'wc'], 5: ['Putzraum', 'store'], 6: ['WC Mädchen', 'wc'], 7: ['WC Jungs', 'wc'],
   2: ['Lehrerzimmer', 'lz'], 4: ['Lehrerzimmer', 'lz'], 8: ['Lehrerzimmer', 'lz'], 9: ['Lehrerzimmer', 'lz'], 0: ['Lehrerzimmer', 'lz'],
   X: ['Labor', 'lab'], Y: ['PC-Werkstatt', 'edv'], U: ['Labor', 'lab'],
   E: ['Ete-Labor', 'elektro'], F: ['Labor', 'lab'], N: ['Pneumatik-Labor', 'mech'], M: ['Labor', 'lab'],
@@ -296,7 +297,7 @@ const ROOMS = {
 const DOORS = [
   [5, 1, 2], [12, 2, 2], [13, 3, 2], [15, 7, 0], [17, 7, 2], [20, 7, 2], [26, 7, 2],
   [5, 11, 0], [5, 15, 0], [5, 19, 0], [5, 23, 0], [3, 25, 3], [4, 25, 3], [9, 25, 3], [12, 25, 3], [14, 25, 3], [15, 23, 2],
-  [8, 14, 1], [8, 16, 1], [18, 10, 3], [18, 20, 2], [6, 23, 2], [7, 23, 2],
+  [8, 14, 1], [8, 16, 1], [18, 10, 3], [18, 20, 2], [6, 23, 2], [7, 23, 2], [15, 11, 1],
   [24, 10, 0], [24, 11, 0], [24, 12, 0], [24, 14, 0], [24, 16, 0], [24, 19, 0],
   [27, 10, 3], [27, 14, 1], [27, 16, 1], [27, 19, 1],
   [32, 10, 3], [34, 10, 0], [34, 12, 0], [34, 13, 0], [34, 14, 0], [34, 16, 0], [34, 18, 0], [32, 20, 2],
@@ -348,7 +349,7 @@ const ROOMS1 = {
   E: ['Klassenzimmer', 'class'], G: ['Klassenzimmer', 'class'], J: ['Klassenzimmer', 'class'], L: ['Lager', 'store'],
   F: ['Labor', 'lab'], I: ['Klassenzimmer', 'class'], K: ['Labor', 'lab'],
   M: ['Klassenzimmer', 'class'], N: ['Klassenzimmer', 'class'], O: ['Labor', 'lab'],
-  w: ['WC', 'wc'], x: ['WC', 'wc'], H: ['Raum im Hangar', 'store'],
+  w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], H: ['Raum im Hangar', 'store'],
 };
 const DOORS1 = [
   [4, 7, 2], [8, 7, 2], [12, 7, 2], [15, 9, 1], [15, 11, 1], [15, 16, 1], [15, 21, 1],
@@ -385,7 +386,7 @@ const PLAN2 = [
 ];
 const ROOMS2 = {
   A: ['KÜ-Saal', 'kue'], B: ['Kleiner KÜ-Saal', 'kue'], C: ['Kleiner KÜ-Saal', 'kue'], D: ['KÜ-Saal', 'kue'],
-  w: ['WC', 'wc'], x: ['WC', 'wc'], L: ['Lehrerzimmer', 'lz'],
+  w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], L: ['Lehrerzimmer', 'lz'],
 };
 const DOORS2 = [[6, 9, 0], [6, 15, 0], [6, 21, 0], [5, 11, 2], [5, 13, 2], [5, 16, 2], [8, 14, 1], [8, 16, 1], [8, 20, 1]];
 // Keller: unter dem Mittelteil der Schule (ohne Aula, Hangar, Innenhöfe); Heizraum in der Mitte
@@ -504,7 +505,7 @@ function buildPlanFloor(F, def) {
     else if (f === 0 && ch === 'h') setHall(F, k, 'hangar');
     else if (def.rooms[ch]) {
       let id = ids[ch];
-      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: def.rooms[ch][0], kind: def.rooms[ch][1], ch }); }
+      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: def.rooms[ch][0], kind: def.rooms[ch][1], lock: def.rooms[ch][2] === 'karte', ch }); }
       F.type[k] = ROOM; F.room[k] = id; F.rooms[id].cells.push(k);
     }
   }
@@ -1190,7 +1191,8 @@ const T = {
   exit: tex((g, w, h) => { g.fillStyle = '#0fa04a'; g.fillRect(0, 0, w, h); g.fillStyle = '#eafff0'; g.font = 'bold 34px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('STIEGE  ⇅', w / 2, h / 2 + 2); }, 256, 64),
   lift: tex((g, w, h) => { g.fillStyle = '#1f3d6e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 34px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('AUFZUG', w / 2, h / 2 + 2); }, 256, 64),
   wcSign: tex((g, w, h) => { g.fillStyle = '#e9e9e2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d3e7a'; g.font = 'bold 40px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WC', w / 2, h / 2 + 2); }, 128, 64),
-  kue: tex((g, w, h) => {
+  wcSignM: tex((g, w, h) => { g.fillStyle = '#e9e9e2'; g.fillRect(0, 0, w, h); g.fillStyle = '#c0283c'; g.font = 'bold 38px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WC ♀', w / 2, h / 2 + 2); }, 128, 64),
+  wcSignJ: tex((g, w, h) => { g.fillStyle = '#e9e9e2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d3e9a'; g.font = 'bold 38px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WC ♂', w / 2, h / 2 + 2); }, 128, 64),  kue: tex((g, w, h) => {
     g.fillStyle = '#f6f5ee'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#111'; g.lineWidth = 4; g.strokeRect(12, 12, w - 24, h - 24);
     g.lineWidth = 2; g.strokeRect(w - 190, h - 74, 178, 62); g.beginPath(); g.moveTo(w - 190, h - 43); g.lineTo(w - 12, h - 43); g.moveTo(w - 100, h - 74); g.lineTo(w - 100, h - 12); g.stroke();
@@ -1253,7 +1255,7 @@ const MT = {
   machine: std({ color: 0x5e7a6a, metalness: .3, roughness: .5 }), machineDark: std({ color: 0x33383d, metalness: .5, roughness: .5 }),
   crate: std({ color: 0x7a5c34 }), boiler: std({ color: 0x8c9196, metalness: .7, roughness: .35 }), pipe: std({ color: 0x5f6a72, metalness: .6, roughness: .5 }),
   pipeR: std({ color: 0x8a3a2a, metalness: .4, roughness: .6 }), planeW: std({ color: 0xf0f0ea, roughness: .4 }), planeR: std({ color: 0xc23b2a, roughness: .4 }),
-  exitSign: new THREE.MeshBasicMaterial({ map: T.exit }), liftSign: new THREE.MeshBasicMaterial({ map: T.lift }), wcSign: new THREE.MeshBasicMaterial({ map: T.wcSign }),
+  exitSign: new THREE.MeshBasicMaterial({ map: T.exit }), liftSign: new THREE.MeshBasicMaterial({ map: T.lift }), wcSign: new THREE.MeshBasicMaterial({ map: T.wcSign }), wcSignM: new THREE.MeshBasicMaterial({ map: T.wcSignM }), wcSignJ: new THREE.MeshBasicMaterial({ map: T.wcSignJ }),
   frame: std({ color: 0x40464c, metalness: .4, roughness: .45 }), redFrame: std({ color: 0xc8452c, roughness: .5 }), caseFrame: std({ color: 0xd8b24a, roughness: .55 }), caseBack: std({ color: 0xe8e6df }),
   pics: T.pics.map(t => std({ map: t, roughness: .6 })), heli: std({ color: 0x4f5838, roughness: .55, metalness: .2 }), planeY: std({ color: 0xd9a22a, roughness: .45 }), blueStand: std({ color: 0x2850b0, roughness: .5, metalness: .3 }),
   glass: new THREE.MeshStandardMaterial({ color: 0x9fb8d8, transparent: true, opacity: .14, roughness: .05, metalness: .6, depthWrite: false }),
@@ -1440,14 +1442,15 @@ function doorEdge(F, B, mat, k, d, h, n) {
   const rk = roomOf(F, k), rn = roomOf(F, n);
   if ((rk && rk.kind === 'wc') || (rn && rn.kind === 'wc')) {
     const [mx, mz] = edgeMid(k, d), side = rn && rn.kind === 'wc' ? -1 : 1, o = TW / 2 + .02;
-    B.add(BOX, MT.wcSign, M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.55, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .5, .25, d < 2 ? .5 : .03));
+    const wr = rn && rn.kind === 'wc' ? rn : rk;
+    B.add(BOX, wr.name.includes('Jungs') ? MT.wcSignJ : wr.name.includes('Mädchen') ? MT.wcSignM : MT.wcSign, M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.55, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .5, .25, d < 2 ? .5 : .03));
   }
   if (F.type[k] === HALL && F.type[n] === HALL) return;
   if ((rk && rk.kind === 'security') || (rn && rn.kind === 'security')) {
     const [mx, mz] = edgeMid(k, d), side = rn && rn.kind === 'security' ? -1 : 1, o = TW / 2 + .02;
     B.add(BOX, MX.secSign, M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.55, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .8, .25, d < 2 ? .8 : .03));
   }
-  const lockK = r => !!(r && (r.kind === 'wc' || r.kind === 'security'));
+  const lockK = r => !!(r && (r.kind === 'wc' || r.kind === 'security' || r.lock));
   const wcDoor = lockK(rk) !== lockK(rn);
   makeDoor(F, k, d, n, a0, a1, wcDoor);
 }
@@ -2035,6 +2038,7 @@ function furnishWC(F, B, room, R) {
     // Klo an der Rückwand, Klopapier daneben
     const [tx, tz] = P(um, .34, st.s); placeModel(F, 'wcToilet', tx, 0, tz, ry0); addColC(F, tx, tz, .2, .2, .45);
     const [px, pz] = P(um + .36, .01, st.s); placeModel(F, 'wcPaper', px, .72, pz, ry0, 'wall');
+    if (!room.name.includes('Jungs')) { const [hx2, hz2] = P(um - .38, .14, st.s); put(B, BOX, MT.porcelain, null, hx2, .2, hz2, .18, .4, .18); put(B, BOX, MT.metal, null, hx2, .41, hz2, .19, .03, .19); }   // Hygienebehälter
     // Trennwände (unten 15 cm frei, wie in der Schule)
     for (const uu of i === 0 ? [u, u + pitch] : [u + pitch]) {
       const [qx, qz] = P(uu, depth / 2, st.s);
@@ -2081,7 +2085,8 @@ function furnishWC(F, B, room, R) {
     }
   }
   // Pissoirs (jedes zweite WC) an der dritten Wand
-  const uSide = room.id % 2 === 0 && sides.find(p => p.s !== st.s && p.s !== sinkSide.s && !doorSides.has(p.s));
+  const boys = room.name.includes('Jungs');
+  const uSide = boys && (sides.find(p => p.s !== st.s && p.s !== sinkSide.s && !doorSides.has(p.s)) || sides.find(p => p.s !== st.s && p.s !== sinkSide.s));
   if (uSide) {
     const ux = isX(uSide.s), [bLo, bHi] = band(uSide.s), uLo = bLo + .6, uHi = bHi - .6, uRy = inRy(uSide.s);
     for (let u = uLo; u <= uHi && u < uLo + 2.8; u += .75) {
@@ -2212,6 +2217,10 @@ function buildFloor(F) {
   buildDiagWall(F, B);
   for (const room of F.rooms) { furnishRoom(F, B, room); if (!room.modelled && room.cells.every(k => F.type[k] === ROOM)) decorateRoom(F, B, room, roomFrame(room)); }
   placePlans(F, B);
+  if (F.f === 0) for (const r of F.rooms) if (r.kind === 'garderobe' && !r.lock) for (const [k, d] of r.doors) {
+    const o = nb(k, d); if (o < 0 || F.type[o] === ROOM) continue;
+    F.reserved[o] = 1; for (const dd of d < 2 ? [2, 3] : [0, 1]) { const m = nb(o, dd); if (m >= 0 && F.type[m] !== ROOM) F.reserved[m] = 1; }
+  }
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t !== COR && t !== HALL) continue;
     const h = F.hall[k], x = cx(k), z = cz(k), keller = F.f < 0, res = F.reserved[k] || k === startK;
@@ -3618,12 +3627,12 @@ function setupTeacherRooms() {
     TROOM[t] = { f: R.f, x, z, y: spot ? .79 : 0, used: 0, where, guard: guardCells(F, R.doors, R.cells) };
   }
   if (TROOM.kue) TROOM.roller = TROOM.kue;
-  // Drucker + Schredder vor der Garderobe (Spindraum), die näher an der Direktion liegt
+  // Drucker + Schredder vor der Großen Garderobe beim Eingang (G); sonst vor der Garderobe, die näher an der Direktion liegt
   const F0 = Fl[0]; F0.shredder = null;
   const cen = r => [r.cells.reduce((a, k) => a + cx(k), 0) / r.cells.length, r.cells.reduce((a, k) => a + cz(k), 0) / r.cells.length];
   const dirR = F0.rooms.find(r => r.kind === 'direktion'), dc = dirR ? cen(dirR) : [cx(startK), cz(startK)];
-  const gards = F0.rooms.filter(r => r.kind === 'garderobe' && r.doors.length && r.cells.length)
-    .sort((a, b) => Math.hypot(cen(a)[0] - dc[0], cen(a)[1] - dc[1]) - Math.hypot(cen(b)[0] - dc[0], cen(b)[1] - dc[1]));
+  const gards = F0.rooms.filter(r => r.kind === 'garderobe' && !r.lock && r.doors.length && r.cells.length)
+    .sort((a, b) => (b.ch === 'G') - (a.ch === 'G') || Math.hypot(cen(a)[0] - dc[0], cen(a)[1] - dc[1]) - Math.hypot(cen(b)[0] - dc[0], cen(b)[1] - dc[1]));
   for (const gr of gards) {
     for (const [k, d] of gr.doors) {
       const o = nb(k, d); if (o < 0 || F0.room[o] === gr.id || !(F0.type[o] === COR || F0.type[o] === HALL)) continue;
