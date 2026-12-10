@@ -1333,17 +1333,14 @@ function cellH(F, k) {
 }
 const SHOP_KINDS = ['werk', 'schweiss', 'schmiede', 'giess', 'cnc', 'dreh', 'grund', 'store', 'bib'];
 // Material der Wandseite, die zur Zelle k zeigt (Gang = Ziegel, Labor/Klasse = weiß, Werkstatt = hellgrau …)
+// Wände überall weiß – nur der Werkstätten-Bereich (Werkstätten & Hangar) behält die graue Steinwand
+const WORKSHOP_KINDS = ['werk', 'schweiss', 'schmiede', 'giess', 'cnc', 'dreh', 'grund'];
 function faceMat(F, k) {
   const t = F.type[k];
   if (t === ELEV) return MW.steel;
-  if (F.f < 0) { const r = roomOf(F, k); return r && r.kind === 'security' ? MW.white : MW.concrete; }
-  if (t === STAIR) return MW.stairwall;
-  if (t === COR) return MW.brick;
-  if (t === HALL) return F.hall[k] === 'aula' ? MW.brick : MW.shopW;
-  const r = roomOf(F, k); if (!r) return MW.white;
-  if (r.kind === 'wc') return MW.tile;
-  if (r.kind === 'vortrag') return MW.saal;
-  if (SHOP_KINDS.includes(r.kind)) return MW.shopW;
+  if (t === HALL) return F.hall[k] === 'hangar' ? MW.shopW : MW.white;
+  const r = t === ROOM ? roomOf(F, k) : null;
+  if (r && WORKSHOP_KINDS.includes(r.kind)) return MW.shopW;
   return MW.white;
 }
 // zweiseitige Wand: zwei halbe Wände, jede mit dem Material ihrer Seite
@@ -2146,7 +2143,7 @@ function buildFloor(F) {
         if (d === 1 || d === 3) continue;
         const e = getE(F, k, d), hn = cellH(F, n), hmax = Math.max(h, hn), hmin = Math.min(h, hn), mat = faceMat(F, k), matN = faceMat(F, n);
         const rk0 = roomOf(F, k), rn0 = roomOf(F, n);
-        const shopGlass = F.f >= 0 && rk0 && rn0 && rk0 !== rn0 && SHOP_KINDS.includes(rk0.kind) && SHOP_KINDS.includes(rn0.kind);
+        const shopGlass = F.f >= 0 && rk0 && rn0 && rk0 !== rn0 && WORKSHOP_KINDS.includes(rk0.kind) && WORKSHOP_KINDS.includes(rn0.kind);
         if (e === WALL) { if (F.hidden.has(edgeId(k, d))) {} else if (shopGlass) glassWall(F, B, k, d, hmax); else wallFull2(F, B, mat, matN, k, d, hmax); }   // hinter der schrägen Wand: keine gerade Wand
         else if (e === DOOR) doorEdge(F, B, [mat, matN], k, d, hmax, n);
         else { if (hmax > hmin + .01) seg(B, upperOf(mat), k, d, hmin, hmax, 0, C, TW, null, false); if (e === BLOCK) barricade(F, B, k, d); }
