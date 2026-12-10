@@ -705,16 +705,38 @@ const MODEL_LIB = {
   wcToilet: ['WC-Sanitaer/Toilet_ZGtHqPsLv2.glb', 'h', .78], wcSink: ['WC-Sanitaer/Bathroom_Sink_Square_w5ZdGNsUIq.glb', 'h', .9], wcMirror: ['WC-Sanitaer/Mirror_cjvm-bUFBAW.glb', 'max', .75],
   wcSoap: ['WC-Sanitaer/Soap_dispenser_a3S_ysyzoio.glb', 'h', .22], wcPaper: ['WC-Sanitaer/Paper_Towel_aV6o3D8AsVo.glb', 'max', .22],
   kWashbasin: ['Kenney/bathroomSink.glb', 'box', .6, .45, .9], kLowCabinet: ['Kenney/cabinetTelevisionDoors.glb', 'box', 1.2, .45, .6],
+  // ersetzen die früher selbst gebauten Kisten-Möbel und Maschinen
+  kDeskS: ['Kenney/table.glb', 'box', 1.2, .6, .76], kTrashS: ['Kenney/trashcan.glb', 'h', .6], kBoxS: ['Kenney/cardboardBoxClosed.glb', 'h', .3],
+  kLabTable: ['Kenney/table.glb', 'box', 2.2, .8, .9], kWorkTable: ['Kenney/table.glb', 'box', 2, .8, .88], kMachTable: ['Kenney/table.glb', 'box', 1.2, .8, .85],
+  kKueTable: ['Kenney/table.glb', 'box', 1.3, .85, .74], tDesk: ['Kenney/desk.glb', 'box', 1.6, .8, .78], execDesk: ['Kenney/desk.glb', 'box', 2.2, 1.0, .8],
+  confTable: ['Kenney/table.glb', 'box', 1.1, 2.6, .76], roundTable: ['Kenney/tableRound.glb', 'box', 1.3, 1.3, .75],
+  benchC: ['Garderobe/Bench_jLxjFxFRpw.glb', 'h', .8], benchG: ['Garderobe/Bench_jLxjFxFRpw.glb', 'box', 2.0, .5, .8],
+  corkboard: ['Tafeln/Wall_Corkboard_U8yQZ9l0HZ.glb', 'max', 1.4], fireExt: ['Allgemein/Fire_Extinguisher_LtrzDvRya9.glb', 'h', .6],
+  vending: ['Cafeteria-Kueche/Vending_Machine_yNG4vqWVq0.glb', 'h', 1.9], painting: ['Deko-Zubehoer/Wall_painting_62zn39CRkbG.glb', 'max', 1.2, 'flip'],
+  robotArm: ['Labor/Robot_Arm_1JbGi41I1l1.glb', 'h', .6], scara: ['Labor/SCARA_Roboter_eigenes_Projekt.glb', 'h', .55], scope: ['Labor/RetroScope_fVPf93M0i_x.glb', 'max', .45],
+  multimeter: ['Labor/Multimeter_yMU4bpnyME.glb', 'h', .2], microscope: ['Labor/Microscope_05VXLT8kN4k.glb', 'h', .38],
+  vice: ['Werkstatt/Vice_Clamp_6QuFq7pJ2Tr.glb', 'max', .3], toolbox: ['Werkstatt/Toolbox_6tNIeYHCQ0-.glb', 'max', .45],
+  caseVice: ['Werkstatt/Vice_Clamp_6QuFq7pJ2Tr.glb', 'max', .18], caseArm: ['Labor/Robot_Arm_1JbGi41I1l1.glb', 'h', .3], caseScara: ['Labor/SCARA_Roboter_eigenes_Projekt.glb', 'h', .28],
+  grinder: ['Werkstatt/Workbench_Grind_hnxYRW4Nx3.glb', 'h', 1.05], sawBlade: ['Werkstatt/Saw_Platform_CwI028T6A9.glb', 'max', 1.0],
+  gasTank: ['Werkstatt/Gas_Tank_RoCvKBGkoC.glb', 'h', .7], weldGen: ['Werkstatt/Generator_K58RQ63qR5.glb', 'h', .6], crate: ['Werkstatt/Crate_3VGWnZPXmG.glb', 'h', .6],
+  anvilS: ['Werkstatt/Anvil_aTcKrofhCXS.glb', 'h', .3], storageShelf: ['Schraenke-Regale/Storage_Shelf_6gKdASmfB9U.glb', 'box', 1.8, .5, 2.0],
+  pulpit: ['Vortragssaal/Pulpit_3nHkaEsTGL.glb', 'h', 1.25], plane: ['Hangar/Small_Airplane_7cvx6ex-xfL.glb', 'max', 10.2],
 };
 const MODEL_CREDITS = [
-  ['Desk', 'dook'], ['Analog clock, Clock, Fiddle-leaf Plant, House plant, Whiteboard, Computer, Desktop computer, Anvil, Trash can', 'Poly by Google'],
-  ['Book Stack', 'Danni Bittman'], ['Globe', 'jeremy'], ['Open Backpack', 'Emmett “TawpShelf” Baber'], ['Plant - White Pot', 'Jakers_H'], ['Simple Pencil!', 'Aaron Fimple'],
-  ['Bookshelf', 'Wanja Pflüger'], ['File Cabinet', 'J-Toastie'], ['Chair, Office Chair', 'CMHT Oculus'], ['Executive Chair', 'Zsky'], ['Gaming Computer', 'Alex Safayan'],
-  ['Office Printer / Copier', 'Bruno Oliveira'], ['Mirror, Soap dispenser', 'Poly by Google'], ['Paper Towel', 'Austin Winkler'], ['Toilet', 'CreativeTrio'], ['projector, projector screen', 'Jonathan Granskog'], ['Forge', 'Don Carson'], ["Maker's Desk", 'Chris Ross'],
+  ['Desk, Fire Extinguisher, Vending Machine', 'dook'], ['Analog clock, Clock, Fiddle-leaf Plant, House plant, Whiteboard, Computer, Desktop computer, Anvil, Trash can, Toolbox', 'Poly by Google'],
+  ['Book Stack', 'Danni Bittman'], ['Globe, Wall painting', 'jeremy'], ['Open Backpack', 'Emmett “TawpShelf” Baber'], ['Plant - White Pot', 'Jakers_H'], ['Simple Pencil!', 'Aaron Fimple'],
+  ['Bookshelf', 'Wanja Pflüger'], ['File Cabinet, Multimeter', 'J-Toastie'], ['Chair, Office Chair', 'CMHT Oculus'], ['Executive Chair', 'Zsky'], ['Gaming Computer', 'Alex Safayan'],
+  ['Office Printer / Copier', 'Bruno Oliveira'], ['Mirror, Soap dispenser', 'Poly by Google'], ['Paper Towel', 'Austin Winkler'], ['Toilet, Wall Corkboard', 'CreativeTrio'], ['projector, projector screen', 'Jonathan Granskog'], ['Forge', 'Don Carson'], ["Maker's Desk", 'Chris Ross'],
+  ['Small Airplane', 'Vojtěch Balák'], ['Robot Arm', 'Yali Izzo'], ['RetroScope', 'Rob Bogucki'], ['Microscope', 'Colonel Cthulu'], ['Vice Clamp', 'sirkitree'], ['Pulpit', '4444ESOUSA'],
+  ['Storage Shelf', 'Jarlan Perez'], ['Generator', 'KolosStudios'], ['Gas Tank, Crate, Bench', 'Quaternius'], ['Workbench Grind', 'Kenney'], ['Saw Platform', 'KelecikDev'], ['SCARA-Roboter', 'eigenes HTL-Projekt'],
 ];
 /* ---------- Platzieren ---------- */
 let MODEL_PLACE = [];
 const placeModel = (F, key, x, y, z, ry, mode, extra) => { if (MODEL_LIB[key]) MODEL_PLACE.push(Object.assign({ F, key, x, y, z, ry, mode: mode || 'floor' }, extra || {})); };
+// Modell in voller Lage P (Matrix, darf auch umgekippt sein); fb zeichnet den einfachen Ersatz, falls das Modell nicht lädt
+let BUILD_F = null;
+function modelAt(B, key, P, fb) { if (BUILD_F && MODEL_LIB[key]) MODEL_PLACE.push({ F: BUILD_F, key, x: 0, y: 0, z: 0, ry: 0, mode: 'floor', m: P.clone(), fb }); else if (fb) fb(B); }
+const mput = (B, key, P, x, y, z, ry, fb) => modelAt(B, key, P ? P.clone().multiply(M(x, y, z, 1, 1, 1, ry)) : M(x, y, z, 1, 1, 1, ry), fb);
 const hash01 = (a, b) => { const h = Math.imul((Math.round(a * 10) * 73856093) ^ (Math.round(b * 10) * 19349663), 2654435761) >>> 0; return (h % 10000) / 10000; };
 // Richtung im Raum-Rahmen (a = weg von der Tafel, b = quer) → Drehung (Modell-Vorderseite = +z)
 const faceRy = (R, da, db) => { const [fx, fz] = R.A ? [da, db] : [db, da]; return Math.atan2(fx, fz); };
@@ -1000,10 +1022,12 @@ function flushModels() {
     const { F, key } = list[0], grp = F.group, d = MODEL_LIB[key];
     loadModel(key).then(m => {
       if (!grp.parent) return;                                     // inzwischen schon das nächste Level
-      if (!m) {                                                    // offline: einfache Kiste in der richtigen Größe
-        if (d[1] !== 'box') return;
-        const im = new THREE.InstancedMesh(BOX, MODEL_FALLBACK, list.length), tmp = new THREE.Matrix4();
-        list.forEach((p, i) => { tmp.makeRotationY(p.ry).setPosition(p.x, p.y + d[4] / 2, p.z); tmp.multiply(new THREE.Matrix4().makeScale(d[2], d[4], d[3])); im.setMatrixAt(i, tmp); });
+      if (!m) {                                                    // offline: einfacher Ersatz bzw. Kiste in der richtigen Größe
+        const fbs = list.filter(p => p.fb); if (fbs.length) { const B2 = new Batch(); fbs.forEach(p => p.fb(B2)); B2.build(grp); }
+        const rest = list.filter(p => !p.fb);
+        if (d[1] !== 'box' || !rest.length) return;
+        const im = new THREE.InstancedMesh(BOX, MODEL_FALLBACK, rest.length), tmp = new THREE.Matrix4();
+        rest.forEach((p, i) => { (p.m ? tmp.copy(p.m) : tmp.makeRotationY(p.ry).setPosition(p.x, p.y, p.z)).multiply(new THREE.Matrix4().makeTranslation(0, d[4] / 2, 0)); tmp.multiply(new THREE.Matrix4().makeScale(d[2], d[4], d[3])); im.setMatrixAt(i, tmp); });
         im.frustumCulled = false; grp.add(im); return;
       }
       const sz = m.size, bx = m.box;
@@ -1014,13 +1038,13 @@ function flushModels() {
         const thinX = mode === 'wall' && sz.x * sc[0] < sz.z * sc[2], th = thinX ? sz.x * sc[0] : sz.z * sc[2];
         const yRef = mode === 'wall' ? (bx.min.y + bx.max.y) / 2 : mode === 'hang' ? bx.max.y : bx.min.y;
         const T1 = new THREE.Matrix4().makeTranslation(-cxm, -yRef, -czm), S = new THREE.Matrix4().makeScale(sc[0], sc[1], sc[2]);
-        const Rm = new THREE.Matrix4().makeRotationY(thinX ? Math.PI / 2 : 0), T2 = new THREE.Matrix4().makeTranslation(0, 0, mode === 'wall' ? th / 2 : 0);
+        const Rm = new THREE.Matrix4().makeRotationY((thinX ? Math.PI / 2 : 0) + (d[3] === 'flip' ? Math.PI : 0)), T2 = new THREE.Matrix4().makeTranslation(0, 0, mode === 'wall' ? th / 2 : 0);
         return T2.multiply(Rm).multiply(S).multiply(T1);
       };
       const NM = { floor: norm('floor'), wall: norm('wall'), hang: norm('hang') };
       for (const ms of m.meshes) {
         const im = new THREE.InstancedMesh(ms.geometry, ms.material, list.length), tmp = new THREE.Matrix4();
-        list.forEach((p, i) => { tmp.makeRotationY(p.ry).setPosition(p.x, p.y, p.z).multiply(NM[p.mode]).multiply(ms.matrixWorld); im.setMatrixAt(i, tmp); });
+        list.forEach((p, i) => { (p.m ? tmp.copy(p.m) : tmp.makeRotationY(p.ry).setPosition(p.x, p.y, p.z)).multiply(NM[p.mode]).multiply(ms.matrixWorld); im.setMatrixAt(i, tmp); });
         im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; grp.add(im);
       }
       for (const p of list) if (p.onload) p.onload();
@@ -1567,22 +1591,29 @@ function barricade(F, B, k, d) {
 /* ---------- Möbel ---------- */
 // jede Tischplatte: geduckt kommt man darunter, ganz darunter = versteckt
 function tableCol(F, a, x, z, top) { a[7] = 1; F.tables.push({ kind: 'table', idx: F.tables.length, x, z, x0: a[0], z0: a[1], x1: a[2], z1: a[3], top: top ?? a[4] - .02 }); return a; }
+// Tisch, Stuhl und Mülleimer sind 3D-Modelle (Kenney); die Kisten-Variante kommt nur, wenn ein Modell nicht lädt
 function desk(B, P) {
-  put(B, BOX, MT.wood, P, 0, .74, 0, 1.2, .04, .6);
-  put(B, BOX, MT.metal, P, -.56, .37, 0, .04, .72, .5);
-  put(B, BOX, MT.metal, P, .56, .37, 0, .04, .72, .5);
+  modelAt(B, 'kDeskS', P, b => {
+    put(b, BOX, MT.wood, P, 0, .74, 0, 1.2, .04, .6);
+    put(b, BOX, MT.metal, P, -.56, .37, 0, .04, .72, .5);
+    put(b, BOX, MT.metal, P, .56, .37, 0, .04, .72, .5);
+  });
 }
 function chair(B, P, red) {
   const m = red ? MT.plasticR : MT.plastic;
-  put(B, BOX, m, P, 0, .45, 0, .42, .04, .42);
-  put(B, BOX, m, P, 0, .7, .2, .42, .32, .03);
-  put(B, BOX, MT.metal, P, -.19, .22, 0, .03, .44, .38);
-  put(B, BOX, MT.metal, P, .19, .22, 0, .03, .44, .38);
+  modelAt(B, 'kChair', P.clone().multiply(M(0, 0, 0, 1, 1, 1, Math.PI)), b => {   // Lehne des Modells zeigt nach −z
+    put(b, BOX, m, P, 0, .45, 0, .42, .04, .42);
+    put(b, BOX, m, P, 0, .7, .2, .42, .32, .03);
+    put(b, BOX, MT.metal, P, -.19, .22, 0, .03, .44, .38);
+    put(b, BOX, MT.metal, P, .19, .22, 0, .03, .44, .38);
+  });
 }
 function bin(B, P, knocked) {
-  if (!knocked) { put(B, CYL, MT.bin, P, 0, .3, 0, .42, .6, .42); put(B, CYL, MT.binRim, P, 0, .6, 0, .45, .03, .45); return; }
-  put(B, CYL, MT.bin, P, 0, .21, 0, .42, .6, .42, 0, 0, Math.PI / 2);
-  put(B, CYL, MT.binRim, P, .31, .21, 0, .45, .03, .45, 0, 0, Math.PI / 2);
+  if (!knocked) { modelAt(B, 'kTrashS', P, b => { put(b, CYL, MT.bin, P, 0, .3, 0, .42, .6, .42); put(b, CYL, MT.binRim, P, 0, .6, 0, .45, .03, .45); }); return; }
+  modelAt(B, 'kTrashS', P.clone().multiply(M(0, .15, 0, 1, 1, 1, 0, 0, -Math.PI / 2)).multiply(M(0, -.3, 0)), b => {   // umgekippt, Öffnung nach +x
+    put(b, CYL, MT.bin, P, 0, .21, 0, .42, .6, .42, 0, 0, Math.PI / 2);
+    put(b, CYL, MT.binRim, P, .31, .21, 0, .45, .03, .45, 0, 0, Math.PI / 2);
+  });
   for (let i = 0; i < 6; i++) put(B, ICO, MT.paper, P, .45 + rnd() * 1.1, .05, (rnd() - .5) * .9, .13, .1, .12, rnd() * 6, rnd() * 6);
   for (let i = 0; i < 2; i++) put(B, CYL, MT.can, P, .5 + rnd() * .9, .035, (rnd() - .5) * .9, .065, .12, .065, rnd() * 6, 0, Math.PI / 2);
   for (let i = 0; i < 3; i++) put(B, FLATP, MT.paper, P, .4 + rnd() * 1.3, .005, (rnd() - .5) * 1.2, .21, 1, .3, rnd() * 6);
@@ -1631,18 +1662,22 @@ function lockerRow(F, B, k, d) {
 }
 function wallThing(F, B, k, d, kind) {
   const [mx, mz] = edgeMid(k, d), inX = -DI[d], inZ = -DJ[d], vert = d < 2;
-  if (kind === 'board') { const o = TW / 2 + .02; B.add(BOX, MT.cork, M(mx + inX * o, 1.55, mz + inZ * o, vert ? .03 : 1.4, .9, vert ? 1.4 : .03)); }
-  else if (kind === 'ext') { const o = TW / 2 + .1, t = (rnd() - .5) * 1.6; put(B, CYL, MT.ext, null, mx + inX * o + (vert ? 0 : t), .55, mz + inZ * o + (vert ? t : 0), .17, .55, .17); }
-  else if (kind === 'bench') {
-    const o = TW / 2 + .3, P = M(mx + inX * o, 0, mz + inZ * o, 1, 1, 1, vert ? Math.PI / 2 : 0);
-    put(B, BOX, MT.bench, P, 0, .45, 0, 1.6, .05, .4); put(B, BOX, MT.metal, P, -.7, .22, 0, .05, .44, .35); put(B, BOX, MT.metal, P, .7, .22, 0, .05, .44, .35);
-    addColR(F, mx + inX * o, mz + inZ * o, .8, .2, vert ? Math.PI / 2 : 0, .48);
+  const face = Math.atan2(inX, inZ);                                                   // Modell-Vorderseite zeigt in den Gang
+  if (kind === 'board') { const o = TW / 2 + .02, x = mx + inX * o, z = mz + inZ * o; placeModel(F, 'corkboard', x, 1.55, z, face, 'wall', { fb: b => b.add(BOX, MT.cork, M(x, 1.55, z, vert ? .03 : 1.4, .9, vert ? 1.4 : .03)) }); }
+  else if (kind === 'ext') {
+    const o = TW / 2 + .17, t = (rnd() - .5) * 1.6, x = mx + inX * o + (vert ? 0 : t), z = mz + inZ * o + (vert ? t : 0);
+    placeModel(F, 'fireExt', x, .28, z, face, 'floor', { fb: b => put(b, CYL, MT.ext, null, x, .55, z, .17, .55, .17) });
+  } else if (kind === 'bench') {
+    const o = TW / 2 + .32, x = mx + inX * o, z = mz + inZ * o, P = M(x, 0, z, 1, 1, 1, vert ? Math.PI / 2 : 0);
+    placeModel(F, 'benchC', x, 0, z, face, 'floor', { fb: b => { put(b, BOX, MT.bench, P, 0, .45, 0, 1.6, .05, .4); put(b, BOX, MT.metal, P, -.7, .22, 0, .05, .44, .35); put(b, BOX, MT.metal, P, .7, .22, 0, .05, .44, .35); } });
+    addColR(F, x, z, .8, .28, vert ? Math.PI / 2 : 0, .48);
   } else if (kind === 'case') {
     // Wandvitrine mit gelbem Holzrahmen (wie in den Gängen im Video)
     const o = TW / 2 + .13, t = (rnd() - .5) * .8, x = mx + inX * o + (vert ? 0 : t), z = mz + inZ * o + (vert ? t : 0);
-    B.add(BOX, MT.caseFrame, M(x, 1.5, z, vert ? .26 : 1.1, .85, vert ? 1.1 : .26));
-    B.add(BOX, MT.caseBack, M(x + inX * .02, 1.5, z + inZ * .02, vert ? .2 : .96, .7, vert ? .96 : .2));
-    for (let i = 0; i < 3; i++) put(B, BOX, pick([MT.metal, MT.tool, MT.machine, MT.robot]), null, x + inX * .06 + (vert ? 0 : (i - 1) * .28), 1.3 + rnd() * .3, z + inZ * .06 + (vert ? (i - 1) * .28 : 0), .12, .1 + rnd() * .12, .12);
+    const bar = (a, y, w, h) => B.add(BOX, MT.caseFrame, M(x + (vert ? 0 : a), y, z + (vert ? a : 0), vert ? .26 : w, h, vert ? w : .26));   // Holzrahmen, innen hohl
+    bar(0, 1.9, 1.1, .05); bar(0, 1.1, 1.1, .05); bar(-.525, 1.5, .05, .85); bar(.525, 1.5, .05, .85);
+    B.add(BOX, MT.caseBack, M(x - inX * .1, 1.5, z - inZ * .1, vert ? .04 : 1.06, .82, vert ? 1.06 : .04));   // Rückwand hinten, davor Platz für die Stücke
+    for (let i = 0; i < 3; i++) placeModel(F, pick(['multimeter', 'caseVice', 'caseArm', 'caseScara']), x + inX * .02 + (vert ? 0 : (i - 1) * .3), 1.13, z + inZ * .02 + (vert ? (i - 1) * .3 : 0), face + (rnd() - .5) * .5);   // Ausstellungsstücke aus den Werkstätten
     B.add(BOX, MT.glass, M(x + inX * .135, 1.5, z + inZ * .135, vert ? .01 : 1.0, .72, vert ? 1.0 : .01));
     addColC(F, x, z, vert ? .13 : .55, vert ? .55 : .13);
   } else if (kind === 'pic') {
@@ -1651,11 +1686,10 @@ function wallThing(F, B, k, d, kind) {
     B.add(BOX, MT.caseFrame, M(x, 1.6, z, vert ? .03 : w + .06, w * .72 + .06, vert ? w + .06 : .03));
     B.add(PLANE, pick(MT.pics), M(x + inX * .02, 1.6, z + inZ * .02, w, w * .72, 1, Math.atan2(inX, inZ)));
   } else if (kind === 'vend') {
-    const o = TW / 2 + .42, x = mx + inX * o, z = mz + inZ * o;
+    const o = TW / 2 + .53, x = mx + inX * o, z = mz + inZ * o;
     (F.vends || (F.vends = [])).push({ x, z, ix: inX, iz: inZ });
-    B.add(BOX, MT.vendBody, M(x, .95, z, vert ? .8 : 1, 1.9, vert ? 1 : .8));
-    B.add(PLANE, MT.vendFront, M(x + inX * .41, 1.05, z + inZ * .41, .9, 1.5, 1, Math.atan2(inX, inZ)));
-    addColC(F, x, z, vert ? .4 : .5, vert ? .5 : .4);
+    placeModel(F, 'vending', x, 0, z, face, 'floor', { fb: b => { b.add(BOX, MT.vendBody, M(x, .95, z, vert ? .8 : 1, 1.9, vert ? 1 : .8)); b.add(PLANE, MT.vendFront, M(x + inX * .41, 1.05, z + inZ * .41, .9, 1.5, 1, face)); } });
+    addColC(F, x, z, vert ? .52 : .5, vert ? .5 : .52);
   }
 }
 const isPlainWall = (F, k, d) => {
@@ -1682,7 +1716,7 @@ function teacherDeskBoard(F, B, R) {
     : { F, idx: F.boards.length, x: (x0 + x1) / 2, y: 1.55, z: z0 + pad + .066, w: Math.min(3.6, x1 - x0 - 1.6), h: 1.2, nx: 0, nz: 1 });
   const tx = A ? x0 + 1.3 : (x0 + x1) / 2 + 1, tz = A ? (z0 + z1) / 2 + 1 : z0 + 1.3;
   const P = M(tx, 0, tz, 1, 1, 1, ry);
-  put(B, BOX, MT.tdesk, P, 0, .75, 0, 1.6, .05, .8); put(B, BOX, MT.tdesk, P, 0, .38, -.38, 1.6, .74, .04); tableCol(F, addColR(F, tx, tz, .8, .42, ry, .8), tx, tz);
+  modelAt(B, 'tDesk', P, b => { put(b, BOX, MT.tdesk, P, 0, .75, 0, 1.6, .05, .8); put(b, BOX, MT.tdesk, P, 0, .38, -.38, 1.6, .74, .04); }); tableCol(F, addColR(F, tx, tz, .8, .42, ry, .8), tx, tz);
   chair(B, M(tx + (A ? .6 : 0), 0, tz + (A ? 0 : .6), 1, 1, 1, A ? -Math.PI / 2 : Math.PI), true);
 }
 function furnishRoom(F, B, room) {
@@ -1702,8 +1736,7 @@ function furnishRoom(F, B, room) {
     for (let a = aLo + 2.8; a < aHi - 1; a += 2.3) for (let b = bLo + 1.4; b < bHi - 1.2; b += 2.1) {
       const [x, z] = XZ(a, b), P = M(x, 0, z, 1, 1, 1, ry);
       if (!room.stash) { room.stash = [x, z]; continue; }     // Platz für den Beschlagnahme-Tisch
-      put(B, BOX, MT.wood, P, 0, .74, 0, 1.3, .05, .85);
-      for (const [lx, lz] of [[-.6, -.38], [.6, -.38], [-.6, .38], [.6, .38]]) put(B, BOX, MT.metal, P, lx, .36, lz, .04, .72, .04);
+      modelAt(B, 'kKueTable', P, b => { put(b, BOX, MT.wood, P, 0, .74, 0, 1.3, .05, .85); for (const [lx, lz] of [[-.6, -.38], [.6, -.38], [-.6, .38], [.6, .38]]) put(b, BOX, MT.metal, P, lx, .36, lz, .04, .72, .04); });
       put(B, BOX, MT.paper, P, 0, .87, .02, 1.15, .03, .75, 0, -.32);
       put(B, BOX, MT.kueSheet, P, 0, .887, .02, .95, .005, .6, 0, -.32);
       tableCol(F, addColR(F, x, z, .66, .44, ry, .95), x, z, .765);   // geduckt kommt man darunter
@@ -1723,21 +1756,17 @@ function furnishRoom(F, B, room) {
     if (!room.stash && (room.kind === 'robotik' || (room.kind === 'class' && F.f === 1))) { room.stash = [x, z]; continue; }
     if (lab) {
       const P = M(x, 0, z, 1, 1, 1, ry);
-      put(B, BOX, MT.table, P, 0, .9, 0, 2.2, .06, .8);
-      for (const [lx, lz] of [[-1.03, -.35], [1.03, -.35], [-1.03, .35], [1.03, .35]]) put(B, BOX, MT.machineDark, P, lx, .44, lz, .06, .88, .06);
+      modelAt(B, 'kLabTable', P, b => { put(b, BOX, MT.table, P, 0, .9, 0, 2.2, .06, .8); for (const [lx, lz] of [[-1.03, -.35], [1.03, -.35], [-1.03, .35], [1.03, .35]]) put(b, BOX, MT.machineDark, P, lx, .44, lz, .06, .88, .06); });
+      // Geräte auf dem Labortisch (Vorderseite zum Platz bei +z)
       if (room.kind === 'robotik') {
         const r = rnd() * 6;
-        put(B, CYL, MT.machineDark, P, -.4, 1.0, 0, .3, .1, .3);
-        put(B, CYL, MT.robot, P, -.4, 1.25, 0, .14, .45, .14);
-        put(B, BOX, MT.robot, P, -.4 + Math.cos(r) * .25, 1.48, Math.sin(r) * .25, .55, .08, .09, -r);
-        put(B, BOX, MT.robot, P, -.4 + Math.cos(r) * .5, 1.4, Math.sin(r) * .5, .08, .25, .08, -r);
-        put(B, BOX, MT.machine, P, .6, 1.0, 0, .5, .12, .4);
+        mput(B, rnd() < .5 ? 'robotArm' : 'scara', P, -.4, .9, 0, r);
+        mput(B, 'kLaptop', P, .6, .9, 0, (rnd() - .5) * .6);
       } else if (room.kind === 'elektro') {
-        put(B, BOX, MT.machineDark, P, -.4, 1.08, -.1, .42, .3, .32); put(B, PLANE, MX.scope, P, -.4, 1.1, .065, .3, .2, 1);
-        put(B, BOX, MT.machine, P, .45, 1.0, -.1, .35, .14, .3); put(B, CYL, MT.can, P, .2, .96, .15, .02, .06, .02);
+        mput(B, 'scope', P, -.4, .9, -.1, 0); mput(B, 'multimeter', P, .45, .9, -.1, (rnd() - .5) * .6);
       } else if (room.kind === 'mech') {
-        put(B, BOX, MT.metal, P, -.5, 1.0, 0, .3, .14, .25); put(B, BOX, MT.machine, P, .5, 1.1, 0, .5, .35, .4);
-      } else { put(B, BOX, MT.metal, P, .7, .97, -.2, .35, .08, .3); put(B, CYL, MT.metal, P, .7, 1.15, -.32, .04, .3, .04); }
+        mput(B, 'vice', P, -.5, .9, 0, 0); mput(B, 'toolbox', P, .5, .9, -.05, (rnd() - .5) * .5);
+      } else { mput(B, 'microscope', P, .7, .9, -.2, 0); mput(B, 'kLaptop', P, -.5, .9, 0, 0); }
       tableCol(F, addColR(F, x, z, 1.1, .42, ry, .95), x, z);
       if (rnd() < .5) chair(B, M(x + (R.A ? .7 : 0), 0, z + (R.A ? 0 : .7), 1, 1, 1, ry + (rnd() - .5)));
       continue;
@@ -1765,17 +1794,19 @@ const MX = {
 const nearDoor = (room, x, z, r) => (room.doors || []).some(([k, d]) => { const [mx, mz] = edgeMid(k, d); return Math.hypot(mx - x, mz - z) < r; });
 function shopItem(F, B, P, t, x, z, ry, idx) {
   if (t === 'bench') {
-    put(B, BOX, MT.wood, P, 0, .88, 0, 2, .08, .8);
-    for (const [lx, lz] of [[-.93, -.35], [.93, -.35], [-.93, .35], [.93, .35]]) put(B, BOX, MT.machineDark, P, lx, .42, lz, .06, .84, .06);
-    put(B, BOX, MT.metal, P, .7, .98, .25, .22, .14, .18); put(B, BOX, MT.tool, P, -.4, .95, .05, .3, .05, .08, rnd());
+    modelAt(B, 'kWorkTable', P, b => { put(b, BOX, MT.wood, P, 0, .88, 0, 2, .08, .8); for (const [lx, lz] of [[-.93, -.35], [.93, -.35], [-.93, .35], [.93, .35]]) put(b, BOX, MT.machineDark, P, lx, .42, lz, .06, .84, .06); });
+    mput(B, 'vice', P, .7, .88, .25, 0); mput(B, 'toolbox', P, -.4, .88, -.1, rnd() - .5);
     tableCol(F, addColR(F, x, z, 1, .42, ry, .93), x, z);
     if (rnd() < .6) { put(B, BOX, MT.metal, P, 0, 2.55, 0, 1.3, .3, .9); put(B, BOX, MT.metal, P, 0, 2.78, 0, .7, .2, .5); put(B, CYL, MT.pipe, P, 0, 3.4, 0, .32, 1.1, .32); }
   } else if (t === 'drill') {
-    put(B, BOX, MT.machine, P, 0, .05, 0, .6, .1, .5); put(B, CYL, MT.metal, P, 0, .85, -.15, .09, 1.6, .09);
-    put(B, BOX, MT.machine, P, 0, 1.55, 0, .35, .35, .55); put(B, BOX, MT.metal, P, 0, .85, .05, .4, .04, .35);
+    mput(B, 'grinder', P, 0, 0, 0, 0, b => {                                           // Schleifbock auf Ständer
+      put(b, BOX, MT.machine, P, 0, .05, 0, .6, .1, .5); put(b, CYL, MT.metal, P, 0, .85, -.15, .09, 1.6, .09);
+      put(b, BOX, MT.machine, P, 0, 1.55, 0, .35, .35, .55); put(b, BOX, MT.metal, P, 0, .85, .05, .4, .04, .35);
+    });
     addColR(F, x, z, .35, .35, ry);
   } else if (t === 'saw') {
-    put(B, BOX, MT.machine, P, 0, .45, 0, 1.2, .9, .8); put(B, CYL, MT.metal, P, 0, .95, 0, .5, .02, .5, 0, Math.PI / 2);
+    modelAt(B, 'kMachTable', P, b => put(b, BOX, MT.machine, P, 0, .45, 0, 1.2, .9, .8));   // Tischkreissäge
+    mput(B, 'sawBlade', P, 0, .85, 0, Math.PI / 2, b => put(b, CYL, MT.metal, P, 0, .95, 0, .5, .02, .5, 0, Math.PI / 2));
     addColR(F, x, z, .62, .42, ry);
   } else if (t === 'cnc') {
     put(B, BOX, MX.cnc, P, 0, 1.0, 0, 1.9, 2.0, 1.4); put(B, BOX, MX.cncGlass, P, -.2, 1.15, .71, 1.0, .8, .02);
@@ -1787,9 +1818,11 @@ function shopItem(F, B, P, t, x, z, ry, idx) {
     put(B, CYL, MT.metal, P, -.5, 1.3, 0, .26, .16, .26, 0, 0, Math.PI / 2); put(B, BOX, MT.machine, P, .8, 1.2, 0, .3, .3, .35);
     addColR(F, x, z, 1.15, .35, ry);
   } else if (t === 'schweiss') {
-    put(B, BOX, MT.metal, P, 0, .85, 0, 1.2, .06, .8); put(B, BOX, MT.machineDark, P, 0, .42, 0, .1, .84, .6);
-    put(B, BOX, MX.weld, P, -.8, 1.0, 0, .03, 2.0, 1.4); put(B, BOX, MX.weld, P, .8, 1.0, 0, .03, 2.0, 1.4);
-    put(B, CYL, rnd() < .5 ? MX.gasB : MX.gasR, P, .55, .65, -.5, .22, 1.3, .22); put(B, CYL, MX.gasB, P, -.55, .65, -.5, .22, 1.3, .22);
+    modelAt(B, 'kMachTable', P, b => { put(b, BOX, MT.metal, P, 0, .85, 0, 1.2, .06, .8); put(b, BOX, MT.machineDark, P, 0, .42, 0, .1, .84, .6); });
+    mput(B, 'weldGen', P, 0, 0, .05, 0);                                                // Schweißgerät unter dem Tisch
+    put(B, BOX, MX.weld, P, -.8, 1.0, 0, .03, 2.0, 1.4); put(B, BOX, MX.weld, P, .8, 1.0, 0, .03, 2.0, 1.4);   // Schutzvorhänge
+    const gm = rnd() < .5 ? MX.gasB : MX.gasR;
+    mput(B, 'gasTank', P, .5, 0, -.48, rnd() * 6, b => put(b, CYL, gm, P, .55, .65, -.5, .22, 1.3, .22)); mput(B, 'gasTank', P, -.5, 0, -.48, rnd() * 6, b => put(b, CYL, MX.gasB, P, -.55, .65, -.5, .22, 1.3, .22));
     addColR(F, x, z, .85, .7, ry);
   } else if (t === 'schmiede') {
     (F.forges || (F.forges = [])).push({ x, z });                 // hier wird das Lehrer-Radar geschmiedet
@@ -1798,17 +1831,23 @@ function shopItem(F, B, P, t, x, z, ry, idx) {
       put(B, BOX, MT.machineDark, P, 0, 2.2, 0, 1.4, .5, 1.1); put(B, BOX, MT.machineDark, P, 0, 3.1, 0, .4, 1.4, .4);
       addColR(F, x, z, .68, .55, ry);
     } else {
-      put(B, CYL, MX.stump, P, 0, .3, 0, .55, .6, .55); put(B, BOX, MX.anvil, P, 0, .72, 0, .62, .22, .24); put(B, BOX, MX.anvil, P, .38, .78, 0, .2, .1, .14);
-      put(B, BOX, MT.metal, P, .1, .86, .3, .35, .03, .05, .4); addColR(F, x, z, .35, .3, ry);
+      put(B, CYL, MX.stump, P, 0, .3, 0, .55, .6, .55);                                // Holzklotz mit Amboss
+      mput(B, 'anvilS', P, 0, .6, 0, Math.PI / 2, b => { put(b, BOX, MX.anvil, P, 0, .72, 0, .62, .22, .24); put(b, BOX, MX.anvil, P, .38, .78, 0, .2, .1, .14); });
+      addColR(F, x, z, .35, .3, ry);
     }
   } else if (t === 'giess') {
     if (idx === 0) {
       put(B, CYL, MT.machineDark, P, 0, .55, 0, 1.0, 1.1, 1.0); put(B, CYL, MX.ember, P, 0, 1.11, 0, .6, .02, .6);
       put(B, BOX, MT.machineDark, P, 0, 2.4, 0, .9, .3, .9); addColR(F, x, z, .52, .52, ry);
-    } else { put(B, BOX, MT.crate, P, 0, .3, 0, 1.2, .6, .8); put(B, BOX, MT.concF || MT.crate, P, 0, .61, 0, 1.1, .02, .7); addColR(F, x, z, .62, .42, ry); }
+    } else {                                                                            // Kisten mit Formsand
+      mput(B, 'crate', P, -.31, 0, 0, (rnd() - .5) * .3, b => put(b, BOX, MT.crate, P, -.3, .3, 0, .6, .6, .8));
+      mput(B, 'crate', P, .31, 0, .05, (rnd() - .5) * .3, b => put(b, BOX, MT.crate, P, .3, .3, 0, .6, .6, .8));
+      addColR(F, x, z, .62, .42, ry);
+    }
   } else if (t === 'shelf') {
-    put(B, BOX, MT.metal, P, 0, 1.0, 0, 1.8, 2.0, .5);
-    for (let s = 0; s < 4; s++) for (let q = 0; q < 3; q++) if (rnd() < .7) put(B, BOX, rnd() < .5 ? MT.crate : pick(MX.books), P, -.55 + q * .55, .3 + s * .48, .02, .45, .3, .42);
+    modelAt(B, 'storageShelf', P, b => put(b, BOX, MT.metal, P, 0, 1.0, 0, 1.8, 2.0, .5));
+    const lv = [.06, .66, 1.26, 1.86];                                                  // Höhe der Regalböden
+    for (let s = 0; s < 4; s++) for (let q = 0; q < 3; q++) if (rnd() < .6) mput(B, rnd() < .5 ? 'kBoxS' : 'kBooks', P, -.55 + q * .55, lv[s], .02, (rnd() - .5) * .4);
     addColR(F, x, z, .92, .27, ry);
   }
 }
@@ -1832,8 +1871,9 @@ function furnishEDV(F, B, room, R) {
     const [x, z] = XZ(a, b), P = M(x, 0, z, 1, 1, 1, ry);
     desk(B, P); tableCol(F, addColR(F, x, z, .62, .32, ry, .78), x, z);
     if (room.pcFill) { F.slots.push({ room, x, z, y: .76, chx: x + (R.A ? .55 : 0), chz: z + (R.A ? 0 : .55) }); continue; }   // PC + Stuhl als 3D-Modell
-    put(B, BOX, MT.machineDark, P, 0, 1.0, -.18, .55, .36, .04); put(B, PLANE, rnd() < .25 ? MT.machineDark : MX.screen, P, 0, 1.0, -.157, .5, .3, 1);
-    put(B, BOX, MT.machineDark, P, 0, .8, -.18, .06, .1, .06); put(B, BOX, MT.machineDark, P, 0, .77, .1, .4, .02, .14);
+    const off = rnd() < .25;
+    mput(B, 'kScreen', P, 0, .76, -.18, 0, b => { put(b, BOX, MT.machineDark, P, 0, 1.0, -.18, .55, .36, .04); put(b, PLANE, off ? MT.machineDark : MX.screen, P, 0, 1.0, -.157, .5, .3, 1); put(b, BOX, MT.machineDark, P, 0, .8, -.18, .06, .1, .06); });
+    mput(B, 'kKeyboard', P, 0, .76, .1, 0, b => put(b, BOX, MT.machineDark, P, 0, .77, .1, .4, .02, .14));
     chair(B, M(x + (R.A ? .55 : 0), 0, z + (R.A ? 0 : .55), 1, 1, 1, ry + (rnd() - .5) * .5));
   }
 }
@@ -1843,9 +1883,9 @@ function furnishGarderobe(F, B, room, R) {
     let interior = true; for (let d = 0; d < 4; d++) { const n = nb(k, d); if (!(n >= 0 && F.room[n] === room.id && F.type[n] === ROOM)) interior = false; }
     if (interior && rnd() < .6) {
       const rb = R.A ? 0 : Math.PI / 2, P = M(cx(k), 0, cz(k), 1, 1, 1, rb);
-      put(B, BOX, MT.bench, P, 0, .45, 0, 2.2, .05, .4); put(B, BOX, MT.metal, P, -.9, .22, 0, .05, .44, .35); put(B, BOX, MT.metal, P, .9, .22, 0, .05, .44, .35);
-      addColR(F, cx(k), cz(k), 1.1, .2, rb, .48);
-      if (rnd() < .4) put(B, BOX, pick(MX.books), null, cx(k) + (rnd() - .5), .55, cz(k) + (rnd() - .5) * .2, .35, .25, .2, rnd());
+      modelAt(B, 'benchG', P.clone().multiply(M(0, 0, 0, 1, 1, 1, rnd() < .5 ? 0 : Math.PI)), b => { put(b, BOX, MT.bench, P, 0, .45, 0, 2.2, .05, .4); put(b, BOX, MT.metal, P, -.9, .22, 0, .05, .44, .35); put(b, BOX, MT.metal, P, .9, .22, 0, .05, .44, .35); });
+      addColR(F, cx(k), cz(k), 1.0, .25, rb, .48);
+      if (rnd() < .4) { const bx = cx(k) + (rnd() - .5) * (R.A ? 1 : .2), bz = cz(k) + (rnd() - .5) * (R.A ? .2 : 1); mput(B, 'backpack', null, bx, .38, bz, rnd() * 6); }   // liegen gelassener Rucksack
     }
   }
   papers(B, (R.x0 + R.x1) / 2, (R.z0 + R.z1) / 2, 3, 2);
@@ -1855,20 +1895,21 @@ function furnishDirektion(F, B, room, R) {
   const dz = z1 - 2.4, P = M(xm, 0, dz, 1, 1, 1, 0);
   F.cardSpot = [xm + .45, dz + .1];   // hier liegt die Schlüsselkarte
   B.add(FLATP, MX.rug, M(xm, .006, dz - .4, 3.6, 1, 3));
-  put(B, BOX, MX.exec, P, 0, .78, 0, 2.2, .07, 1.0); put(B, BOX, MX.exec, P, -.85, .38, 0, .45, .76, .9); put(B, BOX, MX.exec, P, .85, .38, 0, .45, .76, .9);
-  put(B, BOX, MT.machineDark, P, -.5, .98, -.1, .45, .3, .04); put(B, PLANE, MX.screen, P, -.5, .98, -.077, .4, .25, 1);
-  put(B, BOX, MX.leather, P, 0, .5, .75, .6, .12, .6); put(B, BOX, MX.leather, P, 0, .95, 1.02, .6, .9, .1);
+  modelAt(B, 'execDesk', P, b => { put(b, BOX, MX.exec, P, 0, .78, 0, 2.2, .07, 1.0); put(b, BOX, MX.exec, P, -.85, .38, 0, .45, .76, .9); put(b, BOX, MX.exec, P, .85, .38, 0, .45, .76, .9); });
+  mput(B, 'kScreen', P, -.5, .8, -.15, 0, b => { put(b, BOX, MT.machineDark, P, -.5, .98, -.1, .45, .3, .04); put(b, PLANE, MX.screen, P, -.5, .98, -.077, .4, .25, 1); });
+  mput(B, 'execChair', P, 0, 0, .85, Math.PI, b => { put(b, BOX, MX.leather, P, 0, .5, .75, .6, .12, .6); put(b, BOX, MX.leather, P, 0, .95, 1.02, .6, .9, .1); });
   tableCol(F, addColC(F, xm, dz, 1.12, .55, .82), xm, dz);
-  B.add(BOX, MX.frameGold, M(xm, 1.9, z1 - TW / 2 - .03, 1.0, 1.2, .04));
+  { const wz = z1 - TW / 2 - .02; placeModel(F, 'painting', xm, 1.9, wz, Math.PI, 'wall', { fb: b => b.add(BOX, MX.frameGold, M(xm, 1.9, wz - .01, 1.0, 1.2, .04)) }); }   // Gemälde hinter dem Schreibtisch
   for (let z = z0 + 1.5; z < z1 - 3.5; z += 2.2) {
-    const P2 = M(x1 - .45, 0, z, 1, 1, 1, Math.PI / 2); shopItem(F, B, P2, 'shelf', x1 - .45, z, Math.PI / 2, 0);
+    const bx = x1 - TW / 2 - .22, P2 = M(bx, 0, z, 1, 1, 1, Math.PI / 2);
+    mput(B, 'bookcaseBooks', null, bx, 0, z, -Math.PI / 2, b => put(b, BOX, MT.metal, P2, 0, 1.0, 0, 1.8, 2.0, .5)); addColR(F, bx, z, .56, .22, Math.PI / 2);
   }
   const mz = (z0 + z1) / 2 - 2;
   if (z1 - z0 >= 7) {   // Konferenztisch nur, wenn die Direktion groß genug ist (sonst stünde er im Gang)
-  put(B, BOX, MX.exec, null, xm - .6, .74, mz, 1.1, .06, 2.6); for (const s of [-1, 1]) put(B, BOX, MX.exec, null, xm - .6, .37, mz + s * 1.2, .9, .72, .08); tableCol(F, addColC(F, xm - .6, mz, .58, 1.32, .8), xm - .6, mz);   // Konferenztisch: Füße an den Enden, darunter ist Platz
+  modelAt(B, 'confTable', M(xm - .6, 0, mz), b => { put(b, BOX, MX.exec, null, xm - .6, .74, mz, 1.1, .06, 2.6); for (const s of [-1, 1]) put(b, BOX, MX.exec, null, xm - .6, .37, mz + s * 1.2, .9, .72, .08); }); tableCol(F, addColC(F, xm - .6, mz, .58, 1.32, .8), xm - .6, mz);   // Konferenztisch, darunter ist Platz
   for (let i = 0; i < 3; i++) for (const s of [-1, 1]) chair(B, M(xm - .6 + s * .85, 0, mz - .8 + i * .8, 1, 1, 1, s * Math.PI / 2), true);
   }
-  for (const [px, pz] of [[x0 + .6, z1 - .6], [x1 - .6, z0 + .6]]) { put(B, CYL, MT.pot, null, px, .25, pz, .5, .5, .5); put(B, ICO, MT.plant, null, px, .9, pz, .9, 1.1, .9, rnd()); addColC(F, px, pz, .3, .3); }
+  for (const [px, pz] of [[x0 + .6, z1 - .6], [x1 - .6, z0 + .6]]) { mput(B, 'plantFiddle', null, px, 0, pz, rnd() * 6, b => { put(b, CYL, MT.pot, null, px, .25, pz, .5, .5, .5); put(b, ICO, MT.plant, null, px, .9, pz, .9, 1.1, .9); }); addColC(F, px, pz, .3, .3); }
 }
 function furnishStage(F, B, room, R) {
   const { x0, x1, z0, z1 } = R;
@@ -1881,7 +1922,11 @@ function furnishStage(F, B, room, R) {
   const cxs = side === 'W' ? x0 + TW / 2 + .05 : side === 'E' ? x1 - TW / 2 - .05 : (x0 + x1) / 2, czs = side === 'N' ? z0 + TW / 2 + .05 : side === 'S' ? z1 - TW / 2 - .05 : (z0 + z1) / 2;
   B.add(PLANE, MT.curtain, M(cxs, .8 + 1.9, czs, vert ? z1 - z0 - .4 : x1 - x0 - .4, 3.8, 1, side === 'W' ? Math.PI / 2 : side === 'E' ? -Math.PI / 2 : side === 'N' ? 0 : Math.PI));
   const lx = (sx0 + sx1) / 2, lz = (sz0 + sz1) / 2;
-  put(B, BOX, MT.stage, null, lx + (vert ? .5 : 0), 1.35, lz + (vert ? 0 : .5), .6, 1.1, .5);
+  // Rednerpult (Modell: Schräge mit Leiste bei +x = Redner, −x zum Publikum)
+  {
+    const ax = side === 'W' ? 1 : side === 'E' ? -1 : 0, az = side === 'N' ? 1 : side === 'S' ? -1 : 0;
+    mput(B, 'pulpit', null, lx + (vert ? .5 : 0), .8, lz + (vert ? 0 : .5), Math.atan2(az, -ax), b => put(b, BOX, MT.stage, null, lx + (vert ? .5 : 0), 1.35, lz + (vert ? 0 : .5), .6, 1.1, .5));
+  }
   // Zettel mit dem Passwort für den Security-PC – jede Runde ein anderer Code
   {
     const ax = side === 'W' ? 1 : side === 'E' ? -1 : 0, az = side === 'N' ? 1 : side === 'S' ? -1 : 0;
@@ -1891,14 +1936,14 @@ function furnishStage(F, B, room, R) {
       g.font = 'italic 18px Georgia, serif'; g.fillText('Passwort:', w / 2, 74);
       g.font = 'bold 64px Georgia, serif'; g.fillText(secCode, w / 2, 140); g.font = 'italic 14px Georgia, serif'; g.fillText('– nicht weitersagen! –', w / 2, 170);
     })) });
-    const fx = lx + (vert ? .5 : 0) + ax * (vert ? .306 : 0), fz = lz + (vert ? 0 : .5) + az * (vert ? 0 : .256);
-    put(B, PLANE, nm, null, fx, 1.5, fz, .36, .25, 1, Math.atan2(ax, az));
+    const fx = lx + (vert ? .5 : 0) + ax * .25, fz = lz + (vert ? 0 : .5) + az * .25;   // vorn an der Säule des Pults
+    put(B, PLANE, nm, null, fx, 1.4, fz, .36, .25, 1, Math.atan2(ax, az));
   }
   for (const k of room.cells) {
     const x = cx(k), z = cz(k);
     if (x > sx0 - 1.2 && x < sx1 + 1.2 && z > sz0 - 1.2 && z < sz1 + 1.2) continue;
     if (nearDoor(room, x, z, 2.1)) continue;
-    put(B, CYL, MT.table, null, x, .74, z, 1.3, .05, 1.3); for (let q = 0; q < 4; q++) put(B, CYL, MT.metal, null, x + Math.cos(q * 1.571 + .785) * .5, .37, z + Math.sin(q * 1.571 + .785) * .5, .05, .72, .05); tableCol(F, addColC(F, x, z, .66, .66, .77), x, z);
+    modelAt(B, 'roundTable', M(x, 0, z), b => { put(b, CYL, MT.table, null, x, .74, z, 1.3, .05, 1.3); for (let q = 0; q < 4; q++) put(b, CYL, MT.metal, null, x + Math.cos(q * 1.571 + .785) * .5, .37, z + Math.sin(q * 1.571 + .785) * .5, .05, .72, .05); }); tableCol(F, addColC(F, x, z, .66, .66, .77), x, z);
     for (let c = 0; c < 4; c++) {
       const a = c * Math.PI / 2 + (rnd() - .5) * .4;
       if (rnd() < .15) chair(B, M(x + Math.sin(a) * 1.3, .22, z + Math.cos(a) * 1.3, 1, 1, 1, rnd() * 6, Math.PI / 2), true);
@@ -2153,7 +2198,7 @@ function furnishWC(F, B, room, R) {
     if (stageCells.has(k) || rnd() < .15) continue;
     if (F.saalDoor && k === F.saalDoor.k) continue;
     const x = cx(k), z = cz(k);
-    put(B, CYL, MT.table, null, x, .74, z, 1.3, .05, 1.3); for (let q = 0; q < 4; q++) put(B, CYL, MT.metal, null, x + Math.cos(q * 1.571 + .785) * .5, .37, z + Math.sin(q * 1.571 + .785) * .5, .05, .72, .05);
+    modelAt(B, 'roundTable', M(x, 0, z), b => { put(b, CYL, MT.table, null, x, .74, z, 1.3, .05, 1.3); for (let q = 0; q < 4; q++) put(b, CYL, MT.metal, null, x + Math.cos(q * 1.571 + .785) * .5, .37, z + Math.sin(q * 1.571 + .785) * .5, .05, .72, .05); });
     tableCol(F, addColC(F, x, z, .66, .66, .77), x, z);
     for (let c = 0; c < 4; c++) {
       const a = c * Math.PI / 2 + (rnd() - .5) * .4;
@@ -2212,7 +2257,7 @@ function elevGeo(F, B, k) {
 function buildFloor(F) {
   if (F.group) world.remove(F.group);
   const g = new THREE.Group(); g.position.y = F.f * FH; g.visible = false; world.add(g); F.group = g;
-  const B = new Batch();
+  const B = new Batch(); BUILD_F = F;   // desk()/chair()/bin() setzen ab hier Modelle
   F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.boards = []; F.slots = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map();
   diagPrepare(F);
   for (let k = 0; k < N; k++) {
@@ -2313,7 +2358,7 @@ function buildFloor(F) {
       ESC.plane = buildEscapePlane(F, x, z, ry, s); addColR(F, x, z, 4.6 * s, .8 * s, ry);
     }
   }
-  B.build(g);
+  BUILD_F = null; B.build(g);
 }
 
 /* ---------- Außenhülle ---------- */
@@ -4494,6 +4539,16 @@ function buildEscapePlane(F, x, z, ry, s) {
   if (!ok) ry += Math.PI;
   const P = buildPlaneGroup(); P.g.position.set(x, 0, z); P.g.rotation.y = ry; P.g.scale.setScalar(s); F.group.add(P.g);
   P.prop.visible = false;
+  // echtes Flugzeug-Modell (Cessna); die einfache Hülle bleibt nur, falls es nicht lädt
+  const hull = P.g.children.filter(o => o !== P.prop && o !== P.broken);
+  loadModel('plane').then(m => {
+    if (!m || !P.g.parent) return;
+    const d = MODEL_LIB.plane, sc = d[2] / Math.max(m.size.x, m.size.y, m.size.z), bx = m.box;
+    const NP = new THREE.Matrix4().makeRotationY(-Math.PI / 2)                                      // Modellnase −z → Gruppe +x
+      .multiply(new THREE.Matrix4().makeScale(sc, sc, sc)).multiply(new THREE.Matrix4().makeTranslation(-(bx.min.x + bx.max.x) / 2, -bx.min.y, -(bx.min.z + bx.max.z) / 2));
+    for (const ms of m.meshes) { const o = new THREE.Mesh(ms.geometry, ms.material); o.matrixAutoUpdate = false; o.matrix.copy(NP).multiply(ms.matrixWorld); P.g.add(o); }
+    hull.forEach(o => o.visible = false); P.prop.children.forEach(o => o.visible = false);       // Propeller hat das Modell schon
+  });
   return Object.assign(P, { f: F.f, x, z, ry, s });
 }
 const nearPlane = () => ESC.plane && cur.f === ESC.plane.f && Math.hypot(ESC.plane.x - px, ESC.plane.z - pz) < 4.2;
