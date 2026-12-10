@@ -1091,13 +1091,37 @@ const T = {
   }),
   stairwall: tex((g, s) => { g.fillStyle = '#c9c6bd'; g.fillRect(0, 0, s, s); g.fillStyle = '#5c5f63'; g.fillRect(0, s * .72, s, s * .28); grime(g, s, 10); noise(g, s, s, 14); }),
   paint: tex((g, s) => { g.fillStyle = '#cfcbc0'; g.fillRect(0, 0, s, s); grime(g, s, 5); noise(g, s, s, 10); }),
-  brick: tex((g, s) => {
-    g.fillStyle = '#5a4a40'; g.fillRect(0, 0, s, s);
+  // Ziegel wie im Drohnenvideo: dunkles Rotbraun, lange flache Steine, helle Fugen (3× wiederholt → echte Ziegelgröße)
+  brick: texOf(canvasOf(256, 256, (g, s) => {
+    g.fillStyle = '#b4aa9e'; g.fillRect(0, 0, s, s);
     const rows = 12, bh = s / rows, bw = s / 4;
-    for (let r = 0; r < rows; r++) { const off = (r % 2) * bw / 2; for (let c = -1; c < 5; c++) { g.fillStyle = `hsl(${12 + rnd() * 12},${40 + rnd() * 15}%,${32 + rnd() * 12}%)`; g.fillRect(c * bw + off + 2, r * bh + 2, bw - 4, bh - 4); } }
-    noise(g, s, s, 22);
+    for (let r = 0; r < rows; r++) { const off = (r % 2) * bw / 2; for (let c = -1; c < 5; c++) { g.fillStyle = `hsl(${5 + rnd() * 9},${40 + rnd() * 16}%,${23 + rnd() * 10}%)`; g.fillRect(c * bw + off + 1.5, r * bh + 1.5, bw - 3, bh - 3); } }
+    noise(g, s, s, 14);
+  }), 3, 3),
+  // Gangboden: fast schwarz und glänzend
+  corF: tex((g, s) => { g.fillStyle = '#15171a'; g.fillRect(0, 0, s, s); for (let i = 0; i < 50; i++) { g.fillStyle = `rgba(255,255,255,${.012 + rnd() * .025})`; g.fillRect(rnd() * s, rnd() * s, 30 + rnd() * 90, 2 + rnd() * 3); } noise(g, s, s, 5); }),
+  // Laborboden: beiges Linoleum
+  labF: tex((g, s) => { g.fillStyle = '#c3ab7f'; g.fillRect(0, 0, s, s); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '90,70,40' : '240,225,190'},.18)`; g.fillRect(rnd() * s, rnd() * s, 2, 2); } g.fillStyle = 'rgba(0,0,0,.08)'; g.fillRect(0, 0, s, 1); g.fillRect(0, 0, 1, s); noise(g, s, s, 6); }),
+  // helle Wände (Labore, Klassen) mit grauer Sockelleiste
+  whiteW: tex((g, s) => { g.fillStyle = '#c4c1b9'; g.fillRect(0, 0, s, s); g.fillStyle = '#8b8984'; g.fillRect(0, s * .96, s, s * .04); grime(g, s, 3); noise(g, s, s, 6); }),
+  // Werkstätten: hellgrau gestrichene Steinwand, unten dunkler
+  shopW: tex((g, s) => {
+    g.fillStyle = '#adada7'; g.fillRect(0, 0, s, s);
+    g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 1; for (let r = 0; r < 8; r++) { g.beginPath(); g.moveTo(0, r * s / 8); g.lineTo(s, r * s / 8); g.stroke(); for (let c = 0; c < 3; c++) { const x = c * s / 3 + (r % 2) * s / 6; g.beginPath(); g.moveTo(x, r * s / 8); g.lineTo(x, (r + 1) * s / 8); g.stroke(); } }
+    g.fillStyle = '#90959a'; g.fillRect(0, s * .72, s, s * .28); grime(g, s, 6); noise(g, s, s, 10);
   }),
-  tile: tex((g, s) => {
+  // Decken: Gang (weiß mit Lichtband), Labor (weiße Rasterdecke), Aula (weiß mit Spots), Werkstatt (hellgrau)
+  ceilCor: tex((g, s) => { g.fillStyle = '#c2c1bb'; g.fillRect(0, 0, s, s); g.fillStyle = '#fffbe6'; g.fillRect(s * .42, 0, s * .16, s); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(s * .41, 0, 2, s); g.fillRect(s * .59, 0, 2, s); noise(g, s, s, 6); }),
+  ceilLab: tex((g, s) => { g.fillStyle = '#cfcec8'; g.fillRect(0, 0, s, s); g.strokeStyle = '#b9b8b0'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * s / 4, 0); g.lineTo(i * s / 4, s); g.moveTo(0, i * s / 4); g.lineTo(s, i * s / 4); g.stroke(); } g.fillStyle = '#fffdf0'; g.fillRect(s * .26, s * .52, s * .48, s * .2); noise(g, s, s, 5); }),
+  ceilAula: tex((g, s) => { g.fillStyle = '#c4c3bd'; g.fillRect(0, 0, s, s); g.fillStyle = '#fffbe8'; for (const [x, y] of [[.25, .25], [.75, .25], [.25, .75], [.75, .75]]) { g.beginPath(); g.arc(x * s, y * s, s * .05, 0, 7); g.fill(); } noise(g, s, s, 5); }),
+  ceilShop: tex((g, s) => { g.fillStyle = '#b8b9b4'; g.fillRect(0, 0, s, s); g.fillStyle = '#f2f2ea'; g.fillRect(0, s * .45, s, s * .1); g.fillStyle = 'rgba(0,0,0,.15)'; for (let x = 0; x < s; x += 32) g.fillRect(x, 0, 2, s); noise(g, s, s, 10); }),
+  // Bilder an den Gangwänden (Fotos aus der Werkstatt, Landschaften …)
+  pics: [0, 1, 2, 3].map(i => tex((g, w, h) => {
+    const sky = ['#9fc4e8', '#d8e4ec', '#f0d9a8', '#cfd8dc'][i]; g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    g.fillStyle = ['#4f7a3a', '#6b6f74', '#a0522d', '#3d5a7a'][i]; g.beginPath(); g.moveTo(0, h * .7); for (let x = 0; x <= w; x += 16) g.lineTo(x, h * (.55 + Math.sin(x / 30 + i) * .08 + rnd() * .05)); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+    for (let k = 0; k < 4; k++) { g.fillStyle = `hsl(${rnd() * 360},40%,${35 + rnd() * 30}%)`; g.fillRect(rnd() * w * .8, h * (.3 + rnd() * .4), 20 + rnd() * 40, 14 + rnd() * 30); }
+    g.strokeStyle = '#fff'; g.lineWidth = 10; g.strokeRect(0, 0, w, h);
+  }, 192, 136)),  tile: tex((g, s) => {
     g.fillStyle = '#e6e9ea'; g.fillRect(0, 0, s, s); g.strokeStyle = '#a9b2b7'; g.lineWidth = 2;
     for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * s / 8, 0); g.lineTo(i * s / 8, s); g.moveTo(0, i * s / 8); g.lineTo(s, i * s / 8); g.stroke(); }
     g.fillStyle = '#2f73b8'; g.fillRect(0, s * .5, s, s / 16); g.fillStyle = '#34383b'; g.fillRect(0, s - 6, s, 6);
@@ -1206,12 +1230,15 @@ const MW = {
   wall: std({ map: T.wall }), stairwall: std({ map: T.stairwall }), paint: std({ map: T.paint }), brick: std({ map: T.brick }),
   tile: std({ map: T.tile }), block: std({ map: T.block }), concrete: std({ map: T.concrete, roughness: 1 }), saal: std({ map: T.saal }),
   steel: std({ map: T.steel, metalness: .5, roughness: .45 }),
+  white: std({ map: T.whiteW }), shopW: std({ map: T.shopW }),
 };
-const upperOf = m => (m === MW.wall || m === MW.tile || m === MW.stairwall) ? MW.paint : m;
+const upperOf = m => (m === MW.wall || m === MW.tile || m === MW.stairwall) ? MW.paint : m === MW.white ? MW.white : m;
 const MF = { terrazzo: std({ map: T.terrazzo, roughness: .5 }), lino: std({ map: T.lino, roughness: .6 }), stone: std({ map: T.stone, roughness: .6 }),
   parquet: std({ map: T.parquet, roughness: .55 }), shop: std({ map: T.shop }), concF: std({ map: T.concF, roughness: .95 }), wc: std({ map: T.wcF, roughness: .35 }),
-  steel: std({ color: 0x6f757a, metalness: .6, roughness: .4 }) };
-const MC = { ceil: std({ map: T.ceil, roughness: 1 }), concC: std({ map: T.concC, roughness: 1 }), saalC: std({ map: T.saalC }) };
+  steel: std({ color: 0x6f757a, metalness: .6, roughness: .4 }),
+  cor: std({ map: T.corF, roughness: .2, metalness: .35 }), lab: std({ map: T.labF, roughness: .55 }) };
+const MC = { ceil: std({ map: T.ceil, roughness: 1 }), concC: std({ map: T.concC, roughness: 1 }), saalC: std({ map: T.saalC }),
+  cor: std({ map: T.ceilCor, roughness: .9 }), lab: std({ map: T.ceilLab, roughness: .9 }), aula: std({ map: T.ceilAula, roughness: .9 }), shop: std({ map: T.ceilShop, roughness: 1 }) };
 const MT = {
   wood: std({ color: 0xb08a5a, roughness: .7 }), metal: std({ color: 0x6f747a, metalness: .6, roughness: .45 }), plastic: std({ color: 0x2f5d8a, roughness: .6 }),
   plasticR: std({ color: 0x9a3b2c, roughness: .6 }), bin: std({ color: 0x3c5a4c, roughness: .6 }), binRim: std({ color: 0x23282c }),
@@ -1225,11 +1252,12 @@ const MT = {
   crate: std({ color: 0x7a5c34 }), boiler: std({ color: 0x8c9196, metalness: .7, roughness: .35 }), pipe: std({ color: 0x5f6a72, metalness: .6, roughness: .5 }),
   pipeR: std({ color: 0x8a3a2a, metalness: .4, roughness: .6 }), planeW: std({ color: 0xf0f0ea, roughness: .4 }), planeR: std({ color: 0xc23b2a, roughness: .4 }),
   exitSign: new THREE.MeshBasicMaterial({ map: T.exit }), liftSign: new THREE.MeshBasicMaterial({ map: T.lift }), wcSign: new THREE.MeshBasicMaterial({ map: T.wcSign }),
-  frame: std({ color: 0xbfc1c0, metalness: .3, roughness: .5 }),
+  frame: std({ color: 0x40464c, metalness: .4, roughness: .45 }), redFrame: std({ color: 0xc8452c, roughness: .5 }), caseFrame: std({ color: 0xd8b24a, roughness: .55 }), caseBack: std({ color: 0xe8e6df }),
+  pics: T.pics.map(t => std({ map: t, roughness: .6 })), heli: std({ color: 0x4f5838, roughness: .55, metalness: .2 }), planeY: std({ color: 0xd9a22a, roughness: .45 }), blueStand: std({ color: 0x2850b0, roughness: .5, metalness: .3 }),
   glass: new THREE.MeshStandardMaterial({ color: 0x9fb8d8, transparent: true, opacity: .14, roughness: .05, metalness: .6, depthWrite: false }),
   sill: std({ color: 0xb8b8b0 }), radiator: std({ color: 0xe0e0d8, roughness: .5 }), railing: std({ color: 0x3d4248, metalness: .6, roughness: .4 }),
   step: std({ map: T.stone, roughness: .7 }), lamp: std({ color: 0xd8d8d0, roughness: .4 }),
-  door: std({ color: 0x8b6643, roughness: .6 }), doorFrame: std({ color: 0x8e908e, metalness: .3 }), tdesk: std({ color: 0x6b4a2b, roughness: .6 }),
+  door: std({ color: 0xa3cd2a, roughness: .5 }), doorFrame: std({ color: 0x8cbb1e, roughness: .5 }), tdesk: std({ color: 0x6b4a2b, roughness: .6 }),
   boards: boards.map(t => std({ map: t, roughness: .9 })), tool: std({ color: 0xd04a1a }), barrel: std({ color: 0x2a4a7a, metalness: .3 }),
   porcelain: std({ color: 0xf2f2ee, roughness: .25 }), stall: std({ color: 0x5f7f9a, roughness: .5 }), mirror: std({ color: 0x9fb0bb, roughness: .05, metalness: .95 }),
   kueSheet: std({ map: T.kue, roughness: .9, side: THREE.DoubleSide }), button: new THREE.MeshBasicMaterial({ color: 0xffb040 }),
@@ -1304,7 +1332,42 @@ function cellH(F, k) {
   return H0;
 }
 const SHOP_KINDS = ['werk', 'schweiss', 'schmiede', 'giess', 'cnc', 'dreh', 'grund', 'store', 'bib'];
-function wallMatFor(F, k, n) {
+// Material der Wandseite, die zur Zelle k zeigt (Gang = Ziegel, Labor/Klasse = weiß, Werkstatt = hellgrau …)
+function faceMat(F, k) {
+  const t = F.type[k];
+  if (t === ELEV) return MW.steel;
+  if (F.f < 0) { const r = roomOf(F, k); return r && r.kind === 'security' ? MW.white : MW.concrete; }
+  if (t === STAIR) return MW.stairwall;
+  if (t === COR) return MW.brick;
+  if (t === HALL) return F.hall[k] === 'aula' ? MW.brick : MW.shopW;
+  const r = roomOf(F, k); if (!r) return MW.white;
+  if (r.kind === 'wc') return MW.tile;
+  if (r.kind === 'vortrag') return MW.saal;
+  if (SHOP_KINDS.includes(r.kind)) return MW.shopW;
+  return MW.white;
+}
+// zweiseitige Wand: zwei halbe Wände, jede mit dem Material ihrer Seite
+function segBoth(B, mK, mN, k, d, y0, y1, a0, a1, F, collide) {
+  if (mK === mN) return seg(B, mK, k, d, y0, y1, a0, a1, TW, F, collide);
+  seg(B, mK, k, d, y0, y1, a0, a1, TW / 2, F, collide, -TW / 4);
+  seg(B, mN, k, d, y0, y1, a0, a1, TW / 2, F, collide, TW / 4);
+}
+function wallFull2(F, B, mK, mN, k, d, h) {
+  segBoth(B, mK, mN, k, d, 0, Math.min(h, H0), 0, C, F, true);
+  if (h > H0) segBoth(B, upperOf(mK), upperOf(mN), k, d, H0, h, 0, C, null, false);
+}
+// Glas-Trennwand mit roten Rahmen zwischen zwei Werkstätten (wie im Video)
+function glassWall(F, B, k, d, h) {
+  const top = Math.min(h, H0);
+  seg(B, MW.shopW, k, d, 0, 1.0, 0, C, TW, F, true);
+  seg(B, MT.glass, k, d, 1.0, 2.7, 0, C, .03, F, true);
+  for (const a of [0, C / 3, 2 * C / 3, C]) seg(B, MT.redFrame, k, d, 1.0, 2.7, Math.max(0, a - .04), Math.min(C, a + .04), TW * .7, null, false);
+  seg(B, MT.redFrame, k, d, .97, 1.03, 0, C, TW * .8, null, false); seg(B, MT.redFrame, k, d, 2.67, 2.75, 0, C, TW * .8, null, false);
+  seg(B, MW.shopW, k, d, 2.75, top, 0, C, TW, null, false);
+  if (h > H0) seg(B, MW.shopW, k, d, H0, h, 0, C, TW, null, false);
+}
+function wallMatFor(F, k, n) { return faceMat(F, k); }
+function wallMatForOld(F, k, n) {
   const tk = F.type[k], tn = n >= 0 ? F.type[n] : NONE;
   if (tk === ELEV || tn === ELEV) return MW.steel;
   if (F.f < 0) return MW.concrete;
@@ -1323,24 +1386,26 @@ function floorMatFor(F, k) {
   if (F.type[k] === ELEV) return MF.steel;
   if (F.f < 0) return MF.concF;
   const t = F.type[k], h = F.hall[k];
-  if (t === HALL) return h === 'aula' ? MF.stone : MF.shop;
+  if (t === HALL) return h === 'aula' ? MF.cor : MF.shop;
   if (t === ROOM) {
-    const r = roomOf(F, k); if (!r) return MF.lino;
+    const r = roomOf(F, k); if (!r) return MF.lab;
     if (r.kind === 'wc') return MF.wc;
     if (SHOP_KINDS.includes(r.kind)) return MF.shop;
     if (r.kind === 'vortrag' || r.kind === 'direktion') return MF.parquet;
-    if (['lab', 'mech', 'elektro', 'robotik', 'garderobe'].includes(r.kind)) return MF.terrazzo;
-    return MF.lino;
+    if (r.kind === 'garderobe') return MF.cor;
+    return MF.lab;                   // Labore & Klassen: beiges Linoleum
   }
-  return MF.terrazzo;
+  return MF.cor;                     // Gänge: dunkler, glänzender Boden
 }
 function ceilMatFor(F, k) {
   if (F.f < 0) return MC.concC;
   const t = F.type[k], h = F.hall[k], r = roomOf(F, k);
-  if (t === HALL && h === 'hangar') return MC.concC;
-  if (r && SHOP_KINDS.includes(r.kind)) return MC.concC;
+  if (t === HALL && h === 'hangar') return MC.shop;
+  if (t === HALL && h === 'aula') return MC.aula;
+  if (r && SHOP_KINDS.includes(r.kind)) return MC.shop;
   if (r && r.kind === 'vortrag') return MC.saalC;
-  return MC.ceil;
+  if (t === COR || t === STAIR) return MC.cor;
+  return MC.lab;
 }
 function edgeGeom(k, d) {
   const i = k % nx, j = (k / nx) | 0;
@@ -1365,10 +1430,11 @@ function wallFull(F, B, mat, k, d, h) {
 }
 function doorEdge(F, B, mat, k, d, h, n) {
   const w = 1.1, a0 = C / 2 - w / 2, a1 = C / 2 + w / 2, top = Math.min(h, H0);
-  seg(B, mat, k, d, 0, top, 0, a0, TW, F, true);
-  seg(B, mat, k, d, 0, top, a1, C, TW, F, true);
-  seg(B, mat, k, d, 2.15, top, a0, a1, TW, null, false);
-  if (h > H0) seg(B, upperOf(mat), k, d, H0, h, 0, C, TW, null, false);
+  const [mK, mN] = Array.isArray(mat) ? mat : [mat, mat];
+  segBoth(B, mK, mN, k, d, 0, top, 0, a0, F, true);
+  segBoth(B, mK, mN, k, d, 0, top, a1, C, F, true);
+  segBoth(B, mK, mN, k, d, 2.15, top, a0, a1, null, false);
+  if (h > H0) segBoth(B, upperOf(mK), upperOf(mN), k, d, H0, h, 0, C, null, false);
   seg(B, MT.doorFrame, k, d, 0, 2.2, a0 - .06, a0, TW + .06, null, false);
   seg(B, MT.doorFrame, k, d, 0, 2.2, a1, a1 + .06, TW + .06, null, false);
   seg(B, MT.doorFrame, k, d, 2.15, 2.22, a0 - .06, a1 + .06, TW + .06, null, false);
@@ -1543,6 +1609,19 @@ function wallThing(F, B, k, d, kind) {
     const o = TW / 2 + .3, P = M(mx + inX * o, 0, mz + inZ * o, 1, 1, 1, vert ? Math.PI / 2 : 0);
     put(B, BOX, MT.bench, P, 0, .45, 0, 1.6, .05, .4); put(B, BOX, MT.metal, P, -.7, .22, 0, .05, .44, .35); put(B, BOX, MT.metal, P, .7, .22, 0, .05, .44, .35);
     addColR(F, mx + inX * o, mz + inZ * o, .8, .2, vert ? Math.PI / 2 : 0, .48);
+  } else if (kind === 'case') {
+    // Wandvitrine mit gelbem Holzrahmen (wie in den Gängen im Video)
+    const o = TW / 2 + .13, t = (rnd() - .5) * .8, x = mx + inX * o + (vert ? 0 : t), z = mz + inZ * o + (vert ? t : 0);
+    B.add(BOX, MT.caseFrame, M(x, 1.5, z, vert ? .26 : 1.1, .85, vert ? 1.1 : .26));
+    B.add(BOX, MT.caseBack, M(x + inX * .02, 1.5, z + inZ * .02, vert ? .2 : .96, .7, vert ? .96 : .2));
+    for (let i = 0; i < 3; i++) put(B, BOX, pick([MT.metal, MT.tool, MT.machine, MT.robot]), null, x + inX * .06 + (vert ? 0 : (i - 1) * .28), 1.3 + rnd() * .3, z + inZ * .06 + (vert ? (i - 1) * .28 : 0), .12, .1 + rnd() * .12, .12);
+    B.add(BOX, MT.glass, M(x + inX * .135, 1.5, z + inZ * .135, vert ? .01 : 1.0, .72, vert ? 1.0 : .01));
+    addColC(F, x, z, vert ? .13 : .55, vert ? .55 : .13);
+  } else if (kind === 'pic') {
+    // gerahmtes Foto an der Wand
+    const o = TW / 2 + .02, t = (rnd() - .5) * 1.2, x = mx + inX * o + (vert ? 0 : t), z = mz + inZ * o + (vert ? t : 0), w = .7 + rnd() * .3;
+    B.add(BOX, MT.caseFrame, M(x, 1.6, z, vert ? .03 : w + .06, w * .72 + .06, vert ? w + .06 : .03));
+    B.add(PLANE, pick(MT.pics), M(x + inX * .02, 1.6, z + inZ * .02, w, w * .72, 1, Math.atan2(inX, inZ)));
   } else if (kind === 'vend') {
     const o = TW / 2 + .42, x = mx + inX * o, z = mz + inZ * o;
     (F.vends || (F.vends = [])).push({ x, z, ix: inX, iz: inZ });
@@ -1662,6 +1741,7 @@ function shopItem(F, B, P, t, x, z, ry, idx) {
     for (const [lx, lz] of [[-.93, -.35], [.93, -.35], [-.93, .35], [.93, .35]]) put(B, BOX, MT.machineDark, P, lx, .42, lz, .06, .84, .06);
     put(B, BOX, MT.metal, P, .7, .98, .25, .22, .14, .18); put(B, BOX, MT.tool, P, -.4, .95, .05, .3, .05, .08, rnd());
     tableCol(F, addColR(F, x, z, 1, .42, ry, .93), x, z);
+    if (rnd() < .6) { put(B, BOX, MT.metal, P, 0, 2.55, 0, 1.3, .3, .9); put(B, BOX, MT.metal, P, 0, 2.78, 0, .7, .2, .5); put(B, CYL, MT.pipe, P, 0, 3.4, 0, .32, 1.1, .32); }
   } else if (t === 'drill') {
     put(B, BOX, MT.machine, P, 0, .05, 0, .6, .1, .5); put(B, CYL, MT.metal, P, 0, .85, -.15, .09, 1.6, .09);
     put(B, BOX, MT.machine, P, 0, 1.55, 0, .35, .35, .55); put(B, BOX, MT.metal, P, 0, .85, .05, .4, .04, .35);
@@ -2064,9 +2144,11 @@ function buildFloor(F) {
       const n = nb(k, d), np = n >= 0 && F.type[n] !== NONE;
       if (np) {
         if (d === 1 || d === 3) continue;
-        const e = getE(F, k, d), hn = cellH(F, n), hmax = Math.max(h, hn), hmin = Math.min(h, hn), mat = wallMatFor(F, k, n);
-        if (e === WALL) { if (!F.hidden.has(edgeId(k, d))) wallFull(F, B, mat, k, d, hmax); }   // hinter der schrägen Wand: keine gerade Wand
-        else if (e === DOOR) doorEdge(F, B, mat, k, d, hmax, n);
+        const e = getE(F, k, d), hn = cellH(F, n), hmax = Math.max(h, hn), hmin = Math.min(h, hn), mat = faceMat(F, k), matN = faceMat(F, n);
+        const rk0 = roomOf(F, k), rn0 = roomOf(F, n);
+        const shopGlass = F.f >= 0 && rk0 && rn0 && rk0 !== rn0 && SHOP_KINDS.includes(rk0.kind) && SHOP_KINDS.includes(rn0.kind);
+        if (e === WALL) { if (F.hidden.has(edgeId(k, d))) {} else if (shopGlass) glassWall(F, B, k, d, hmax); else wallFull2(F, B, mat, matN, k, d, hmax); }   // hinter der schrägen Wand: keine gerade Wand
+        else if (e === DOOR) doorEdge(F, B, [mat, matN], k, d, hmax, n);
         else { if (hmax > hmin + .01) seg(B, upperOf(mat), k, d, hmin, hmax, 0, C, TW, null, false); if (e === BLOCK) barricade(F, B, k, d); }
       } else {
         const exterior = !(n >= 0 && hasFloor(n, F.f));
@@ -2092,6 +2174,9 @@ function buildFloor(F) {
         else if (!keller && r < pl + .08) { wallThing(F, B, k, d, 'board'); F.used.add(k * 4 + d); }
         else if (r < pl + .11) { wallThing(F, B, k, d, 'ext'); F.used.add(k * 4 + d); }
         else if (!keller && h === 'aula' && r < pl + .3) { wallThing(F, B, k, d, 'bench'); F.used.add(k * 4 + d); }
+        else if (!keller && t === COR && r < pl + .2) { wallThing(F, B, k, d, 'bench'); F.used.add(k * 4 + d); }
+        else if (!keller && t === COR && r < pl + .27) { wallThing(F, B, k, d, 'case'); F.used.add(k * 4 + d); }
+        else if (!keller && r < pl + .38) { wallThing(F, B, k, d, 'pic'); F.used.add(k * 4 + d); }
       }
     }
     if (t === HALL && h === 'aula') {
