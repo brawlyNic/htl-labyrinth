@@ -45,6 +45,7 @@
   .pview .inv { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); display:flex; gap:6px; z-index:5; }
   .slot { width:52px; height:52px; border-radius:9px; background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.18); position:relative;
     display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .pview .inv.bag { gap:4px; } .pview .inv.bag .slot { width:44px; height:44px; font-size:20px; }
   .slot .n { position:absolute; left:5px; top:2px; font-size:10.5px; opacity:.65; }
   .slot .t { position:absolute; bottom:1px; left:0; right:0; text-align:center; font-size:8.5px; opacity:.75; }
   .pview .locker { position:absolute; inset:0; display:none; z-index:3; overflow:hidden; }
@@ -814,7 +815,7 @@ function furnishLessonRoom(F, B, room, R, pc) {
         if (pc) { placeModel(F, room.kind === 'kue' ? 'pcPoly' : 'kScreen', mx, .76, mz, fromBoard); if (room.kind !== 'kue') { const [kx, kz] = XZ(a + .14, b + s); placeModel(F, 'kKeyboard', kx, .76, kz, fromBoard); } }
         else if (h < .22) { const [ox, oz] = XZ(a + .05, b + s); placeModel(F, 'openBook', ox, .76, oz, fromBoard); }
         else if (h < .4) placeModel(F, 'pencil', XZ(a + .1, b + s)[0], .76, XZ(a + .1, b + s)[1], h * 9);
-        if (!pc && h > .82) placeModel(F, 'backpack', XZ(a + .65, b + s + .3)[0], 0, XZ(a + .65, b + s + .3)[1], h * 9);
+        if (!pc && h > .82) { const [bx, bz] = XZ(a + .65, b + s + .3); F.bagSpots.push({ x: bx, z: bz, ry: h * 9 }); }   // möglicher Platz für einen offenen Rucksack (spawnItems wählt 2 × Spielerzahl aus)
         seat++;
       }
     }
@@ -2277,7 +2278,7 @@ function buildFloor(F) {
   if (F.group) world.remove(F.group);
   const g = new THREE.Group(); g.position.y = F.f * FH; g.visible = false; world.add(g); F.group = g;
   const B = new Batch(); BUILD_F = F;   // desk()/chair()/bin() setzen ab hier Modelle
-  F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.boards = []; F.slots = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map();
+  F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.boards = []; F.slots = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map(); F.bagSpots = [];
   diagPrepare(F);
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t === NONE) continue;
@@ -3369,7 +3370,13 @@ const ITEM = {
   farbe:   { name: 'Leuchtfarbe', icon: '🎨', where: 'KÜ-Saal' },
   radar:   { name: 'Lehrer-Radar', icon: '📡' },
   verweis: { name: 'Schulverweis', icon: '📄' },
+  rucksack: { name: 'Rucksack', icon: '🎒' },
 };
+// Hotbar: 6 Plätze, mit Rucksack 10
+const INV_BASE = 6, INV_BAG = 10;
+const invMax = (P = ME) => P && P.bag ? INV_BAG : INV_BASE;
+const ITEM_KEYS_DEF = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+const itemKeyLbl = (i, P = ME) => ((P && P.kb && P.kb.itemLbl) || ITEM_KEYS_DEF)[i];
 const PARTS = ['platine', 'antenne', 'farbe'];
 let items = [], inventory = [], entries = 0;
 // Schlüsselkarte und Klassenbuch gehören jeweils dem gerade aktiven Spieler
@@ -3438,6 +3445,16 @@ function itemModel(type, r = rnd) {
     mesh(CYL, new THREE.MeshStandardMaterial({ color: 0x60ff40, emissive: 0x40ff20, emissiveIntensity: 1.2 }), 0, .122, 0, .1, .006, .1, g);
     mesh(CYL, new THREE.MeshStandardMaterial({ color: 0x60ff40, emissive: 0x40ff20, emissiveIntensity: .8 }), .045, .07, 0, .02, .1, .03, g);
     const gl = new THREE.Sprite(haloMat); gl.scale.set(.45, .45, 1); gl.position.y = .1; g.add(gl);
+  } else if (type === 'rucksack') {
+    // offener Rucksack (3D-Modell); bis es geladen ist, ein einfacher Ersatz
+    const fb = [mesh(BOX, std({ color: 0x2d4f8a, roughness: .8 }), 0, .2, 0, .3, .4, .18, g), mesh(BOX, std({ color: 0x1f3866, roughness: .8 }), 0, .1, .11, .24, .16, .05, g)];
+    loadModel('backpack').then(m => {
+      if (!m) return;
+      const sc = MODEL_LIB.backpack[2] / m.size.y, bx = m.box;
+      const NP = new THREE.Matrix4().makeScale(sc, sc, sc).multiply(new THREE.Matrix4().makeTranslation(-(bx.min.x + bx.max.x) / 2, -bx.min.y, -(bx.min.z + bx.max.z) / 2));
+      for (const ms of m.meshes) { const o = new THREE.Mesh(ms.geometry, ms.material); o.matrixAutoUpdate = false; o.matrix.copy(NP).multiply(ms.matrixWorld); g.add(o); }
+      fb.forEach(o => o.visible = false);
+    });
   } else {
     mesh(CYL, std({ color: 0x1b1b1b }), 0, .018, 0, .036, .1, .036, g, 0, 0, Math.PI / 2);
     mesh(CYL, new THREE.MeshStandardMaterial({ color: 0xff9a20, emissive: 0x803000, emissiveIntensity: .5 }), .02, .018, 0, .037, .05, .037, g, 0, 0, Math.PI / 2);
@@ -3487,12 +3504,19 @@ function spawnItems() {
     obj.position.set(x, .815, z); Fl[0].group.add(obj);
     items.push({ id: items.length, type: 'karte', f: 0, x, z, obj });
   }
+  // offene Rucksäcke in den Klassen: doppelt so viele wie Spieler, jeder darf einen nehmen
+  const bags = [];
+  for (const f of FLOORS) for (const s of Fl[f].bagSpots || []) { const k = cellAt(s.x, s.z); if (k >= 0 && dist[f][k] >= 0) bags.push({ f, ...s }); }
+  for (let i = 0, n = 2 * Math.max(1, players.length); i < n && bags.length; i++) {
+    const s = bags.splice((rnd() * bags.length) | 0, 1)[0], obj = itemModel('rucksack');
+    obj.position.set(s.x, 0, s.z); obj.rotation.y = s.ry; Fl[s.f].group.add(obj);
+    items.push({ id: items.length, type: 'rucksack', f: s.f, x: s.x, z: s.z, obj });
+  }
 }
 function renderInv() {
   const el = $('inv'); if (!el || !el.classList) return;
-  const keysTxt = ME && ME.kb && !ME.kb.mouse ? ['7', '8', '9', '0', 'ß', '´'] : ['1', '2', '3', '4', '5', '6'];
-  let h = '';
-  for (let i = 0; i < 6; i++) { const it = inventory[i]; h += `<div class="slot"><span class="n">${keysTxt[i]}</span>${it ? ITEM[it].icon + `<span class="t">${ITEM[it].name}</span>` : ''}</div>`; }
+  let h = '', n = invMax(); el.classList.toggle('bag', n > INV_BASE);   // mit Rucksack 10 Plätze
+  for (let i = 0; i < n; i++) { const it = inventory[i]; h += `<div class="slot"><span class="n">${itemKeyLbl(i)}</span>${it ? ITEM[it].icon + `<span class="t">${ITEM[it].name}</span>` : ''}</div>`; }
   el.innerHTML = h;
   if (netOn() && ME && ME.ctrl === 'local') sendMine();   // Mitspieler kennt mein Inventar (fürs Wiederbeitreten)
 }
@@ -3570,6 +3594,15 @@ function pickUp(it) {
     toast('📡 Lehrer-Radar zurückgeholt!');
     return;
   }
+  if (it.type === 'rucksack') {
+    // jeder Spieler kann genau einen Rucksack nehmen – er erweitert die Hotbar auf 10 Plätze
+    if (ME.bag) { toast('🎒 Du hast schon einen Rucksack – lass den hier für deine Mitspieler liegen.'); return; }
+    removeItem(it.id); netAfterPick(it);
+    ME.bag = true; renderInv(); renderPlayerHud(); tones([440, 660, 880], .09, 'triangle', .12);
+    toast(`🎒 Rucksack geklaut! Deine Hotbar hat jetzt ${INV_BAG} Plätze (Tasten ${itemKeyLbl(INV_BASE)}–${itemKeyLbl(INV_BAG - 1)} dazu).`);
+    if (hasOpenTask(ME, 'rucksack')) completeTask(ME, 'rucksack');
+    return;
+  }
   if (PARTS.includes(it.type)) {
     // Bauteile gehören dem Spieler, der sie aufhebt (eigene Liste, kein Inventarplatz)
     const P = ME;
@@ -3582,12 +3615,12 @@ function pickUp(it) {
     toast(`${ITEM[it.type].icon} ${ITEM[it.type].name} gefunden (${P.parts.length}/3) – ` + (miss.length ? `fehlt noch: ${miss.join(', ')}` : 'ab in die Schmiede (EG)!'));
     return;
   }
-  if (inventory.length >= 6) { toast('Inventar voll!'); return; }
+  if (inventory.length >= invMax()) { toast(ME.bag ? 'Inventar voll!' : 'Inventar voll! (Mit einem Rucksack aus einer Klasse hast du 10 Plätze.)'); return; }
   inventory.push(it.type); removeItem(it.id); netAfterPick(it);
   tones([520, 780], .08, 'sine', .1);
   renderInv();
-  if (it.type === 'vape') toast(`💨 Vape aufgehoben – Taste ${ME && ME.kb && !ME.kb.mouse ? ['7', '8', '9', '0', 'ß', '´'][inventory.length - 1] : inventory.length} löscht einen Klassenbucheintrag … aber der Direktor riecht das und kommt nachschauen!`);
-  else toast(`${ITEM[it.type].icon} ${ITEM[it.type].name} aufgehoben – Taste ${ME && ME.kb && !ME.kb.mouse ? ['7', '8', '9', '0', 'ß', '´'][inventory.length - 1] : inventory.length} zum Benutzen`);
+  if (it.type === 'vape') toast(`💨 Vape aufgehoben – Taste ${itemKeyLbl(inventory.length - 1)} löscht einen Klassenbucheintrag … aber der Direktor riecht das und kommt nachschauen!`);
+  else toast(`${ITEM[it.type].icon} ${ITEM[it.type].name} aufgehoben – Taste ${itemKeyLbl(inventory.length - 1)} zum Benutzen`);
 }
 
 /* =====================================================================
@@ -3706,13 +3739,15 @@ function animateAvatar(P, dt, t) {
 }
 const KB_SINGLE = { fwd: ['KeyW', 'ArrowUp'], back: ['KeyS', 'ArrowDown'], left: ['KeyA'], right: ['KeyD'], turnL: ['ArrowLeft'], turnR: ['ArrowRight'],
   lookU: [], lookD: [], run: ['ShiftLeft', 'ShiftRight'], jump: ['Space'], use: ['KeyE'], lamp: ['KeyF'], peek: ['KeyG'], crouch: ['KeyC'], drop: ['KeyX'],
-  items: [['Digit1'], ['Digit2'], ['Digit3'], ['Digit4'], ['Digit5'], ['Digit6']], mouse: true };
+  items: [['Digit1'], ['Digit2'], ['Digit3'], ['Digit4'], ['Digit5'], ['Digit6'], ['Digit7'], ['Digit8'], ['Digit9'], ['Digit0']], mouse: true };
 const KB_SPLIT = [
   { fwd: ['KeyW'], back: ['KeyS'], left: ['KeyA'], right: ['KeyD'], turnL: ['KeyQ'], turnR: ['KeyR'], lookU: [], lookD: [],
-    run: ['ShiftLeft'], jump: ['Space'], use: ['KeyE'], lamp: ['KeyF'], peek: ['KeyG'], crouch: ['KeyC'], drop: ['KeyX'], items: [['Digit1'], ['Digit2'], ['Digit3'], ['Digit4'], ['Digit5'], ['Digit6']], mouse: true },
+    run: ['ShiftLeft'], jump: ['Space'], use: ['KeyE'], lamp: ['KeyF'], peek: ['KeyG'], crouch: ['KeyC'], drop: ['KeyX'], items: [['Digit1'], ['Digit2'], ['Digit3'], ['Digit4'], ['Digit5'], ['Digit6'], ['KeyT'], ['KeyY'], ['KeyU'], ['KeyI']],
+    itemLbl: ['1', '2', '3', '4', '5', '6', 'T', 'Z', 'U', 'I'], mouse: true },   // 7–0 gehören im Splitscreen dem rechten Spieler
   { fwd: ['ArrowUp'], back: ['ArrowDown'], left: ['Comma'], right: ['Period'], turnL: ['ArrowLeft'], turnR: ['ArrowRight'], lookU: ['PageUp'], lookD: ['PageDown'],
     run: ['ShiftRight'], jump: ['ControlRight', 'Numpad0'], use: ['Enter', 'NumpadEnter'], lamp: ['KeyL', 'NumpadDecimal'], peek: ['KeyK', 'NumpadAdd'], crouch: ['Slash', 'NumpadSubtract'], drop: ['Backslash', 'NumpadMultiply'],
-    items: [['Digit7', 'Numpad1'], ['Digit8', 'Numpad2'], ['Digit9', 'Numpad3'], ['Digit0', 'Numpad4'], ['Minus', 'Numpad5'], ['Equal', 'Numpad6']], mouse: false },
+    items: [['Digit7', 'Numpad1'], ['Digit8', 'Numpad2'], ['Digit9', 'Numpad3'], ['Digit0', 'Numpad4'], ['Minus', 'Numpad5'], ['Equal', 'Numpad6'], ['BracketLeft', 'Numpad7'], ['BracketRight', 'Numpad8'], ['Semicolon', 'Numpad9'], ['Quote', 'NumpadDivide']],
+    itemLbl: ['7', '8', '9', '0', 'ß', '´', 'Ü', '+', 'Ö', 'Ä'], mouse: false },
 ];
 const hexCol = c => '#' + c.toString(16).padStart(6, '0');
 function makePlayer(idx, ctrl, color, name, kb) {
@@ -3759,7 +3794,7 @@ function renderShared() {
   if (el.textContent !== txt) el.textContent = txt;
 }
 // Klassenbuch, Schulverweis und Schlüsselkarte gelten pro Person
-function resetPlayers() { for (const P of players) { P.entries = 0; P.hasCard = false; P.expelled = false; P.inventory = []; P.parts = []; P.radar = false; P.confs = []; P.carry = []; P.money = 3; } }
+function resetPlayers() { for (const P of players) { P.entries = 0; P.hasCard = false; P.expelled = false; P.inventory = []; P.parts = []; P.radar = false; P.confs = []; P.carry = []; P.money = 3; P.bag = false; } }
 const bookTxt = () => players.map(P => (players.length > 1 ? P.name + ' ' : '') + (P.expelled ? '🚪 verwiesen' : `${P.entries}/3`)).join(' · ');
 const alivePlayers = () => players.filter(P => !P.expelled && (P.ctrl === 'local' || P.online));
 function gameOverAll(why) {
@@ -4113,6 +4148,7 @@ const PTASKS = [
   { id: 'hack',   icon: '🖥️', name: 'Den Security-PC im Keller knacken', short: 'Security-PC knacken (Keller)' },
   { id: 'heiz',   icon: '🔥', name: 'Im Heizraum die Heizung voll aufdrehen', short: 'Heizung aufdrehen (Heizraum)' },
   { id: 'vend3',  icon: '🥤', name: 'An 3 verschiedenen Automaten etwas kaufen', short: 'An 3 Automaten kaufen' },
+  { id: 'rucksack', icon: '🎒', name: 'Aus einer Klasse einen offenen Rucksack klauen', short: 'Rucksack klauen (Klasse)' },
 ];
 const TASK_N = 5;
 // Schwierigkeit: schwer = Lehrer-Radar, Rasenmähroboter · mittel = Roboter, Maus · alles andere leicht
@@ -4450,6 +4486,7 @@ function taskSpots(P, id) {
     if ((P.parts || []).length >= 3) return (Fl[0].forges || []).slice(0, 1).map(o => ({ f: 0, x: o.x, z: o.z }));
     return items.filter(it => PARTS.includes(it.type) && !(P.parts || []).includes(it.type)).map(it => ({ f: it.f, x: it.x, z: it.z, icon: ITEM[it.type].icon }));
   }
+  if (id === 'rucksack') return P.bag ? [] : items.filter(it => it.type === 'rucksack').map(it => ({ f: it.f, x: it.x, z: it.z }));
   if (id === 'vape5') return items.filter(it => it.type === 'vape').map(it => ({ f: it.f, x: it.x, z: it.z, small: true }));
   if (id === 'vend3') {
     const used = P.vendsUsed || [], out = [];
@@ -4477,7 +4514,7 @@ function buyItem(P, i) {
   const s = SHOP[i]; if (!s) return;
   withP(P, () => {
     if ((ME.money || 0) < s.price) { tones([200, 150], .1, 'square', .06); toast(`💶 Zu wenig Geld – ${ITEM[s.id].name} kostet ${s.price} €.`); return; }
-    if (inventory.length >= 6) { toast('Inventar voll!'); return; }
+    if (inventory.length >= invMax()) { toast(ME.bag ? 'Inventar voll!' : 'Inventar voll! (Mit einem Rucksack aus einer Klasse hast du 10 Plätze.)'); return; }
     ME.money -= s.price; inventory.push(s.id); renderInv(); renderPlayerHud();
     const vk = ME.shopVend ? `${cur.f}:${Math.round(ME.shopVend.x)}:${Math.round(ME.shopVend.z)}` : null;
     if (vk) { ME.vendsUsed = ME.vendsUsed || []; if (!ME.vendsUsed.includes(vk)) { ME.vendsUsed.push(vk); renderTasks(); } if (ME.vendsUsed.length >= 3 && hasOpenTask(ME, 'vend3')) completeTask(ME, 'vend3'); }
@@ -4763,11 +4800,11 @@ const fullBtn = id => `<button id="${id}" class="secondary">⛶ Vollbild: ${fsPr
 const STORY = 'Nachts in der HTL Eisenstadt. Sechs Lehrer sind noch im Haus – und sie wollen euch erwischen. Jeder Fang bringt <b>dir</b> einen <b>Klassenbucheintrag</b> – bei 3 fliegst du von der Schule. Der <b>Direktor</b> gibt dir einen extra für jede Vape, die du dabeihast. Im Team spielt der andere weiter. Vapes (in jedem WC) löschen beim Benutzen einen Eintrag – aber der Direktor riecht das und kommt zu der Stelle. Danach ist die Vape leer. WCs, Lift und der Security-Raum im Keller brauchen die Schlüsselkarte aus der <b>Direktion</b>. Jeder hat seine eigenen <b>Aufgaben</b> – erledigt ihr alle, ist das Level geschafft. Ins Klo traut sich kein Lehrer. Die Lehrer haben ihre eigenen Aufgaben im ganzen Haus – manchmal lassen sie dich laufen, weil sie woanders hinmüssen. Wer rausfliegt, bleibt draußen: Seine Sachen landen im Lehrerzimmer des Lehrers, der ihn erwischt hat – Mitspieler holen ihn zurück, indem sie den Schulverweis von dort in den Schredder vor der Garderobe bei der Direktion werfen. Selten und wertvoll: Wer Teile aus dem <b>Robotik-Labor</b>, dem <b>Hangar</b> und dem <b>KÜ-Saal</b> in der <b>Schmiede</b> zusammenbaut, bekommt das <b>Lehrer-Radar</b>: alle 10 Sekunden zeigt eine Welle auf der Minimap, wo die Lehrer sind. An den <b>Automaten</b> kauft ihr mit gefundenen Münzen Energydrinks, Batterien, Kreide und Vapes. Wer alle Aufgaben erledigt hat, repariert das <b>Flugzeug im Hangar</b> und haut damit ab!';
 function helpHtml(kind) {
   const single = `<h3>Steuerung</h3><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen · <kbd>Shift</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus umsehen<br>
-    <kbd>C</kbd> ducken · <kbd>X</kbd> Item ablegen · <kbd>E</kbd> aufheben / Spindtür / Plan / Tür auf &amp; zu / Lift · <kbd>G</kbd> durchs Schlüsselloch schauen · <kbd>1</kbd>–<kbd>6</kbd> Item · <kbd>F</kbd> Lampe · <kbd>M</kbd> Karte · <kbd>P</kbd> Pause`;
+    <kbd>C</kbd> ducken · <kbd>X</kbd> Item ablegen · <kbd>E</kbd> aufheben / Spindtür / Plan / Tür auf &amp; zu / Lift · <kbd>G</kbd> durchs Schlüsselloch schauen · <kbd>1</kbd>–<kbd>6</kbd> Item (mit Rucksack <kbd>1</kbd>–<kbd>0</kbd>) · <kbd>F</kbd> Lampe · <kbd>M</kbd> Karte · <kbd>P</kbd> Pause`;
   const split = `<h3>🟠 Spieler 1 (links)</h3><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen · Maus oder <kbd>Q</kbd>/<kbd>R</kbd> drehen · <kbd>Shift links</kbd> laufen · <kbd>Leertaste</kbd> springen ·
-    <kbd>E</kbd> benutzen / Tür · <kbd>G</kbd> Schlüsselloch · <kbd>F</kbd> Lampe · <kbd>C</kbd> ducken · <kbd>X</kbd> ablegen · <kbd>1</kbd>–<kbd>6</kbd> Items
+    <kbd>E</kbd> benutzen / Tür · <kbd>G</kbd> Schlüsselloch · <kbd>F</kbd> Lampe · <kbd>C</kbd> ducken · <kbd>X</kbd> ablegen · <kbd>1</kbd>–<kbd>6</kbd> Items (mit Rucksack auch <kbd>T</kbd><kbd>Z</kbd><kbd>U</kbd><kbd>I</kbd>)
     <h3>🔵 Spieler 2 (rechts)</h3><kbd>↑</kbd><kbd>↓</kbd> gehen · <kbd>←</kbd><kbd>→</kbd> drehen · <kbd>,</kbd><kbd>.</kbd> seitwärts · <kbd>Shift rechts</kbd> laufen · <kbd>Strg rechts</kbd> springen ·
-    <kbd>Enter</kbd> benutzen / Tür · <kbd>K</kbd> Schlüsselloch · <kbd>L</kbd> Lampe · <kbd>-</kbd> ducken · <kbd>#</kbd> ablegen · <kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd><kbd>ß</kbd><kbd>´</kbd> Items (oder Ziffernblock 1–6)`;
+    <kbd>Enter</kbd> benutzen / Tür · <kbd>K</kbd> Schlüsselloch · <kbd>L</kbd> Lampe · <kbd>-</kbd> ducken · <kbd>#</kbd> ablegen · <kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd><kbd>ß</kbd><kbd>´</kbd> Items (oder Ziffernblock 1–6; mit Rucksack auch <kbd>Ü</kbd><kbd>+</kbd><kbd>Ö</kbd><kbd>Ä</kbd> bzw. Ziffernblock 7–9 und /)`;
   const pad = `<h3>🎮 Gamepad</h3>Linker Stick gehen · rechter Stick schauen · <b>A</b> springen · <b>X</b> benutzen · <b>Y</b> Lampe · <b>LB</b> Schlüsselloch · <b>RB</b> ducken · <b>Back</b> ablegen · <b>B</b>/<b>LT</b> laufen · Steuerkreuz Items 1–4 · <b>Start</b> Pause.
     ${kind === 'split' ? 'Ein Gamepad gehört Spieler 2, zwei Gamepads teilen sich beide.' : ''}`;
   return `<div class="help">${kind === 'split' ? split : single}${pad}</div>`;
@@ -5352,7 +5389,7 @@ let netStN = 0;
 function sendMine() {
   const L = local()[0]; if (!L) return;
   const cur1 = pDepth > 0 && ME === L;   // innerhalb von withP stehen die aktuellen Werte in den globalen Variablen
-  netSend({ t: 'st', k: myKey, inv: [...(cur1 ? inventory : L.inventory)], parts: [...L.parts], radar: L.radar ? 1 : 0, carry: [...L.carry], bat: Math.round(L.fl.battery), card: (cur1 ? hasCard : L.hasCard) ? 1 : 0, ent: cur1 ? entries : L.entries, mo: L.money || 0, vp: L.vaped || 0, vu: L.vendsUsed || [] });
+  netSend({ t: 'st', k: myKey, inv: [...(cur1 ? inventory : L.inventory)], parts: [...L.parts], radar: L.radar ? 1 : 0, carry: [...L.carry], bat: Math.round(L.fl.battery), bag: L.bag ? 1 : 0, card: (cur1 ? hasCard : L.hasCard) ? 1 : 0, ent: cur1 ? entries : L.entries, mo: L.money || 0, vp: L.vaped || 0, vu: L.vendsUsed || [] });
 }
 // Mitten im laufenden Spiel beitreten: der Host schickt dem Gast den kompletten Spielstand
 function sendResume(R) {
@@ -5361,7 +5398,7 @@ function sendResume(R) {
   netSendTo(R, { t: 'resume', seed: levelSeed, level, e: +elapsed.toFixed(1), you: keyOf(R), r: roster(), hk: myKey, ps: psOut(),
     confs: players.map(P => [keyOf(P), P.confs]), items: items.map(i => i.id), doors,
     w: worldState(), hs: state,
-    mine: { vp: R.vaped || 0, vu: R.vendsUsed || [], mo: R.money || 0, inv: R.inventory || [], card: R.hasCard ? 1 : 0, parts: R.parts || [], radar: R.radar ? 1 : 0, carry: R.carry || [], bat: R.fl.battery, ent: R.entries, exp: R.expelled ? 1 : 0,
+    mine: { vp: R.vaped || 0, vu: R.vendsUsed || [], mo: R.money || 0, inv: R.inventory || [], bag: R.bag ? 1 : 0, card: R.hasCard ? 1 : 0, parts: R.parts || [], radar: R.radar ? 1 : 0, carry: R.carry || [], bat: R.fl.battery, ent: R.entries, exp: R.expelled ? 1 : 0,
       pos: R.posLevel === level && R.tx !== undefined ? [R.f, R.px, R.pz] : null } });
 }
 // Der Host hat das Spiel verlassen: dieser Gast übernimmt und öffnet den Raum unter demselben Code
@@ -5506,7 +5543,7 @@ function onNet(m, c) {
     }
     case 'st': {
       const R = S; if (!R || R.ctrl === 'local') return;
-      R.inventory = m.inv || []; R.parts = m.parts || []; R.radar = !!m.radar; R.carry = m.carry || []; R.fl.battery = m.bat; R.money = m.mo || 0; R.vaped = m.vp || 0; R.vendsUsed = m.vu || [];
+      R.inventory = m.inv || []; R.bag = !!m.bag; R.parts = m.parts || []; R.radar = !!m.radar; R.carry = m.carry || []; R.fl.battery = m.bat; R.money = m.mo || 0; R.vaped = m.vp || 0; R.vendsUsed = m.vu || [];
       if (mode !== 'host') { R.hasCard = !!m.card; R.entries = m.ent; }   // Klassenbuch & Karte zählt der Host
       relay();
       break;
@@ -5519,7 +5556,7 @@ function onNet(m, c) {
       level = m.level;
       for (const [k, cf] of m.confs || []) { const P = byKey(k); if (P) P.confs = cf; }
       const mi = m.mine || {};
-      Object.assign(L, { money: mi.mo ?? 3, inventory: mi.inv || [], hasCard: !!mi.card, parts: mi.parts || [], radar: !!mi.radar, carry: mi.carry || [], entries: mi.ent || 0, expelled: !!mi.exp });
+      Object.assign(L, { money: mi.mo ?? 3, inventory: mi.inv || [], bag: !!mi.bag, hasCard: !!mi.card, parts: mi.parts || [], radar: !!mi.radar, carry: mi.carry || [], entries: mi.ent || 0, expelled: !!mi.exp });
       guestOver = null;
       buildLevel(m.seed);
       // Stand des laufenden Spiels übernehmen: aufgehobene Items, offene Türen, Zeit, Position
@@ -5590,6 +5627,7 @@ function hostPick(id, S) {
   const it = items.find(i => i.id === id); if (!it) return;
   removeItem(id); netSend({ t: 'rm', id });
   if (it.type === 'karte' && S) S.hasCard = true;
+  if (it.type === 'rucksack' && S) S.bag = true;
 }
 function remoteCaught(P, T) {   // läuft am Host, wenn ein Lehrer einen Gast erwischt (Spielerwerte = die des Gasts)
   if (T.type === 'wart' && MOWER.holder === P) mountWart(T);
