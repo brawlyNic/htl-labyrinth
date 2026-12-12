@@ -257,10 +257,10 @@ const PLAN = [
   '   aaaaaaaaaaaaaOOOOOQ  WWWWWW hh>hhhhh   ',
   '   aaaaaaaaaaaaaOOOOQQ  WWWWWW   pp..eeee ',
   '   aaaaaaaaaaaaaOOOQQQ  WWWWWW   uu..eeee ',
-  '   aaaaaaaaaaaaaOOQQQQ  WWWWWW     ..ffff ',
+  '   aaaaaaaaaaaaaOyQQQQ  WWWWWW     ..ffff ',
   '...................^........       ..ffff ',
   '.....................................gggg ',
-  '  BBBB...v.v...ccHHH   11..EEE  445..gggg ',
+  '  BBBB..#v#v#..ccHHH   11..EEE  445..gggg ',
   '  BBBB..#####..ccHHH   33..EEE  445..iiii ',
   '  BBBB..#####..ccHHH   22..EEE  666..iiii ',
   '  GGGG..ww###....HHH   XX..FFF  777..jjjj ',
@@ -271,7 +271,7 @@ const PLAN = [
   '  GGGG..@####....HHH   UU..MMM  TTT..mmmm ',
   '  GGGG..#####....HHH   UU..MMM  TTT..nnnn ',
   '  GGGG..#####....HHH   UU..MMM  888..nnnn ',
-  '  ####...^.^.........................oooo ',
+  '  ####..#^#^#........................oooo ',
   '  LLLL.........Zv....v...............oooo ',
   '  LLLL..#######Z       RR..ss    dd..kkkkk',
   '  ..............       RR..ss    dd..kkkkk',
@@ -293,12 +293,13 @@ const ROOMS = {
   e: ['Ete-Werkstatt', 'elektro'], f: ['Schweißerei', 'schweiss'], g: ['Schmiede', 'schmiede'], i: ['Werkstätte', 'werk'], j: ['Werkstätte', 'werk'],
   l: ['Werkstätte', 'werk'], m: ['Werkstätte', 'werk'], n: ['CNC-Werkstätte', 'cnc'], o: ['Werkstätte', 'werk'],
   p: ['Lager', 'store'], u: ['Ete-Werkstatt', 'elektro'],
+  y: ['Abstellraum', 'store'],   // kleiner quadratischer Raum zwischen den zwei PC-Räumen, am unteren Ende der schrägen Wand
 };
 // Türen [Spalte, Zeile, Richtung] – Richtung 0 = rechts, 1 = links, 2 = unten, 3 = oben
 const DOORS = [
-  [5, 1, 2], [12, 2, 2], [13, 3, 2], [15, 7, 0], [17, 7, 2], [20, 7, 2], [26, 7, 2],
+  [5, 1, 2], [12, 2, 2], [13, 3, 2], [15, 7, 0], [16, 7, 2], [17, 7, 2], [20, 7, 2], [26, 7, 2],
   [5, 11, 0], [5, 15, 0], [5, 19, 0], [5, 23, 0], [3, 25, 3], [4, 25, 3], [9, 25, 3], [12, 25, 3], [14, 25, 3], [15, 23, 2],
-  [8, 14, 1], [8, 16, 1], [18, 10, 3], [18, 20, 2], [6, 23, 2], [7, 23, 2], [15, 11, 1],
+  [8, 14, 1], [8, 16, 1], [18, 10, 3], [18, 20, 2], [6, 23, 2], [7, 23, 2], [16, 10, 3],   // [16, 10]: kleine Garderobe, genau gegenüber der PC-Raum-Tür [16, 7]
   [24, 10, 0], [24, 11, 0], [24, 12, 0], [24, 14, 0], [24, 16, 0], [24, 19, 0],
   [27, 10, 3], [27, 14, 1], [27, 16, 1], [27, 19, 1],
   [32, 10, 3], [34, 10, 0], [34, 12, 0], [34, 13, 0], [34, 14, 0], [34, 16, 0], [34, 18, 0], [32, 20, 2],
@@ -328,7 +329,7 @@ const PLAN1 = [
   '   AAAABBBBCCCCDDDD                       ',
   '  EEEE.........DDDD                       ',
   '  EEEE.........DDDD                       ',
-  '  EEEE...v.v...FFFF                       ',
+  '  EEEE..#v#v#..FFFF                       ',
   '  EEEE..#####..FFFF                       ',
   '  GGGG..#####..FFFF                       ',
   '  GGGG..ww###..FFFF                       ',
@@ -339,7 +340,7 @@ const PLAN1 = [
   '  JJJJ..@####..KKKK                       ',
   '  JJJJ..#####..KKKK                       ',
   '  JJJJ..#####..KKKK                       ',
-  '  LLLL...^.^...KKKK                       ',
+  '  LLLL..#^#^#..KKKK                       ',
   '  LLLL.........KKKK                       ',
   '  LLLL.........                           ',
   '  MMMMMNNNNNOOOO                          ',
@@ -428,7 +429,8 @@ for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
   const k = j * nx + i, ch = PLAN[j][i] || ' ';
   chr[k] = ch; inside[k] = ch !== ' ' ? 1 : 0;
   for (const f of [1, 2]) FMASK[f][k] = inside[k] && (FLOOR_DEF[f].plan[j][i] || ' ') !== ' ' ? 1 : 0;   // nur über dem Erdgeschoß
-  FMASK[-1][k] = inside[k] && ch !== 'a' && ch !== 'h' && i >= KELLER.i0 && i <= KELLER.i1 && j >= KELLER.j0 && j <= KELLER.j1 ? 1 : 0;
+  const beton = ch === '#' && (j === 10 || j === 21) && i >= 8 && i <= 12;   // direkt neben den Stiegen ist auch im Keller Wand
+  FMASK[-1][k] = inside[k] && !beton && ch !== 'a' && ch !== 'h' && i >= KELLER.i0 && i <= KELLER.i1 && j >= KELLER.j0 && j <= KELLER.j1 ? 1 : 0;
 }
 const nb = (k, d) => { const i = k % nx + DI[d], j = ((k / nx) | 0) + DJ[d]; return (i < 0 || j < 0 || i >= nx || j >= nz) ? -1 : j * nx + i; };
 const hasFloor = (k, f) => k >= 0 && (f === 0 ? inside[k] === 1 : (FMASK[f] ? FMASK[f][k] === 1 : false));
@@ -653,6 +655,7 @@ function generate() {
   for (const f of FLOORS) finishRooms(Fl[f]);
   // Barrikaden aus Tischen & Sesseln (nur wo alles erreichbar bleibt)
   const base = countReach(D);
+  for (const [i, j] of [[7, 23], [8, 23], [11, 23], [12, 23], [9, 8], [10, 8], [11, 8]]) Fl[1].reserved[j * nx + i] = 1;   // Bänke und Tisch im 1. Stock
   for (const f of FLOORS) {
     const F = Fl[f], cand = [];
     for (let k = 0; k < N; k++) {
@@ -664,9 +667,11 @@ function generate() {
     const want = (f === 0 ? 2 : 3) + Math.min(level, 3);
     for (const [k, d] of cand) {
       if (placed >= want || tries > 14) break;
+      if (F.reserved[k] || F.reserved[nb(k, d)]) continue;   // nicht zwei Barrikaden am selben Feld
       tries++;
       setE(F, k, d, BLOCK);
-      if (countReach(globalBFS(0, startK)) < base) setE(F, k, d, OPEN); else placed++;
+      if (countReach(globalBFS(0, startK)) < base) setE(F, k, d, OPEN);
+      else { placed++; F.reserved[k] = F.reserved[nb(k, d)] = 1; }   // davor und dahinter keine Spinde, Bänke …: die Stelle zum Durchkommen bleibt frei
     }
   }
   dist = globalBFS(0, startK);
@@ -966,7 +971,7 @@ function furnishModelRoom(F, B, room, R) {
   return false;
 }
 /* ---------- Schräge Wand mit Tür zwischen den zwei PC-Räumen beim Gang (östlich der Aula) ---------- */
-const DIAG = { f: 0, a: 'O', b: 'Q', x0: 63, z0: 12, x1: 51, z1: 24 };
+const DIAG = { f: 0, a: 'O', b: 'Q', x0: 63, z0: 12, x1: 54, z1: 21 };
 function diagPrepare(F) {
   F.hidden = new Set();
   if (F.f !== DIAG.f) return;
@@ -980,9 +985,9 @@ function buildDiagWall(F, B) {
   const ra = F.rooms.find(r => r.ch === DIAG.a), mat = wallMatFor(F, ra.cells[0], -1);
   const dw = 1.1, dA = L / 2 - dw / 2, dB = L / 2 + dw / 2;
   const seg2 = (t0, t1, y0, y1, m) => { const tm = (t0 + t1) / 2; B.add(BOX, m || mat, M(x0 + ux * tm, (y0 + y1) / 2, z0 + uz * tm, t1 - t0, y1 - y0, TW, ry)); };
-  seg2(-.15, dA, 0, H0); seg2(dB, L + .15, 0, H0); seg2(dA, dB, 2.15, H0);
+  seg2(-.15, dA, 0, H0); seg2(dB, L + .02, 0, H0); seg2(dA, dB, 2.15, H0);
   seg2(dA - .06, dA, 0, 2.2, MT.doorFrame); seg2(dB, dB + .06, 0, 2.2, MT.doorFrame); seg2(dA - .06, dB + .06, 2.15, 2.22, MT.doorFrame);
-  for (let t = 0; t <= L; t += .2) if (t < dA - .05 || t > dB + .05) addColC(F, x0 + ux * t, z0 + uz * t, .16, .16);
+  for (let t = 0; t <= L; t += .2) if (t < dA - .14 || t > dB + .14) addColC(F, x0 + ux * t, z0 + uz * t, .16, .16);
   // Tür (öffnet wie jede andere, Lehrer nehmen aber den Weg über den Gang)
   const hx = x0 + ux * (dA + .02), hz = z0 + uz * (dA + .02), outer = new THREE.Group(); outer.position.set(hx, 0, hz); outer.rotation.y = ry;
   const pivot = new THREE.Group(), Ld = dw - .04; outer.add(pivot);
@@ -1575,18 +1580,40 @@ function windowEdge(F, B, k, d, h) {
   if (F.type[k] !== STAIR && rnd() < .6) seg(B, MT.radiator, k, d, .15, .72, C / 2 - .6, C / 2 + .6, .1, F, true, -(DI[d] + DJ[d]) * (TW / 2 + .1));
   F.used.add(k * 4 + d);
 }
+// Barrikade quer über ein Feld. Es gibt immer genau eine Stelle zum Durchkommen:
+// 'jump' = ein umgelegter Tisch, über den man springt · 'sneak' = ein stehender Tisch, unter dem man geduckt durchkriecht.
+// Links und rechts davon ist alles so hoch gestapelt, dass man nicht drüberkommt. Lehrer müssen immer außen herum.
 function barricade(F, B, k, d) {
-  const [mx, mz] = edgeMid(k, d), vert = d < 2;
-  for (let i = 0; i < 3; i++) {
-    const t = (i - 1) * .9 + (rnd() - .5) * .3, x = vert ? mx + (rnd() - .5) * .5 : mx + t, z = vert ? mz + t : mz + (rnd() - .5) * .5;
-    const P = M(x, i === 2 ? .75 : 0, z, 1, 1, 1, rnd() * 6, i === 2 ? rnd() * .8 : 0, i === 1 ? Math.PI / 2 : 0);
-    if (i === 1) P.premultiply(M(0, .6, 0));
-    desk(B, P);
+  const [mx, mz] = edgeMid(k, d), vert = d < 2, ry0 = vert ? Math.PI / 2 : 0;
+  const kind = rnd() < .5 ? 'jump' : 'sneak', s = [-.8, 0, .8][(rnd() * 3) | 0], SW = .65;   // Mitte der Stelle quer zum Gang, halbe Breite
+  const at = (u, v) => vert ? [mx + v, mz + u] : [mx + u, mz + v];                          // u = quer zum Gang, v = in Gehrichtung
+  const put3 = (u, y, v, ry = 0, rx = 0, rz = 0) => { const [x, z] = at(u, v); return M(x, y, z, 1, 1, 1, ry0 + ry, rx, rz); };
+  const box = (u0, u1, hv, h) => { const [xa, za] = at(u0, -hv), [xb, zb] = at(u1, hv); return addCol(F, Math.min(xa, xb), Math.min(za, zb), Math.max(xa, xb), Math.max(za, zb), h); };
+  const lying = (u, y, v, ry = 0) => desk(B, put3(u, y + .3, v, ry, Math.PI / 2).multiply(M(0, -.38, 0)));   // Tisch auf der Längsseite, Platte senkrecht
+  const jit = a => (rnd() - .5) * a;
+  // hoher Stapel: umgelegter Tisch, darauf ein stehender, darauf Sessel
+  const stack = (u, turn) => {
+    lying(u, 0, jit(.08), turn); desk(B, put3(u, .61, jit(.08), turn + jit(.12)));
+    chair(B, put3(u + (turn ? 0 : -.28), 1.38, jit(.1), jit(1) + Math.PI));
+    if (!turn) chair(B, put3(u + .3, 1.38 + .42, jit(.1), jit(.8), Math.PI));                // Sessel verkehrt herum
+  };
+  const E = C / 2 + TW / 2;
+  for (const side of [-1, 1]) {
+    const a = side < 0 ? -E : s + SW, b = side < 0 ? s - SW : E, w = b - a; if (w < .3) continue;
+    const inner = side < 0 ? b : a;                                                         // Kante an der freien Stelle
+    box(a, b, .5);
+    if (w < 1.2) stack(inner + side * .36, Math.PI / 2);
+    else { stack(inner + side * .62, 0); chair(B, put3(inner + side * 1.42, 0, jit(.2), jit(1))); chair(B, put3(inner + side * 1.42, .9, jit(.1), jit(1), Math.PI)); }
   }
-  for (let i = 0; i < 3; i++) chair(B, M(mx + (rnd() - .5) * 1.8, .3 + rnd() * .5, mz + (rnd() - .5) * 1.8, 1, 1, 1, rnd() * 6, rnd() * 2, rnd() * 2));
-  if (rnd() < .6) bin(B, M(mx + (rnd() - .5) * 2, 0, mz + (rnd() - .5) * 2, 1, 1, 1, rnd() * 6), true);
-  if (vert) addCol(F, mx - .5, mz - C / 2 - TW / 2, mx + .5, mz + C / 2 + TW / 2);
-  else addCol(F, mx - C / 2 - TW / 2, mz - .5, mx + C / 2 + TW / 2, mz + .5);
+  if (kind === 'jump') { lying(s, 0, 0); box(s - SW, s + SW, .4, .62); }
+  else {
+    const T0 = put3(s, 0, 0);   // Schultisch ohne Querstrebe, damit man unten durchsieht (die Tischmodelle haben alle eine)
+    put(B, BOX, MT.wood, T0, 0, .745, 0, 1.25, .04, .6); for (const q of [-.59, .59]) { for (const r of [-.26, .26]) put(B, BOX, MT.metal, T0, q, .36, r, .045, .73, .045); put(B, BOX, MT.metal, T0, q, .7, 0, .045, .045, .52); }
+    lying(s, .77, 0); chair(B, put3(s + jit(.3), 1.38, jit(.1), jit(1)));
+    tableCol(F, box(s - SW, s + SW, .42), ...at(s, 0), .74);
+  }
+  const [px0, pz0] = at(s, 0); F.passes.push({ kind, x: px0, z: pz0, vert });
+  const o = s > 0 ? -1 : 1; if (rnd() < .6) bin(B, put3(o * 1.1, 0, (rnd() < .5 ? -1 : 1) * .8, rnd() * 6), true);
 }
 
 /* ---------- Möbel ---------- */
@@ -1855,6 +1882,12 @@ function shopItem(F, B, P, t, x, z, ry, idx) {
 function furnishShop(F, B, room, R) {
   const { aLo, aHi, bLo, bHi, XZ, ry } = R, kind = room.kind;
   const spots = [];
+  if (room.ch === 'y') {   // kleiner Abstellraum: Regal an der Rückwand, Kisten in der Ecke
+    const x = cx(room.cells[0]), z = R.z0 + TW / 2 + .3;
+    shopItem(F, B, M(x, 0, z), 'shelf', x, z, 0, 0);
+    mput(B, 'crate', null, R.x1 - .5, 0, R.z0 + 1.35, .2, b => put(b, BOX, MT.crate, null, R.x1 - .5, .3, R.z0 + 1.35, .6, .6, .6)); addColC(F, R.x1 - .5, R.z0 + 1.35, .33, .33, .6);
+    return;
+  }
   for (let a = aLo + 1.5; a <= aHi - 1.3; a += 2.6) for (let b = bLo + 1.4; b <= bHi - 1.2; b += 2.6) { const [x, z] = XZ(a, b); if (!nearDoor(room, x, z, 1.9)) spots.push([x, z]); }
   shuffle(spots);
   if (kind !== 'schmiede' && kind !== 'giess') spots.splice(Math.max(1, Math.floor(spots.length * (['cnc', 'dreh', 'schweiss'].includes(kind) ? .5 : .75))));
@@ -2278,7 +2311,7 @@ function buildFloor(F) {
   if (F.group) world.remove(F.group);
   const g = new THREE.Group(); g.position.y = F.f * FH; g.visible = false; world.add(g); F.group = g;
   const B = new Batch(); BUILD_F = F;   // desk()/chair()/bin() setzen ab hier Modelle
-  F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.boards = []; F.slots = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map(); F.bagSpots = [];
+  F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.boards = []; F.slots = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map(); F.bagSpots = []; F.passes = [];
   diagPrepare(F);
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t === NONE) continue;
@@ -3684,7 +3717,7 @@ function makeAvatar(color) {
   const head = new THREE.Group(); head.position.y = .7; torso.add(head);
   mesh(SPH, TM.skin, 0, .06, 0, .24, .28, .25, head);
   mesh(SPH, hoodie, 0, .1, .04, .27, .27, .27, head);
-  mesh(BOX, dark, 0, .34, .2, .32, .42, .14, torso);
+  const pack = itemModel('rucksack', () => 0); pack.rotation.y = Math.PI / 2; pack.position.set(0, .1, .27); pack.visible = false; torso.add(pack);   // nur wenn der Spieler einen Rucksack genommen hat
   const arm = x => {
     const sh = new THREE.Group(); sh.position.set(x, .58, 0); torso.add(sh);
     mesh(BOX, hoodie, 0, -.16, 0, .11, .34, .12, sh);
@@ -3695,7 +3728,7 @@ function makeAvatar(color) {
   const AL = arm(-.28), AR = arm(.28);
   mesh(CYL, dark, 0, -.38, 0, .06, .2, .06, AR.el);                        // Taschenlampe liegt in Verlängerung des Unterarms
   mesh(SPH, new THREE.MeshBasicMaterial({ color: 0xfff0c0 }), 0, -.49, 0, .06, .03, .06, AR.el);
-  g.userData = { body, torso, head, L, R: Rg, AL, AR, phase: 0 };
+  g.userData = { body, torso, head, pack, L, R: Rg, AL, AR, phase: 0 };
   g.visible = false; scene.add(g);
   return g;
 }
@@ -3704,6 +3737,7 @@ function makeAvatar(color) {
 // Figur blickt nach -z: rotation.x > 0 schwingt Bein/Arm nach vorne, Knie beugen mit rotation.x < 0.
 function animateAvatar(P, dt, t) {
   const A = P.avatar.userData, k = Math.min(1, dt * 12), e = (o, key, v) => { o[key] += (v - o[key]) * k; };
+  A.pack.visible = P.ctrl === 'remote' ? !!P.bagSeen : !!P.bag;
   const air = P.ctrl === 'remote' ? !!P.air : !P.onGround, crouch = !!P.peek || (P.crouchA || 0) > .5;
   // Geschwindigkeit aus der Positionsänderung (funktioniert auch für Online-Mitspieler)
   if (A.lx === undefined) { A.lx = P.px; A.lz = P.pz; A.spd = 0; A.gait = 0; }
@@ -5418,7 +5452,7 @@ function netTick() {
   const L = local()[0]; if (!L) return;
   if (++netStN % 15 === 0) sendMine();
   netSend({ t: 'p', k: myKey, f: L.f, x: +L.px.toFixed(2), z: +L.pz.toFixed(2), yw: +L.yaw.toFixed(3), pt: +L.pitch.toFixed(3), y: +(L.jumpY + L.stairY).toFixed(2),
-    h: L.hidden ? 1 : 0, l: +L.fl.val.toFixed(2), sp: L.sprinting ? 1 : 0, wk: L.walking ? 1 : 0, j: L.onGround ? 0 : 1, pk: L.peek ? 1 : 0, ex: L.expelled ? 1 : 0, cr: (L.crouchA || 0) > .5 ? 1 : 0, hs: hideId(L) });
+    h: L.hidden ? 1 : 0, l: +L.fl.val.toFixed(2), sp: L.sprinting ? 1 : 0, wk: L.walking ? 1 : 0, j: L.onGround ? 0 : 1, pk: L.peek ? 1 : 0, ex: L.expelled ? 1 : 0, cr: (L.crouchA || 0) > .5 ? 1 : 0, bg: L.bag ? 1 : 0, hs: hideId(L) });
   if (mode === 'host') netSend({ t: 'T', e: +elapsed.toFixed(1), ps: psOut(),
     d: teachers.map(T => [T.f, +T.x.toFixed(2), +T.z.toFixed(2), +T.dir.toFixed(2), T.state === 'patrol' && T.atTask && T.wait > 0 ? 'work' : T.state, +(T.moving || 0).toFixed(1), teacherStatus(T), T.onFoot ? 1 : 0]) });
 }
@@ -5506,7 +5540,7 @@ function onNet(m, c) {
       const R = S; if (!R || R.ctrl === 'local') return;
       if (R.f !== m.f || R.tx === undefined || Math.hypot(R.px - m.x, R.pz - m.z) > 4) { R.px = m.x; R.pz = m.z; }
       R.f = m.f; R.tx = m.x; R.tz = m.z; R.yaw = m.yw; R.pitch = m.pt; R.ry = m.y; R.hidden = !!m.h; R.fl.val = m.l;
-      R.sprinting = !!m.sp; R.walking = !!m.wk; R.air = !!m.j; R.peek = m.pk ? 1 : null; R.crouchA = m.cr ? 1 : 0;
+      R.sprinting = !!m.sp; R.walking = !!m.wk; R.air = !!m.j; R.peek = m.pk ? 1 : null; R.crouchA = m.cr ? 1 : 0; R.bagSeen = !!m.bg;
       { const was = R.hiddenIn; R.hiddenIn = m.h ? hideById(Fl[m.f], m.hs) : null; if (mode === 'host' && R.hiddenIn && !was) withP(R, onHideStart); }
       R.online = true; R.active = !R.expelled && !m.ex; R.posLevel = level;
       relay();
@@ -5799,6 +5833,8 @@ function readInput(P) {
    [C] ducken: langsamer, leiser, tiefer. Unter einem Tisch geduckt = versteckt.
    Im Spind mit geschlossener Tür = versteckt. Sieht ein Lehrer, wie du dich versteckst, holt er dich trotzdem. */
 const lockerInside = (L, x, z) => { const dx = x - L.x, dz = z - L.z, a = dx * L.tx + dz * L.tz, b = dx * L.fx + dz * L.fz; return Math.abs(a) < LK.W / 2 - .06 && b < LK.D / 2 - .04 && b > -LK.D / 2; };
+// Stelle einer Barrikade, an der man drüber oder drunter durchkommt
+const nearPass = () => jumpY > .3 ? null : (cur.passes || []).find(o => Math.hypot(o.x - px, o.z - pz) < 1.5) || null;
 const tableAt = (F, x, z, r) => (F.tables || []).find(T => x + r > T.x0 && x - r < T.x1 && z + r > T.z0 && z - r < T.z1) || null;
 // Wo bin ich gerade versteckt? (Tisch: geduckt und ganz darunter · Spind: drin und Tür zu)
 function hideSpotAt(F, x, z, crA) {
@@ -6407,6 +6443,7 @@ function postPlayer(t) {
   else if (!nearDr && findBoard()) show(`[${useKey}] ✏️ An die Tafel schreiben${isGlatzeBoard(findBoard()) && hasOpenTask(ME, 'tafel') ? ' (Aufgabe!)' : ''}`);
   else if (nearDr && !peek) { const pk = kb && !kb.mouse ? 'K' : 'G'; show(nearDr.locked && !nearDr.open && !hasCard ? '🔒 Zugesperrt – Schlüsselkarte aus der Direktion nötig' : nearDr.open ? `[${useKey}] Tür schließen` : `[${useKey}] Tür öffnen · [${pk}] durchs Schlüsselloch schauen`); }
   else if (inElevator()) show(hasCard ? `[${useKey}] Lift → ${FLOOR_LONG[nextElevFloor()]}` : '🔒 Lift – nur mit Schlüsselkarte aus der Direktion');
+  else if (nearPass()) { const N2 = nearPass(), p2 = kb && !kb.mouse; show(N2.kind === 'jump' ? `[${p2 ? 'Strg rechts' : 'Leertaste'}] hier kannst du über die Barrikade springen` : ME.crouch ? 'Weiter geradeaus – unter dem Tisch durch' : `[${p2 ? '-' : 'C'}] ducken – hier kommst du unter der Barrikade durch`); }
   else if (!ME.crouch && tableAt(cur, px, pz, 1.0) && teachers.some(T => T.f === cur.f && Math.hypot(T.x - px, T.z - pz) < 18)) show(`[${kb && !kb.mouse ? '-' : 'C'}] ducken – geduckt unter dem Tisch bist du versteckt`);
   else pr.style.display = 'none';
   const zn = zoneName(cellAt(px, pz));
