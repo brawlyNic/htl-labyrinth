@@ -243,42 +243,46 @@ function htlLoadHost(html, opts) {
 window.htlLoadHost = htlLoadHost;
 let HALTED = false;
 /* =====================================================================
-   GRUNDRISS (nach Schulplan_V1-1.pptx: Erdgeschoss, 1. Stock, 2. Stock)
+   GRUNDRISS (nach Schulplan_V1-1.pptx, geändert nach Plan_bearbeitet.json aus dem Plan-Editor)
    1 Zeichen = 1 Feld = 3 × 3 m. Spalte = x (rechts im Plan), Zeile = z (unten im Plan).
    ' ' außen / Innenhof · '#' massiv · '.' Gang · 'a' Aula · 'h' Hangar
    ^ v < > Stiege (Pfeil = Laufrichtung, Antritt auf der Gegenseite) · '@' Aufzug
    Buchstaben/Ziffern = Räume (siehe ROOMS)
    ===================================================================== */
 const PLAN = [
-  '    KKK                        hhhhhhhh   ',
-  '    KKK      qqqq              hhhhhhhh   ',
-  '   aaaaaaaaaPqqqq              hhhhhhhh   ',
-  '   aaaaaaaaaaqqqq              hhhhhhhh   ',
-  '   aaaaaaaaaaaaaOOOOOQ  WWWWWW hh>hhhhh   ',
-  '   aaaaaaaaaaaaaOOOOQQ  WWWWWW   pp..eeee ',
-  '   aaaaaaaaaaaaaOOOQQQ  WWWWWW   uu..eeee ',
-  '   aaaaaaaaaaaaaOyQQQQ  WWWWWW     ..ffff ',
-  '...................^........       ..ffff ',
-  '.....................................gggg ',
-  '  BBBB..#v#v#..ccHHH   11..EEE  445..gggg ',
-  '  BBBB..#####..ccHHH   33..EEE  445..iiii ',
-  '  BBBB..#####..ccHHH   22..EEE  666..iiii ',
-  '  GGGG..ww###....HHH   XX..FFF  777..jjjj ',
-  '  GGGG..ww###....HHH   XX..FFF  III..jjjj ',
-  '  GGGG..xx###....HHH   XX..FFF  III..llll ',
-  '  GGGG..xx###....HHH   YY..NNN  JJJ..llll ',
-  '  GGGG..#####....HHH   YY..NNN  JJJ..mmmm ',
-  '  GGGG..@####....HHH   UU..MMM  TTT..mmmm ',
-  '  GGGG..#####....HHH   UU..MMM  TTT..nnnn ',
-  '  GGGG..#####....HHH   UU..MMM  888..nnnn ',
-  '  ####..#^#^#........................oooo ',
-  '  LLLL.........Zv....v...............oooo ',
-  '  LLLL..#######Z       RR..ss    dd..kkkkk',
-  '  ..............       RR..ss    dd..kkkkk',
-  '  AAbb##SSSSDDVV       rr..tt      90     ',
+  '               qqqqq                        ',
+  '               qqqqq                        ',
+  '   KKKK        qqqqq           hhhhhhhhhh   ',
+  '   KKKK        qqqqq           hhhhhhhhhh   ',
+  '   aaaaaaaaaaaaaqqqq           hhhhhhhhh^   ',
+  '   aaaaaaaaaaaaa               hhhhhhhhh^   ',
+  '   aaaaaaaaaaaaa               hhhhhhhhhhzz ',
+  '   aaaaaaaaaaaaaOOOOOQ           pp......zz ',
+  '   aaaaaaaaaaaaaOOOOQQ  WWWWWW   pp......zz ',
+  '   aaaaaaaaaaaaaOOOQQQ  WWWWWW   uu..eeeezz ',
+  '   aaaaaaaaaaaaayyQQQQ  WWWWWW   uu..eeee   ',
+  '   aaaaaaaaaaaaayyQQQQ  WWWWWW     ..ffff   ',
+  '......................>>....       ..ffff   ',
+  '.....................................gggg   ',
+  '  BBBB..#v#v#..ccHHH   11..EEE  445..gggg   ',
+  '  BBBB..#####..ccHHH   33..EEE  445..iiii   ',
+  '  BBBB..#####..ccHHH   22..EEE  666..iiii   ',
+  '  GGGG..ww###..##HHH   XX..FFF  777..jjjj   ',
+  '  GGGG..ww###..##HHH   XX..FFF  III..jjjj   ',
+  '  GGGG..xx###..##HHH   XX..FFF  III..llll   ',
+  '  GGGG..xx###..##HHH   YY..NNN  JJJ..llll   ',
+  '  GGGG..#####..##HHH   YY..NNN  JJJ..mmmm   ',
+  '  GGGG..@####..##HHH   UU..MMM  TTT..mmmm   ',
+  '  GGGG..#####..##HHH   UU..MMM  TTT..nnnn   ',
+  '  GGGG..#####..##HHH   UU..MMM  888..nnnn   ',
+  '  ####..#^#^#.......>>...............oooo   ',
+  '  LLLL.........Z.....................oooo   ',
+  '  LLLL..#######Z       RR..ss    dd..kkkkk  ',
+  '  ..............       RR..ss    dd..kkkkk  ',
+  '  AAbb##SSSSDDVV       rr..tt      90       ',
 ];
 const ROOMS = {
-  K: ['Cafeteria', 'cafe'], q: ['Vortragssaal', 'vortrag'], P: ['Regieraum', 'store'], O: ['PC-Raum', 'edv'], Q: ['PC-Raum', 'edv'],   // zwei PC-Räume, getrennt durch eine schräge Wand mit Tür
+  K: ['Cafeteria', 'cafe'], q: ['Vortragssaal', 'vortrag'], O: ['PC-Raum', 'edv'], Q: ['PC-Raum', 'edv'],   // zwei PC-Räume, getrennt durch eine schräge Wand mit Tür
   W: ['Windkanal', 'mech'], B: ['Bibliothek', 'bib'], G: ['Große Garderobe', 'garderobe'], H: ['Große Garderobe', 'garderobe'],
   c: ['Kleine Garderobe', 'garderobe', 'karte'],   // kleiner Spindraum, nur mit Schlüsselkarte
   L: ['Großes Lehrerzimmer', 'lz'], A: ['Abteilungsvorstand', 'av'], b: ['Abteilungsvorstand', 'av'], V: ['Abteilungsvorstand', 'av'],
@@ -292,108 +296,128 @@ const ROOMS = {
   d: ['Dreherei', 'dreh'], k: ['Grundausbildung', 'grund'],
   e: ['Ete-Werkstatt', 'elektro'], f: ['Schweißerei', 'schweiss'], g: ['Schmiede', 'schmiede'], i: ['Werkstätte', 'werk'], j: ['Werkstätte', 'werk'],
   l: ['Werkstätte', 'werk'], m: ['Werkstätte', 'werk'], n: ['CNC-Werkstätte', 'cnc'], o: ['Werkstätte', 'werk'],
-  p: ['Lager', 'store'], u: ['Ete-Werkstatt', 'elektro'],
+  z: ['Lager', 'store'], p: ['Lager', 'store'], u: ['Ete-Werkstatt', 'elektro'],
   y: ['Abstellraum', 'store'],   // kleiner quadratischer Raum zwischen den zwei PC-Räumen, am unteren Ende der schrägen Wand
 };
 // Türen [Spalte, Zeile, Richtung] – Richtung 0 = rechts, 1 = links, 2 = unten, 3 = oben
 const DOORS = [
-  [5, 1, 2], [12, 2, 2], [13, 3, 2], [15, 7, 0], [16, 7, 2], [17, 7, 2], [20, 7, 2], [26, 7, 2],
-  [5, 11, 0], [5, 15, 0], [5, 19, 0], [5, 23, 0], [3, 25, 3], [4, 25, 3], [9, 25, 3], [12, 25, 3], [14, 25, 3], [15, 23, 2],
-  [8, 14, 1], [8, 16, 1], [18, 10, 3], [18, 20, 2], [6, 23, 2], [7, 23, 2], [16, 10, 3],   // [16, 10]: kleine Garderobe, genau gegenüber der PC-Raum-Tür [16, 7]
-  [24, 10, 0], [24, 11, 0], [24, 12, 0], [24, 14, 0], [24, 16, 0], [24, 19, 0],
-  [27, 10, 3], [27, 14, 1], [27, 16, 1], [27, 19, 1],
-  [32, 10, 3], [34, 10, 0], [34, 12, 0], [34, 13, 0], [34, 14, 0], [34, 16, 0], [34, 18, 0], [32, 20, 2],
-  [37, 6, 1], [37, 8, 1], [37, 9, 1], [37, 11, 1], [37, 13, 1], [37, 15, 1], [37, 17, 1], [37, 19, 1], [37, 21, 1],
-  [34, 5, 0], [34, 6, 0], [35, 4, 2],
-  [24, 23, 0], [24, 25, 0], [27, 23, 1], [27, 25, 1], [34, 23, 0], [35, 25, 3], [36, 25, 3], [37, 23, 1],
+  [5, 4, 3], [36, 7, 3], [35, 8, 1], [18, 10, 1], [35, 10, 1], [37, 10, 1], [17, 12, 3], [20, 12, 3], [26, 12, 3], [37, 12, 1], [37, 13, 1], [16, 14, 3],
+  [18, 14, 3], [25, 14, 1], [27, 14, 3], [32, 14, 3], [35, 14, 1], [6, 15, 1], [25, 15, 1], [37, 15, 1], [25, 16, 1], [35, 16, 1], [35, 17, 1], [37, 17, 1],
+  [8, 18, 1], [25, 18, 1], [27, 18, 1], [35, 18, 1], [6, 19, 1], [37, 19, 1], [8, 20, 1], [25, 20, 1], [27, 20, 1], [35, 20, 1], [37, 21, 1], [35, 22, 1],
+  [6, 23, 1], [25, 23, 1], [27, 23, 1], [37, 23, 1], [18, 25, 3], [32, 25, 3], [37, 25, 1], [6, 27, 3], [6, 27, 1], [7, 27, 3], [25, 27, 1], [27, 27, 1],
+  [35, 27, 1], [37, 27, 1], [15, 28, 3], [3, 29, 3], [4, 29, 3], [9, 29, 3], [12, 29, 3], [14, 29, 3], [25, 29, 1], [27, 29, 1], [35, 29, 3], [36, 29, 3],
+  [41, 8, 1],   // Lager neben dem Hangar (im Plan ohne Tür, sonst käme man nicht hinein)
 ];
 // Stiegenhaus (in jedem Stock gleich): Wände links und rechts davon
 const BLOCK_WALLS = [];
-for (let j = 10; j <= 21; j++) BLOCK_WALLS.push([7, j, 0], [12, j, 0]);
+for (let j = 14; j <= 25; j++) BLOCK_WALLS.push([7, j, 0], [12, j, 0]);
 // Wände zwischen sonst offenen Gangflächen (Aula ↔ Gang nur über die Schiebetüren, Hangar ↔ Gang nur über die Tür)
-const WALLS = [[3, 7, 2], [4, 7, 2], [5, 7, 2], [6, 7, 2], [7, 7, 2], [8, 7, 2], [36, 4, 2], ...BLOCK_WALLS];
+const WALLS = [[3, 11, 2], [4, 11, 2], [5, 11, 2], [6, 11, 2], [7, 11, 2], [8, 11, 2], [35, 6, 2], [36, 6, 2], [37, 6, 2], [38, 6, 2], [39, 6, 2], [40, 6, 2], ...BLOCK_WALLS];
 // Haupteingang und weitere Außentüren (verschlossen)
-const EXIT_DOORS = [[0, 8, 1], [0, 9, 1], [18, 22, 2], [19, 22, 2], [25, 25, 2], [26, 25, 2]];
+const EXIT_DOORS = [[0, 12, 1], [0, 13, 1], [18, 26, 2], [19, 26, 2], [25, 29, 2], [26, 29, 2]];
+// verglaste Wand mit Glastüren vor dem Gang zum Sekretariat
+const GLASS_DOORS = [[6, 27, 3], [7, 27, 3]];
 const STAIR_DIR = { '^': 2, 'v': 3, '>': 1, '<': 0 };   // Richtung vom Stiegenfeld zum Antritt
 // Stockwerke je Stiege (Standard: Keller bis 2. Stock = die roten Stiegen im Stiegenhaus)
-const STAIR_RANGE = { '19,8': [-1, 0], '16,22': [-1, 0], '21,22': [-1, 0], '33,4': [0, 1] };
-/* 1. Stock: Ring um das Stiegenhaus, Räume rundherum, dazu der Raum im Hangar */
+// die zwei rechten Stiegen im Stiegenhaus enden im 1. Stock (im 2. Stock ist dort kein Gang mehr)
+const STAIR_RANGE = { '11,14': [-1, 1], '11,25': [-1, 1] };
+// Stiegen, die in einem Stock woanders ankommen: Stiege → { Stock: [Spalte, Zeile, Richtung zum Antritt] }
+const STAIR_AT = { '9,14': { 2: [8, 13, 1] }, '9,25': { 2: [8, 26, 1] } };
+// Zwei Stiegenfelder hintereinander = eine lange, gerade Stiege. lo/hi = [Stock, Spalte, Zeile, Richtung zum Antritt] unten/oben,
+// land = Podest oben in m (dort geht es seitlich hinaus), door = oben mit Tür
+const STAIR_LONG = {
+  '22,12': { lo: [-1, 23, 12, 0], hi: [0, 22, 12, 1] },
+  '20,25': { lo: [-1, 21, 25, 0], hi: [0, 20, 25, 1] },
+  '40,4':  { lo: [0, 40, 5, 2], hi: [1, 40, 4, 0], land: 2.3, door: true },   // Hangar → Lager im 1. Stock
+};
+const STAIR_SECOND = ['23,12', '21,25', '40,5'];   // gehören zur langen Stiege daneben
+// Räume, deren Tische in eine bestimmte Richtung schauen (N = im Plan nach oben, S = nach unten)
+const ROOM_FACE = { q: 'N', Q: 'S' };
+/* 1. Stock: Ring um das Stiegenhaus, Räume rundherum, dazu das Lager oberhalb vom Hangar (über die lange Stiege im Hangar) */
 const PLAN1 = [
-  '                                          ',
-  '                                          ',
-  '                                          ',
-  '                               HH         ',
-  '                               HH>        ',
-  '   AAAABBBBCCCC                           ',
-  '   AAAABBBBCCCC                           ',
-  '   AAAABBBBCCCCDDDD                       ',
-  '  EEEE.........DDDD                       ',
-  '  EEEE.........DDDD                       ',
-  '  EEEE..#v#v#..FFFF                       ',
-  '  EEEE..#####..FFFF                       ',
-  '  GGGG..#####..FFFF                       ',
-  '  GGGG..ww###..FFFF                       ',
-  '  GGGG..ww###..IIII                       ',
-  '  GGGG..xx###..IIII                       ',
-  '  JJJJ..xx###..IIII                       ',
-  '  JJJJ..#####..IIII                       ',
-  '  JJJJ..@####..KKKK                       ',
-  '  JJJJ..#####..KKKK                       ',
-  '  JJJJ..#####..KKKK                       ',
-  '  LLLL..#^#^#..KKKK                       ',
-  '  LLLL.........KKKK                       ',
-  '  LLLL.........                           ',
-  '  MMMMMNNNNNOOOO                          ',
-  '  MMMMMNNNNNOOOO                          ',
+  '                                            ',
+  '                                         PPP',
+  '                                         PPP',
+  '                                         PPP',
+  '                                        ^PPP',
+  '                                        ^   ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '   AAAABBBBCCCC                             ',
+  '   AAAABBBBCCCC                             ',
+  '   AAAABBBBCCCCDDDD                         ',
+  '  EEEE.........DDDD                         ',
+  '  EEEE.........DDDD                         ',
+  '  EEEE..#v#v#..FFFF                         ',
+  '  EEEE..#####..FFFF                         ',
+  '  GGGG..#####..FFFF                         ',
+  '  GGGG..ww###..FFFF                         ',
+  '  GGGG..ww###..IIII                         ',
+  '  GGGG..xx###..IIII                         ',
+  '  JJJJ..xx###..IIII                         ',
+  '  JJJJ..#####..IIII                         ',
+  '  JJJJ..@####..KKKK                         ',
+  '  JJJJ..#####..KKKK                         ',
+  '  JJJJ..#####..KKKK                         ',
+  '  LLLL..#^#^#..KKKK                         ',
+  '  LLLL.........KKKK                         ',
+  '  LLLL.........                             ',
+  '  MMMMMNNNNNOOOO                            ',
+  '  MMMMMNNNNNOOOO                            ',
 ];
 const ROOMS1 = {
   A: ['Klassenzimmer', 'class'], B: ['Klassenzimmer', 'class'], C: ['Klassenzimmer', 'class'], D: ['Klassenzimmer', 'class'],
   E: ['Klassenzimmer', 'class'], G: ['Klassenzimmer', 'class'], J: ['Klassenzimmer', 'class'], L: ['Lager', 'store'],
   F: ['Labor', 'lab'], I: ['Klassenzimmer', 'class'], K: ['Labor', 'lab'],
   M: ['Klassenzimmer', 'class'], N: ['Klassenzimmer', 'class'], O: ['Labor', 'lab'],
-  w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], H: ['Raum im Hangar', 'store'],
+  w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], P: ['Lager', 'store', 'karte'],
 };
 const DOORS1 = [
-  [4, 7, 2], [8, 7, 2], [12, 7, 2], [15, 9, 1], [15, 11, 1], [15, 16, 1], [15, 21, 1],
-  [5, 9, 0], [5, 13, 0], [5, 17, 0], [5, 22, 0], [6, 24, 3], [9, 24, 3], [13, 24, 3], [8, 14, 1], [8, 16, 1],
+  [4, 12, 3], [8, 12, 3], [12, 12, 3], [6, 13, 1], [15, 13, 1], [15, 15, 1], [6, 17, 1], [8, 18, 1], [8, 20, 1], [15, 20, 1], [6, 21, 1], [15, 25, 1],
+  [6, 26, 1], [6, 28, 3], [9, 28, 3], [13, 28, 3],
 ];
 /* 2. Stock: KÜ-Säle an der Westseite, Gang am Stiegenhaus */
 const PLAN2 = [
-  '                                          ',
-  '                                          ',
-  '                                          ',
-  '                                          ',
-  '                                          ',
-  '                                          ',
-  '                                          ',
-  '                                          ',
-  '  AAAAA                                   ',
-  '  AAAAA......                             ',
-  '  AAAAA..v.v.                             ',
-  '  AAAAA......                             ',
-  '  BBBBB......                             ',
-  '  BBBBB.ww...                             ',
-  '  CCCCC.ww...                             ',
-  '  CCCCC.xx...                             ',
-  '  CCCCC.xx...                             ',
-  '  DDDDD......                             ',
-  '  DDDDD.@....                             ',
-  '  DDDDD.LL...                             ',
-  '  DDDDD.LL...                             ',
-  '  DDDDD..^.^.                             ',
-  '  DDDDD......                             ',
-  '  DDDDD                                   ',
-  '  DDDDD                                   ',
-  '                                          ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '                                            ',
+  '  AAAAA                                     ',
+  '  AAAAA.<#                                  ',
+  '  AAAAA.##                                  ',
+  '  AAAAA.##                                  ',
+  '  BBBBB.##                                  ',
+  '  BBBBB.ww                                  ',
+  '  CCCCC.ww                                  ',
+  '  CCCCC.xx                                  ',
+  '  CCCCC.xx                                  ',
+  '  DDDDD.##                                  ',
+  '  DDDDD.@#                                  ',
+  '  DDDDD.LL                                  ',
+  '  DDDDD.LL                                  ',
+  '  DDDDD.##                                  ',
+  '  DDDDD.<#                                  ',
+  '  DDDDD                                     ',
+  '  DDDDD                                     ',
+  '                                            ',
 ];
 const ROOMS2 = {
   A: ['KÜ-Saal', 'kue'], B: ['Kleiner KÜ-Saal', 'kue'], C: ['Kleiner KÜ-Saal', 'kue'], D: ['KÜ-Saal', 'kue'],
   w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], L: ['Lehrerzimmer', 'lz'],
 };
-const DOORS2 = [[6, 9, 0], [6, 15, 0], [6, 21, 0], [5, 11, 2], [5, 13, 2], [5, 16, 2], [8, 14, 1], [8, 16, 1], [8, 20, 1]];
+const DOORS2 = [[7, 13, 1], [5, 16, 3], [5, 18, 3], [8, 18, 1], [7, 19, 1], [8, 20, 1], [5, 21, 3], [8, 24, 1], [7, 25, 1]];
 // Keller: unter dem Mittelteil der Schule (ohne Aula, Hangar, Innenhöfe); Heizraum in der Mitte
-const KELLER = { i0: 6, i1: 36, j0: 8, j1: 22 };
-const HEIZ = { i0: 15, i1: 19, j0: 12, j1: 14 };
+const KELLER = { i0: 6, i1: 36, j0: 12, j1: 26 };
+const HEIZ = { i0: 15, i1: 19, j0: 16, j1: 18 };
 const FLOOR_DEF = {
   0: { plan: PLAN, rooms: ROOMS, doors: DOORS, walls: WALLS },
   1: { plan: PLAN1, rooms: ROOMS1, doors: DOORS1, walls: BLOCK_WALLS },
@@ -428,8 +452,8 @@ const FMASK = { '-1': new Uint8Array(N), 1: new Uint8Array(N), 2: new Uint8Array
 for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
   const k = j * nx + i, ch = PLAN[j][i] || ' ';
   chr[k] = ch; inside[k] = ch !== ' ' ? 1 : 0;
-  for (const f of [1, 2]) FMASK[f][k] = inside[k] && (FLOOR_DEF[f].plan[j][i] || ' ') !== ' ' ? 1 : 0;   // nur über dem Erdgeschoß
-  const beton = ch === '#' && (j === 10 || j === 21) && i >= 8 && i <= 12;   // direkt neben den Stiegen ist auch im Keller Wand
+  for (const f of [1, 2]) FMASK[f][k] = (FLOOR_DEF[f].plan[j][i] || ' ') !== ' ' ? 1 : 0;
+  const beton = ch === '#' && (j === 14 || j === 25) && i >= 8 && i <= 12;   // direkt neben den Stiegen ist auch im Keller Wand
   FMASK[-1][k] = inside[k] && !beton && ch !== 'a' && ch !== 'h' && i >= KELLER.i0 && i <= KELLER.i1 && j >= KELLER.j0 && j <= KELLER.j1 ? 1 : 0;
 }
 const nb = (k, d) => { const i = k % nx + DI[d], j = ((k / nx) | 0) + DJ[d]; return (i < 0 || j < 0 || i >= nx || j >= nz) ? -1 : j * nx + i; };
@@ -439,6 +463,25 @@ const cx = k => (k % nx + .5) * C, cz = k => (((k / nx) | 0) + .5) * C;
 const cellAt = (x, z) => { const i = Math.floor(x / C), j = Math.floor(z / C); return (i < 0 || j < 0 || i >= nx || j >= nz) ? -1 : j * nx + i; };
 const cdist = (a, b) => Math.hypot(a % nx - b % nx, ((a / nx) | 0) - ((b / nx) | 0));
 let rnd = Math.random;
+/* Schräge Wände im Erdgeschoß (Enden in m). a/b = Räume links/rechts davon, hide = Feldkanten ohne gerade Wand,
+   door = Feldkante, über die Lehrer gehen (die echte Tür sitzt in der Mitte der Schräge),
+   cut = abgeschnittenes Eckfeld, in = Ecke des Feldes, die noch zum Raum gehört, par = Parkett auf der Saal-Seite */
+const DIAGS = [
+  { f: 0, x0: 63, z0: 21, x1: 54, z1: 30, a: 'O', b: 'Q', door: [19, 8, 0] },                                  // zwischen den zwei PC-Räumen
+  { f: 0, x0: 45, z0: 12, x1: 48, z1: 15, hide: [[15, 4, 0], [15, 4, 3]], door: [15, 4, 0], par: [48, 12] },   // Aula → Vortragssaal
+  { f: 0, x0: 45, z0: 3, x1: 48, z1: 0, cut: [15, 0], in: [48, 3] },                                           // die anderen drei Ecken vom Vortragssaal
+  { f: 0, x0: 57, z0: 0, x1: 60, z1: 3, cut: [19, 0], in: [57, 3] },
+  { f: 0, x0: 60, z0: 12, x1: 57, z1: 15, cut: [19, 4], in: [57, 12] },
+];
+const CORNER = new Map(); for (const D of DIAGS) if (D.cut) CORNER.set(D.cut[1] * nx + D.cut[0], D);
+const isCorner = (F, k) => F.f === 0 && CORNER.has(k);
+// Stiege in Stock f: Feld, Antrittsfeld und Richtung dorthin (bei langen und versetzten Stiegen je Stock verschieden)
+const stAt = (st, f) => (st.at && st.at[f]) || st;
+const stIn = (st, f) => f >= st.fmin && f <= st.fmax;
+const stCells = (st, f) => st.long ? st.cells : [stAt(st, f).k];
+// lange Stiege: Höhe über dem unteren Stock an der Stelle x, z
+function stairH(st, x, z) { const r = st.run; return Math.max(0, Math.min(1, ((x - r.x) * r.ux + (z - r.z) * r.uz - .12) / (r.len - .12 - r.land))) * FH; }
+const stairLift = (F, x, z) => { const k = cellAt(x, z), st = k >= 0 && F.type[k] === STAIR ? F.stairAt.get(k) : null; return st && st.long ? stairH(st, x, z) - (F.f === st.fmin ? 0 : FH) : 0; };
 // Zufall mit Startwert: gleicher Seed ergibt bei Host und Gast exakt dieselbe Schule
 const seeded = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const pick = a => a[(rnd() * a.length) | 0];
@@ -455,7 +498,7 @@ function getE(F, k, d) {
 function setE(F, k, d, v) { if (d === 0) F.eE[k] = v; else if (d === 1) F.eE[k - 1] = v; else if (d === 2) F.eS[k] = v; else F.eS[k - nx] = v; }
 function passable(F, k, d, wide) {
   const n = nb(k, d);
-  if (n < 0 || F.type[n] === NONE) return -1;
+  if (n < 0 || F.type[n] === NONE || isCorner(F, n)) return -1;
   const e = getE(F, k, d);
   if (wide === 'ns') return ((e === OPEN || e === DOOR) && F.type[n] !== STAIR) ? n : -1;   // Rasenmäher: keine Stiegen
   if (wide) return (e === OPEN && F.type[n] !== STAIR) ? n : -1;
@@ -465,7 +508,7 @@ function seeThrough(F, k, d) {
   const n = nb(k, d);
   if (n < 0 || F.type[n] === NONE) return false;
   const e = getE(F, k, d);
-  if (e === DOOR) { const dr = F.doorAt && F.doorAt.get(edgeId(k, d)); return !dr || Math.abs(dr.ang) > .5; }
+  if (e === DOOR) { const dr = F.doorAt && F.doorAt.get(edgeId(k, d)); return !dr || dr.glass || Math.abs(dr.ang) > .5; }
   return e === OPEN || e === BLOCK;
 }
 
@@ -485,7 +528,7 @@ const roomOf = (F, k) => (F.type[k] === ROOM && F.room[k] >= 0) ? F.rooms[F.room
 
 function finishRooms(F) {
   for (const r of F.rooms) {
-    r.cells = r.cells.filter(k => F.type[k] === ROOM && F.room[k] === r.id);
+    r.cells = r.cells.filter(k => F.type[k] === ROOM && F.room[k] === r.id && !isCorner(F, k));
     let i0 = 1e9, i1 = -1, j0 = 1e9, j1 = -1;
     for (const k of r.cells) { const i = k % nx, j = (k / nx) | 0; i0 = Math.min(i0, i); i1 = Math.max(i1, i); j0 = Math.min(j0, j); j1 = Math.max(j1, j); }
     r.alongI = (i1 - i0) >= (j1 - j0);
@@ -508,11 +551,11 @@ function buildPlanFloor(F, def) {
     else if (f === 0 && ch === 'h') setHall(F, k, 'hangar');
     else if (def.rooms[ch]) {
       let id = ids[ch];
-      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: def.rooms[ch][0], kind: def.rooms[ch][1], lock: def.rooms[ch][2] === 'karte', ch }); }
+      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: def.rooms[ch][0], kind: def.rooms[ch][1], lock: def.rooms[ch][2] === 'karte', ch, face: f === 0 ? ROOM_FACE[ch] : undefined }); }
       F.type[k] = ROOM; F.room[k] = id; F.rooms[id].cells.push(k);
     }
   }
-  for (const st of stairs) if (f >= st.fmin && f <= st.fmax) F.type[st.k] = STAIR;
+  for (const st of stairs) if (stIn(st, f)) for (const c of stCells(st, f)) F.type[c] = STAIR;
   if (elevator && f >= elevator.fmin && f <= elevator.fmax) F.type[elevator.k] = ELEV;
   for (let k = 0; k < N; k++) {
     if (F.type[k] === NONE) continue;
@@ -528,15 +571,24 @@ function buildPlanFloor(F, def) {
   const inF = k => k >= 0 && F.type[k] !== NONE;
   for (const [i, j, d] of def.walls) { const k = j * nx + i; if (inF(k) && inF(nb(k, d))) setE(F, k, d, WALL); }
   for (const [i, j, d] of def.doors) { const k = j * nx + i; if (inF(k) && inF(nb(k, d))) setE(F, k, d, DOOR); }
-  for (const st of stairs) if (F.type[st.k] === STAIR) { F.stairAt.set(st.k, st); F.reserved[st.k] = F.reserved[st.e] = 1; setE(F, st.k, st.d, OPEN); }
+  for (const st of stairs) if (stIn(st, f)) linkStair(F, st);
+  for (const D of DIAGS) if (D.f === f && D.door) { const [i, j, d] = D.door, k = j * nx + i; setE(F, k, d, DOOR); F.reserved[k] = 1; }
   if (elevator && F.type[elevator.k] === ELEV) { F.elev = elevator.k; F.reserved[elevator.k] = F.reserved[elevator.e] = 1; setE(F, elevator.k, elevator.d, OPEN); }
   // KÜ-Säle: offene Durchgänge (dort versteckt man sich unter den Zeichentischen)
   for (const r of F.rooms) if (r.kind === 'kue') for (const k of r.cells) for (let d = 0; d < 4; d++) if (getE(F, k, d) === DOOR) setE(F, k, d, OPEN);
   finishRooms(F);
 }
+// Stiege mit dem Gang verbinden (und lange Stiegen in sich)
+function linkStair(F, st) {
+  const a = stAt(st, F.f);
+  for (const c of stCells(st, F.f)) { F.stairAt.set(c, st); F.reserved[c] = 1; }
+  F.reserved[a.e] = 1; setE(F, a.k, a.d, a.door ? DOOR : OPEN);
+  if (st.long) setE(F, st.cells[0], dirTo(st.cells[0], st.cells[1]), OPEN);
+}
 function buildKeller(K) {
   for (let k = 0; k < N; k++) if (FMASK[-1][k]) K.type[k] = COR;
-  for (const st of stairs) if (st.fmin <= -1) { K.type[st.k] = STAIR; K.stairAt.set(st.k, st); K.reserved[st.k] = K.reserved[st.e] = 1; if (K.type[st.e] === NONE) K.type[st.e] = COR; }
+  for (const st of stairs) if (stIn(st, -1)) { for (const c of stCells(st, -1)) K.type[c] = STAIR; const e = stAt(st, -1).e; if (K.type[e] === NONE) K.type[e] = COR; }
+  for (const st of stairs) if (stIn(st, -1)) linkStair(K, st);
   if (elevator) { K.type[elevator.k] = ELEV; K.elev = elevator.k; K.reserved[elevator.k] = K.reserved[elevator.e] = 1; if (K.type[elevator.e] === NONE) K.type[elevator.e] = COR; }
   for (let j = HEIZ.j0; j <= HEIZ.j1; j++) for (let i = HEIZ.i0; i <= HEIZ.i1; i++) { const k = j * nx + i; if (K.type[k] === COR && !K.reserved[k]) setHall(K, k, 'heiz'); }
   const hcx = (HEIZ.i0 + HEIZ.i1) / 2 + .5, hcz = (HEIZ.j0 + HEIZ.j1) / 2 + .5;
@@ -573,7 +625,7 @@ function carve(F) {
       setE(F, k, d, OPEN); vis[n] = 1; st.push(n);
     }
   }
-  for (const [k, st] of F.stairAt) setE(F, k, st.d, OPEN);
+  for (const st of stairs) if (stIn(st, F.f)) linkStair(F, st);
   if (F.elev >= 0) setE(F, F.elev, elevator.d, OPEN);
   for (let k = 0; k < N; k++) {
     if (F.type[k] !== HALL) continue;
@@ -600,7 +652,7 @@ function connectFloor(F) {
   for (let iter = 0; iter < 300; iter++) {
     const lab = new Int32Array(N).fill(-1); let nc = 0;
     for (let s = 0; s < N; s++) {
-      if (F.type[s] === NONE || lab[s] >= 0) continue;
+      if (F.type[s] === NONE || lab[s] >= 0 || isCorner(F, s)) continue;
       const q = [s]; lab[s] = nc;
       for (let h = 0; h < q.length; h++) for (let d = 0; d < 4; d++) { const n = passable(F, q[h], d); if (n >= 0 && lab[n] < 0) { lab[n] = nc; q.push(n); } }
       nc++;
@@ -608,10 +660,10 @@ function connectFloor(F) {
     if (nc <= 1) return;
     let best = null, bp = 0;
     for (let k = 0; k < N && bp < 3; k++) {
-      if (F.type[k] === NONE || F.type[k] === STAIR || F.type[k] === ELEV) continue;
+      if (F.type[k] === NONE || F.type[k] === STAIR || F.type[k] === ELEV || isCorner(F, k)) continue;
       for (const d of [0, 2]) {
         const n = nb(k, d);
-        if (n < 0 || F.type[n] === NONE || F.type[n] === STAIR || F.type[n] === ELEV || lab[n] === lab[k] || getE(F, k, d) !== WALL) continue;
+        if (n < 0 || F.type[n] === NONE || F.type[n] === STAIR || F.type[n] === ELEV || isCorner(F, n) || lab[n] === lab[k] || getE(F, k, d) !== WALL) continue;
         const a = F.type[k], b = F.type[n];
         const p = (a === COR && b === COR) ? 3 : (a === COR || b === COR) ? 2 : 1;
         if (p > bp) { bp = p; best = [k, d, p]; }
@@ -629,7 +681,7 @@ function globalBFS(f0, k0) {
     for (let d = 0; d < 4; d++) { const n = passable(F, k, d); if (n >= 0 && D[f][n] < 0) { D[f][n] = dd; q.push(f, n); } }
     if (F.type[k] === STAIR) {
       const st = F.stairAt.get(k);
-      for (const g of [f - 1, f + 1]) if (g >= st.fmin && g <= st.fmax && Fl[g] && Fl[g].type[k] === STAIR && D[g][k] < 0) { D[g][k] = dd + 2; q.push(g, k); }
+      if (k === stAt(st, f).k) for (const g of [f - 1, f + 1]) if (stIn(st, g) && Fl[g]) { const kk = stAt(st, g).k; if (Fl[g].type[kk] === STAIR && D[g][kk] < 0) { D[g][kk] = dd + 2; q.push(g, kk); } }
     }
     if (F.type[k] === ELEV) for (const g of FLOORS) if (g !== f && Fl[g].type[k] === ELEV && D[g][k] < 0) { D[g][k] = dd + 3; q.push(g, k); }
   }
@@ -640,22 +692,34 @@ const countReach = D => { let c = 0; for (const f of FLOORS) for (let k = 0; k <
 function generate() {
   Fl = {};
   for (const f of FLOORS) Fl[f] = newFloor(f);
-  startK = 9 * nx + 2;   // gleich hinter dem Haupteingang
+  startK = 13 * nx + 2;   // gleich hinter dem Haupteingang
   stairs = []; elevator = null;
   for (let k = 0; k < N; k++) {
     const ch = chr[k];
-    if (STAIR_DIR[ch] !== undefined) { const d = STAIR_DIR[ch], rg = STAIR_RANGE[(k % nx) + ',' + ((k / nx) | 0)] || [-1, 2]; stairs.push({ k, e: nb(k, d), d, fmin: rg[0], fmax: rg[1] }); }
+    if (STAIR_DIR[ch] !== undefined) {
+      const key = (k % nx) + ',' + ((k / nx) | 0), L = STAIR_LONG[key]; if (STAIR_SECOND.includes(key)) continue;
+      const spot = ([i, j, d], door) => { const c = j * nx + i; return { k: c, e: nb(c, d), d, door }; };
+      if (L) {
+        const lo = spot(L.lo.slice(1)), hi = spot(L.hi.slice(1), L.door), ux = -DI[lo.d], uz = -DJ[lo.d];
+        stairs.push({ ...hi, long: true, fmin: L.lo[0], fmax: L.hi[0], cells: [lo.k, hi.k], at: { [L.lo[0]]: lo, [L.hi[0]]: hi },
+          run: { x: cx(lo.k) - ux * C / 2, z: cz(lo.k) - uz * C / 2, ux, uz, len: 2 * C, land: L.land || .12 } });
+      } else {
+        const d = STAIR_DIR[ch], rg = STAIR_RANGE[key] || [-1, 2], at = {};
+        for (const f in STAIR_AT[key] || {}) at[f] = spot(STAIR_AT[key][f]);
+        stairs.push({ k, e: nb(k, d), d, fmin: rg[0], fmax: rg[1], at });
+      }
+    }
     else if (ch === '@') elevator = { k, e: nb(k, 1), d: 1, fmin: -1, fmax: 2 };   // Tür nach links zum Gang (rundherum ist Beton)
   }
   for (const f of [0, 1, 2]) buildPlanFloor(Fl[f], FLOOR_DEF[f]);
   buildKeller(Fl[-1]);
   for (const f of FLOORS) connectFloor(Fl[f]);
   let D = globalBFS(0, startK);
-  for (const f of FLOORS) for (let k = 0; k < N; k++) if (Fl[f].type[k] !== NONE && D[f][k] < 0) Fl[f].type[k] = NONE;
+  for (const f of FLOORS) for (let k = 0; k < N; k++) if (Fl[f].type[k] !== NONE && D[f][k] < 0 && !isCorner(Fl[f], k)) Fl[f].type[k] = NONE;
   for (const f of FLOORS) finishRooms(Fl[f]);
   // Barrikaden aus Tischen & Sesseln (nur wo alles erreichbar bleibt)
   const base = countReach(D);
-  for (const [i, j] of [[7, 23], [8, 23], [11, 23], [12, 23], [9, 8], [10, 8], [11, 8]]) Fl[1].reserved[j * nx + i] = 1;   // Bänke und Tisch im 1. Stock
+  for (const [i, j] of [[7, 27], [8, 27], [11, 27], [12, 27], [9, 12], [10, 12], [11, 12]]) Fl[1].reserved[j * nx + i] = 1;   // Bänke und Tisch im 1. Stock
   for (const f of FLOORS) {
     const F = Fl[f], cand = [];
     for (let k = 0; k < N; k++) {
@@ -670,7 +734,8 @@ function generate() {
       if (F.reserved[k] || F.reserved[nb(k, d)]) continue;   // nicht zwei Barrikaden am selben Feld
       tries++;
       setE(F, k, d, BLOCK);
-      if (countReach(globalBFS(0, startK)) < base) setE(F, k, d, OPEN);
+      // auch im selben Stock muss es außen herum gehen (im 2. Stock sogar für den Roller, der durch keine Tür passt)
+      if (!findPath(F, k, nb(k, d), f === 2) || countReach(globalBFS(0, startK)) < base) setE(F, k, d, OPEN);
       else { placed++; F.reserved[k] = F.reserved[nb(k, d)] = 1; }   // davor und dahinter keine Spinde, Bänke …: die Stelle zum Durchkommen bleibt frei
     }
   }
@@ -745,10 +810,10 @@ function modelAt(B, key, P, fb) { if (BUILD_F && MODEL_LIB[key]) MODEL_PLACE.pus
 const mput = (B, key, P, x, y, z, ry, fb) => modelAt(B, key, P ? P.clone().multiply(M(x, y, z, 1, 1, 1, ry)) : M(x, y, z, 1, 1, 1, ry), fb);
 const hash01 = (a, b) => { const h = Math.imul((Math.round(a * 10) * 73856093) ^ (Math.round(b * 10) * 19349663), 2654435761) >>> 0; return (h % 10000) / 10000; };
 // Richtung im Raum-Rahmen (a = weg von der Tafel, b = quer) → Drehung (Modell-Vorderseite = +z)
-const faceRy = (R, da, db) => { const [fx, fz] = R.A ? [da, db] : [db, da]; return Math.atan2(fx, fz); };
+const faceRy = (R, da, db) => { if (R.flip) da = -da; const [fx, fz] = R.A ? [da, db] : [db, da]; return Math.atan2(fx, fz); };
 const half = (R, w, d) => R.A ? [d / 2, w / 2] : [w / 2, d / 2];   // w quer zur a-Achse, d entlang
 function inRoomRect(F, room, x, z, hx, hz) {
-  for (const [qx, qz] of [[x, z], [x - hx, z - hz], [x + hx, z - hz], [x - hx, z + hz], [x + hx, z + hz]]) { const k = cellAt(qx, qz); if (k < 0 || F.type[k] !== ROOM || F.room[k] !== room.id) return false; }
+  for (const [qx, qz] of [[x, z], [x - hx, z - hz], [x + hx, z - hz], [x - hx, z + hz], [x + hx, z + hz]]) { const k = cellAt(qx, qz); if (k < 0 || F.type[k] !== ROOM || F.room[k] !== room.id || isCorner(F, k)) return false; }
   return true;
 }
 const freeRect = (F, room, x, z, hx, hz, door = 1.1) => inRoomRect(F, room, x, z, hx, hz) && !blockedAt(F, x, z, Math.min(hx, hz)) && !blockedAt(F, x - hx * .6, z - hz * .6, .05) && !blockedAt(F, x + hx * .6, z + hz * .6, .05) && !nearDoor(room, x, z, door + Math.max(hx, hz) * .5);
@@ -803,12 +868,13 @@ function furnishLessonRoom(F, B, room, R, pc) {
   }
   // Schülertische: Reihen mit Mittelgang; je Tisch zwei Plätze
   const aStart = aLo + (board ? 3.1 : 1.4), rowStep = pc ? 1.9 : 1.75, deskW = 1.3, gap = .35;
-  const nCol = Math.max(1, Math.floor((W - 1.0 + gap) / (deskW + gap)));
-  const span = nCol * deskW + (nCol - 1) * gap + (nCol >= 3 ? .5 : 0), b0 = bm - span / 2 + deskW / 2;
+  const saal = room.kind === 'vortrag', aisle = saal ? 1.5 : .5;   // Vortragssaal: breiterer Mittelgang
+  const nCol = saal ? 6 : Math.max(1, Math.floor((W - 1.0 + gap) / (deskW + gap)));
+  const span = nCol * deskW + (nCol - 1) * gap + (nCol >= 3 ? aisle : 0), b0 = bm - span / 2 + deskW / 2;
   let seat = 0;
   for (let a = aStart; a + 1.0 < aHi - .25; a += rowStep) {
     for (let c = 0; c < nCol; c++) {
-      const b = b0 + c * (deskW + gap) + (nCol >= 3 && c >= Math.ceil(nCol / 2) ? .5 : 0);
+      const b = b0 + c * (deskW + gap) + (nCol >= 3 && c >= Math.ceil(nCol / 2) ? aisle : 0);
       const [x, z] = XZ(a, b), [hx, hz] = half(R, deskW, .65);
       if (!freeRect(F, room, x, z, hx, hz) || !freeRect(F, room, ...XZ(a + .65, b), .3, .3)) continue;
       if (!room.stash && room.wantStash) { room.stash = [x, z]; continue; }   // Platz für den Beschlagnahme-Tisch
@@ -845,7 +911,7 @@ function furnishWallsBack(F, room, R, edges, pc) {
   const { aHi, bLo, bHi, XZ } = R;
   for (const [b, key] of [[bLo + .55, 'plantHouse'], [bHi - .55, 'plantFiddle']]) { const [x, z] = XZ(aHi - .55, b); if (freeRect(F, room, x, z, .3, .3, .9)) modelBlock(F, key, x, z, hash01(x, z) * 6, .5, .5, 1.2); }
   // zwei Schränke an der Rückwand (nur Innenwand, sonst stehen sie vor den Fenstern)
-  const back = edges.filter(e => e.inner && Math.abs((e.mx - (R.A ? R.x1 : 0)) * (R.A ? 1 : 0) + (e.mz - (R.A ? 0 : R.z1)) * (R.A ? 0 : 1)) < .1);
+  const back = edges.filter(e => e.inner && Math.abs((e.mx - (R.A ? R.x1 : 0)) * (R.A ? 1 : 0) + (e.mz - (R.A ? 0 : R.flip ? R.z0 : R.z1)) * (R.A ? 0 : 1)) < .1);
   let n = 0;
   for (const e of back) { if (n >= 2) break; const [x, z] = wallPos(e, 0, .45); const [hx, hz] = Math.abs(e.ix) ? [.23, .5] : [.5, .23]; if (!freeRect(F, room, x, z, hx, hz, 1.0)) continue; modelBlock(F, n ? 'kCaseOpen' : 'kCaseDoors', x, z, e.ry, 1.0, .45, 2.0); n++; }
   const d0 = (room.doors || [])[0];
@@ -961,6 +1027,7 @@ function furnishModelRoom(F, B, room, R) {
   const k = room.kind;
   room.wantStash = k === 'kue' || (k === 'class' && F.f === 1);
   if (k === 'class') { furnishLessonRoom(F, B, room, R, false); return true; }
+  if (k === 'vortrag') { furnishLectern(F, B, R); furnishLessonRoom(F, B, room, R, false); return true; }   // wie eine große Klasse, dazu das Rednerpult
   if (k === 'kue' || k === 'edv') { furnishLessonRoom(F, B, room, R, true); return true; }
   if (k === 'bib') { furnishLibrary(F, B, room, R); return true; }
   if (k === 'lz') { furnishStaffRoom(F, B, room, R); return true; }
@@ -970,33 +1037,53 @@ function furnishModelRoom(F, B, room, R) {
   if (k === 'cafe') { furnishCafe(F, B, room, R); return true; }
   return false;
 }
-/* ---------- Schräge Wand mit Tür zwischen den zwei PC-Räumen beim Gang (östlich der Aula) ---------- */
-const DIAG = { f: 0, a: 'O', b: 'Q', x0: 63, z0: 12, x1: 54, z1: 21 };
+/* ---------- Schräge Wände (PC-Räume, Ecken vom Vortragssaal), Liste: DIAGS ---------- */
+const DIAG_SEG = new Map();   // Feld → Stück der Schräge, das durch das Feld läuft (für die Pläne)
+for (const D of DIAGS) { const n = Math.round(Math.abs(D.x1 - D.x0) / C), sx = (D.x1 - D.x0) / n, sz = (D.z1 - D.z0) / n; for (let i = 0; i < n; i++) DIAG_SEG.set(cellAt(D.x0 + sx * (i + .5), D.z0 + sz * (i + .5)), [D.x0 + sx * i, D.z0 + sz * i, D.x0 + sx * (i + 1), D.z0 + sz * (i + 1)]); }
 function diagPrepare(F) {
   F.hidden = new Set();
-  if (F.f !== DIAG.f) return;
-  const ra = F.rooms.find(r => r.ch === DIAG.a), rb = F.rooms.find(r => r.ch === DIAG.b); if (!ra || !rb) return;
-  for (const k of ra.cells) for (let d = 0; d < 4; d++) { const n = nb(k, d); if (n >= 0 && F.room[n] === rb.id && F.type[n] === ROOM) F.hidden.add(edgeId(k, d)); }
-  ra.diag = rb.diag = true;
+  for (const D of DIAGS) {
+    if (D.f !== F.f) continue;
+    if (D.door) { const [i, j, d] = D.door, k = j * nx + i; for (const r of [roomOf(F, k), roomOf(F, nb(k, d))]) if (r) (r.doorPts || (r.doorPts = [])).push([(D.x0 + D.x1) / 2, (D.z0 + D.z1) / 2]); }
+    for (const [i, j, d] of D.hide || []) F.hidden.add(edgeId(j * nx + i, d));
+    const ra = D.a && F.rooms.find(r => r.ch === D.a), rb = D.b && F.rooms.find(r => r.ch === D.b); if (!ra || !rb) continue;
+    for (const k of ra.cells) for (let d = 0; d < 4; d++) { const n = nb(k, d); if (n >= 0 && F.room[n] === rb.id && F.type[n] === ROOM) F.hidden.add(edgeId(k, d)); }
+    ra.diag = rb.diag = true;
+  }
 }
-function buildDiagWall(F, B) {
-  if (F.f !== DIAG.f || !F.hidden || !F.hidden.size) return;
-  const { x0, z0, x1, z1 } = DIAG, L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, ry = -Math.atan2(uz, ux);
-  const ra = F.rooms.find(r => r.ch === DIAG.a), mat = wallMatFor(F, ra.cells[0], -1);
-  const dw = 1.1, dA = L / 2 - dw / 2, dB = L / 2 + dw / 2;
+// Dreieck am Boden (up) oder an der Decke, Textur wie bei einem ganzen Feld
+function triGeo(pts, up) {
+  const x0 = Math.min(...pts.map(p => p[0])), z0 = Math.min(...pts.map(p => p[1])), [a, b, c] = pts;
+  const n = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]), o = (n > 0) === up ? pts : [a, c, b];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(o.flatMap(p => [p[0], 0, p[1]]), 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(o.flatMap(() => [0, up ? 1 : -1, 0]), 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(o.flatMap(p => [(p[0] - x0) / C, up ? 1 - (p[1] - z0) / C : (p[1] - z0) / C]), 2));
+  return g;
+}
+function tri(D, inner, up, mat, y, grp) { const m = new THREE.Mesh(triGeo([[D.x0, D.z0], [D.x1, D.z1], inner], up), mat); m.position.y = y; grp.add(m); }
+function buildDiagWall(F, B, D) {
+  if (F.f !== D.f) return;
+  const { x0, z0, x1, z1 } = D, L = Math.hypot(x1 - x0, z1 - z0), ux = (x1 - x0) / L, uz = (z1 - z0) / L, ry = -Math.atan2(uz, ux);
+  const mk = cellAt((x0 + x1) / 2, (z0 + z1) / 2), H = cellH(F, mk), mat = MW.white, dw = 1.1, dA = L / 2 - dw / 2, dB = L / 2 + dw / 2;
   const seg2 = (t0, t1, y0, y1, m) => { const tm = (t0 + t1) / 2; B.add(BOX, m || mat, M(x0 + ux * tm, (y0 + y1) / 2, z0 + uz * tm, t1 - t0, y1 - y0, TW, ry)); };
-  seg2(-.15, dA, 0, H0); seg2(dB, L + .02, 0, H0); seg2(dA, dB, 2.15, H0);
+  if (!D.door) {
+    seg2(-.1, L + .1, 0, H);
+    for (let t = 0; t <= L; t += .2) addColC(F, x0 + ux * t, z0 + uz * t, .16, .16);
+    return;
+  }
+  seg2(-.15, dA, 0, H); seg2(dB, L + .02, 0, H); seg2(dA, dB, 2.15, H);
   seg2(dA - .06, dA, 0, 2.2, MT.doorFrame); seg2(dB, dB + .06, 0, 2.2, MT.doorFrame); seg2(dA - .06, dB + .06, 2.15, 2.22, MT.doorFrame);
   for (let t = 0; t <= L; t += .2) if (t < dA - .14 || t > dB + .14) addColC(F, x0 + ux * t, z0 + uz * t, .16, .16);
-  // Tür (öffnet wie jede andere, Lehrer nehmen aber den Weg über den Gang)
+  if (D.par) tri(D, D.par, true, MF.parquet, .004, F.group);
   const hx = x0 + ux * (dA + .02), hz = z0 + uz * (dA + .02), outer = new THREE.Group(); outer.position.set(hx, 0, hz); outer.rotation.y = ry;
   const pivot = new THREE.Group(), Ld = dw - .04; outer.add(pivot);
   mesh(BOX, MT.door, Ld / 2, 1.06, 0, Ld, 2.1, .05, pivot); for (const s of [-1, 1]) mesh(BOX, MT.metal, Ld - .12, 1.0, s * .05, .14, .03, .05, pivot);
   F.group.add(outer);
-  const mx = x0 + ux * L / 2, mz = z0 + uz * L / 2;
-  const dr = { F, k: -1, d: -1, eid: -1, vert: false, diag: true, sg: 1, pivot, x: mx, z: mz, w: dw, locked: false, idx: F.doors.length, openAng: 1.6, open: false, ang: 0 };
+  const mx = x0 + ux * L / 2, mz = z0 + uz * L / 2, eid = edgeId(D.door[1] * nx + D.door[0], D.door[2]);
+  const dr = { F, k: -1, d: -1, eid, vert: false, diag: true, sg: 1, pivot, x: mx, z: mz, w: dw, locked: false, idx: F.doors.length, openAng: 1.6, open: false, ang: 0 };
   for (let t = dA + .1; t <= dB - .1; t += .2) { const c = addColC(F, x0 + ux * t, z0 + uz * t, .16, .16); c[6] = dr; }
-  F.doors.push(dr);
+  F.doors.push(dr); F.doorAt.set(eid, dr);   // Lehrer gehen über diese Feldkante und öffnen dabei die Tür
 }
 /* ---------- Laden (zuerst neben dem Spiel, sonst von GitHub Pages) und als Instanzen einsetzen ---------- */
 const MODEL_WEB = 'https://brawlynic.github.io/htl-labyrinth/modelle/';
@@ -1093,6 +1180,17 @@ const world = new THREE.Group(); scene.add(world);
 
 /* ---------- Texturen ---------- */
 function canvasOf(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
+// Werkstatt-Wand wie im Drohnenvideo: unten grau gestrichene Betonsteine, oben (bis top) weiß-creme
+function drawShopWall(g, s, top) {
+  g.fillStyle = '#dcd9cf'; g.fillRect(0, 0, s, top);
+  g.fillStyle = '#9a9d9f'; g.fillRect(0, top, s, s - top);
+  const rows = 12, bh = (s - top) / rows * 2, bw = s / 4;
+  for (let r = 0; r < rows / 2; r++) { const off = (r % 2) * bw / 2; for (let c = -1; c < 5; c++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,255,255' : '0,0,0'},${.02 + rnd() * .04})`; g.fillRect(c * bw + off + 1, top + r * bh + 1, bw - 2, bh - 2); } }
+  g.fillStyle = 'rgba(40,42,45,.35)'; for (let r = 0; r <= rows / 2; r++) g.fillRect(0, top + r * bh - 1, s, 2);
+  for (let r = 0; r < rows / 2; r++) { const off = (r % 2) * bw / 2; for (let c = 0; c < 5; c++) g.fillRect(c * bw + off - 1, top + r * bh, 2, bh); }
+  grime(g, s, 5); noise(g, s, s, 8);
+  if (top) { g.fillStyle = '#6e7276'; g.fillRect(0, top - 3, s, 4); }
+}
 function texOf(c, rx = 1, ry = 1) {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
   t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
@@ -1117,17 +1215,6 @@ const T = {
     g.fillStyle = '#6c8578'; g.fillRect(0, s * .71, s, s * .29);
     g.fillStyle = '#566c62'; g.fillRect(0, s * .7, s, 3);
     g.fillStyle = '#2e3133'; g.fillRect(0, s - 6, s, 6);
-// Werkstatt-Wand wie im Drohnenvideo: unten grau gestrichene Betonsteine, oben (bis top) weiß-creme
-function drawShopWall(g, s, top) {
-  g.fillStyle = '#dcd9cf'; g.fillRect(0, 0, s, top);
-  g.fillStyle = '#9a9d9f'; g.fillRect(0, top, s, s - top);
-  const rows = 12, bh = (s - top) / rows * 2, bw = s / 4;
-  for (let r = 0; r < rows / 2; r++) { const off = (r % 2) * bw / 2; for (let c = -1; c < 5; c++) { g.fillStyle = `rgba(${rnd() < .5 ? '255,255,255' : '0,0,0'},${.02 + rnd() * .04})`; g.fillRect(c * bw + off + 1, top + r * bh + 1, bw - 2, bh - 2); } }
-  g.fillStyle = 'rgba(40,42,45,.35)'; for (let r = 0; r <= rows / 2; r++) g.fillRect(0, top + r * bh - 1, s, 2);
-  for (let r = 0; r < rows / 2; r++) { const off = (r % 2) * bw / 2; for (let c = 0; c < 5; c++) g.fillRect(c * bw + off - 1, top + r * bh, 2, bh); }
-  grime(g, s, 5); noise(g, s, s, 8);
-  if (top) { g.fillStyle = '#6e7276'; g.fillRect(0, top - 3, s, 4); }
-}
     grime(g, s, 8);
     g.strokeStyle = 'rgba(60,60,60,.25)'; g.lineWidth = 1;
     for (let i = 0; i < 3; i++) { g.beginPath(); let x = rnd() * s, y = rnd() * s * .6; g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rnd() - .5) * 30; y += rnd() * 18; g.lineTo(x, y); } g.stroke(); }
@@ -1377,9 +1464,26 @@ const SHOP_KINDS = ['werk', 'schweiss', 'schmiede', 'giess', 'cnc', 'dreh', 'gru
 // Material der Wandseite, die zur Zelle k zeigt (Gang = Ziegel, Labor/Klasse = weiß, Werkstatt = hellgrau …)
 // Wände überall weiß – nur der Werkstätten-Bereich (Werkstätten & Hangar) behält die graue Steinwand
 const WORKSHOP_KINDS = ['werk', 'schweiss', 'schmiede', 'giess', 'cnc', 'dreh', 'grund'];
+// Gänge im Werkstätten-Bereich: dunkelrote Klinker-Ziegelwand wie im Drohnenvideo
+const isShopRoom = r => r && (WORKSHOP_KINDS.includes(r.kind) || (r.kind === 'elektro' && r.name.includes('Werkstatt')));
+function isShopCor(F, k) {
+  if (!F.shopCor) {
+    F.shopCor = new Uint8Array(N);
+    for (let c = 0; c < N; c++) {
+      if (F.type[c] !== COR) continue;
+      const i = c % nx, j = (c / nx) | 0;
+      for (let dj = -2; dj <= 2 && !F.shopCor[c]; dj++) for (let di = -2; di <= 2; di++) {
+        const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue;
+        const n = jj * nx + ii; if (F.type[n] === ROOM && isShopRoom(roomOf(F, n))) { F.shopCor[c] = 1; break; }
+      }
+    }
+  }
+  return F.shopCor[k] === 1;
+}
 function faceMat(F, k) {
   const t = F.type[k];
   if (t === ELEV) return MW.steel;
+  if (t === COR && F.f >= 0 && isShopCor(F, k)) return MW.brick;
   if (t === HALL) return F.hall[k] === 'hangar' ? MW.shopW : MW.white;
   const r = t === ROOM ? roomOf(F, k) : null;
   if (r && WORKSHOP_KINDS.includes(r.kind)) return MW.shopW;
@@ -1401,26 +1505,9 @@ function glassWall(F, B, k, d, h) {
   seg(B, MW.shopW, k, d, 0, 1.0, 0, C, TW, F, true);
   seg(B, MT.glass, k, d, 1.0, 2.7, 0, C, .03, F, true);
   for (const a of [0, C / 3, 2 * C / 3, C]) seg(B, MT.redFrame, k, d, 1.0, 2.7, Math.max(0, a - .04), Math.min(C, a + .04), TW * .7, null, false);
-// Gänge im Werkstätten-Bereich: dunkelrote Klinker-Ziegelwand wie im Drohnenvideo
-const isShopRoom = r => r && (WORKSHOP_KINDS.includes(r.kind) || (r.kind === 'elektro' && r.name.includes('Werkstatt')));
-function isShopCor(F, k) {
-  if (!F.shopCor) {
-    F.shopCor = new Uint8Array(N);
-    for (let c = 0; c < N; c++) {
-      if (F.type[c] !== COR) continue;
-      const i = c % nx, j = (c / nx) | 0;
-      for (let dj = -2; dj <= 2 && !F.shopCor[c]; dj++) for (let di = -2; di <= 2; di++) {
-        const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue;
-        const n = jj * nx + ii; if (F.type[n] === ROOM && isShopRoom(roomOf(F, n))) { F.shopCor[c] = 1; break; }
-      }
-    }
-  }
-  return F.shopCor[k] === 1;
-}
   seg(B, MT.redFrame, k, d, .97, 1.03, 0, C, TW * .8, null, false); seg(B, MT.redFrame, k, d, 2.67, 2.75, 0, C, TW * .8, null, false);
   seg(B, MW.shopUp, k, d, 2.75, top, 0, C, TW, null, false);
   if (h > H0) seg(B, MW.shopUp, k, d, H0, h, 0, C, TW, null, false);
-  if (t === COR && F.f >= 0 && isShopCor(F, k)) return MW.brick;
 }
 function wallMatFor(F, k, n) { return faceMat(F, k); }
 function wallMatForOld(F, k, n) {
@@ -1473,6 +1560,7 @@ function edgeGeom(k, d) {
 const edgeMid = (k, d) => [cx(k) + DI[d] * C / 2, cz(k) + DJ[d] * C / 2];
 function seg(B, mat, k, d, y0, y1, a0, a1, thick, F, collide, off = 0) {
   if (y1 - y0 <= .001) return;
+  if (mat === MW.shopW && y1 - y0 < H0 - .05) mat = y0 >= 2 ? MW.shopUp : y1 <= 2.2 ? MW.shopLow : mat;   // Teilstücke der Werkstatt-Wand: Sockel nur Steine, oben nur weiß
   const e = edgeGeom(k, d), ext0 = a0 <= 0 ? TW / 2 : 0, ext1 = a1 >= C ? TW / 2 : 0;
   const L = (a1 - a0) + ext0 + ext1, mid = (a0 - ext0 + a1 + ext1) / 2;
   let x, z, sx, sz;
@@ -1497,7 +1585,6 @@ function doorEdge(F, B, mat, k, d, h, n) {
   const rk = roomOf(F, k), rn = roomOf(F, n);
   if ((rk && rk.kind === 'wc') || (rn && rn.kind === 'wc')) {
     const [mx, mz] = edgeMid(k, d), side = rn && rn.kind === 'wc' ? -1 : 1, o = TW / 2 + .02;
-  if (mat === MW.shopW && y1 - y0 < H0 - .05) mat = y0 >= 2 ? MW.shopUp : y1 <= 2.2 ? MW.shopLow : mat;   // Teilstücke der Werkstatt-Wand: Sockel nur Steine, oben nur weiß
     const wr = rn && rn.kind === 'wc' ? rn : rk;
     B.add(BOX, wr.name.includes('Jungs') ? MT.wcSignJ : wr.name.includes('Mädchen') ? MT.wcSignM : MT.wcSign, M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.55, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .5, .25, d < 2 ? .5 : .03));
   }
@@ -1515,12 +1602,16 @@ function doorEdge(F, B, mat, k, d, h, n) {
    WC-Türen sind zugesperrt: Spieler brauchen dafür ihre eigene Schlüsselkarte. */
 let hasCard = false;
 const edgeId = (k, d) => d === 0 ? k * 2 : d === 1 ? (k - 1) * 2 : d === 2 ? k * 2 + 1 : (k - nx) * 2 + 1;
-function makeDoor(F, k, d, n, a0, a1, locked) {
+function makeDoor(F, k, d, n, a0, a1, locked, glass) {
   const e = edgeGeom(k, d), vert = e.vert, w = a1 - a0, L = w - .04;
   const sg = F.type[n] === ROOM && F.type[k] !== ROOM ? 1 : F.type[k] === ROOM && F.type[n] !== ROOM ? -1 : (rnd() < .5 ? 1 : -1);
   const hx = vert ? e.x : e.x0 + a0 + .02, hz = vert ? e.z0 + a0 + .02 : e.z;
   const pivot = new THREE.Group(); pivot.position.set(hx, 0, hz);
-  if (vert) { mesh(BOX, MT.door, 0, 1.06, L / 2, .05, 2.1, L, pivot); for (const s of [-1, 1]) mesh(BOX, MT.metal, s * .05, 1.0, L - .12, .05, .03, .14, pivot); }
+  if (glass) {
+    const leaf = (m, a, y, l, h, t) => vert ? mesh(BOX, m, 0, y, a, t, h, l, pivot) : mesh(BOX, m, a, y, 0, l, h, t, pivot);
+    leaf(MT.glass, L / 2, 1.06, L, 2.1, .02); leaf(MT.frame, .04, 1.06, .08, 2.1, .05); leaf(MT.frame, L - .04, 1.06, .08, 2.1, .05); leaf(MT.frame, L / 2, .1, L, .18, .05); leaf(MT.frame, L / 2, 2.07, L, .08, .05);
+    for (const s of [-1, 1]) vert ? mesh(BOX, MT.metal, s * .06, 1.05, L - .1, .04, .4, .04, pivot) : mesh(BOX, MT.metal, L - .1, 1.05, s * .06, .04, .4, .04, pivot);
+  } else if (vert) { mesh(BOX, MT.door, 0, 1.06, L / 2, .05, 2.1, L, pivot); for (const s of [-1, 1]) mesh(BOX, MT.metal, s * .05, 1.0, L - .12, .05, .03, .14, pivot); }
   else { mesh(BOX, MT.door, L / 2, 1.06, 0, L, 2.1, .05, pivot); for (const s of [-1, 1]) mesh(BOX, MT.metal, L - .12, 1.0, s * .05, .14, .03, .05, pivot); }
   F.group.add(pivot);
   const mid = (a0 + a1) / 2, x = vert ? e.x : e.x0 + mid, z = vert ? e.z0 + mid : e.z;
@@ -1530,7 +1621,7 @@ function makeDoor(F, k, d, n, a0, a1, locked) {
     rd.position.set(vert ? x : e.x0 + a1 + .2, 1.25, vert ? e.z0 + a1 + .2 : z); F.group.add(rd);
   }
   const col = addCol(F, x - (vert ? .06 : w / 2), z - (vert ? w / 2 : .06), x + (vert ? .06 : w / 2), z + (vert ? w / 2 : .06), 9, 'door');
-  const dr = { F, k, d, eid: edgeId(k, d), vert, sg, pivot, x, z, w, locked, idx: F.doors.length, openAng: (vert ? sg : -sg) * 1.6 };
+  const dr = { F, k, d, eid: edgeId(k, d), glass: !!glass, vert, sg, pivot, x, z, w, locked, idx: F.doors.length, openAng: (vert ? sg : -sg) * 1.6 };
   dr.open = !locked && rnd() < .55;
   dr.ang = dr.open ? dr.openAng : 0; pivot.rotation.y = dr.ang;
   col[6] = dr;
@@ -1729,10 +1820,10 @@ const isPlainWall = (F, k, d) => {
 function roomFrame(room) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (const k of room.cells) { x0 = Math.min(x0, cx(k) - C / 2); x1 = Math.max(x1, cx(k) + C / 2); z0 = Math.min(z0, cz(k) - C / 2); z1 = Math.max(z1, cz(k) + C / 2); }
-  const A = room.alongI;
+  const A = room.face ? false : room.alongI, flip = room.face === 'S';
   const aLo = A ? x0 : z0, aHi = A ? x1 : z1, bLo = A ? z0 : x0, bHi = A ? z1 : x1;
-  const XZ = (a, b) => A ? [a, b] : [b, a];
-  return { x0, x1, z0, z1, A, aLo, aHi, bLo, bHi, XZ, ry: A ? Math.PI / 2 : 0 };
+  const XZ = (a, b) => { const q = flip ? aLo + aHi - a : a; return A ? [q, b] : [b, q]; };
+  return { x0, x1, z0, z1, A, flip, aLo, aHi, bLo, bHi, XZ, ry: A ? Math.PI / 2 : flip ? Math.PI : 0 };
 }
 function teacherDeskBoard(F, B, R) {
   const { x0, x1, z0, z1, A, ry } = R, pad = TW / 2;
@@ -1757,7 +1848,6 @@ function furnishRoom(F, B, room) {
   if (SHOP_KINDS.includes(room.kind)) return furnishShop(F, B, room, R);
   if (room.kind === 'garderobe') return furnishGarderobe(F, B, room, R);
   if (room.kind === 'direktion') return furnishDirektion(F, B, room, R);
-  if (room.kind === 'vortrag') return furnishStage(F, B, room, R);
   teacherDeskBoard(F, B, R);
   if (room.kind === 'edv') return furnishEDV(F, B, room, R);
   if (room.kind === 'kue') {
@@ -1780,6 +1870,7 @@ function furnishRoom(F, B, room) {
   const stepA = lab ? 2.6 : 1.75, stepB = lab ? 3.0 : 1.6;
   for (let a = aLo + 2.8; a < aHi - .8; a += stepA) for (let b = bLo + 1.3; b < bHi - 1.1; b += stepB) {
     const [x, z] = XZ(a, b);
+    if (lab && nearDoor(room, x, z, 1.9)) continue;   // kein Labortisch direkt vor der Tür
     // ein Platz bleibt frei für den Beschlagnahme-Tisch (Lehrerzimmer von Kuschelwetter / Glatzkopf)
     if (!room.stash && (room.kind === 'robotik' || (room.kind === 'class' && F.f === 1))) { room.stash = [x, z]; continue; }
     if (lab) {
@@ -1819,7 +1910,7 @@ const MX = {
   rug: std({ color: 0x6a1a1e, roughness: 1 }), books: [0x8a2a2a, 0x2a4a8a, 0x2a6a3a, 0xb08a2a, 0x5a3a6a].map(c => std({ color: c })),
   exec: std({ color: 0x3a2414, roughness: .5 }), leather: std({ color: 0x1a1210, roughness: .5 }), frameGold: std({ color: 0xb08a3a, metalness: .7, roughness: .3 }),
 };
-const nearDoor = (room, x, z, r) => (room.doors || []).some(([k, d]) => { const [mx, mz] = edgeMid(k, d); return Math.hypot(mx - x, mz - z) < r; });
+const nearDoor = (room, x, z, r) => (room.doors || []).some(([k, d]) => { const [mx, mz] = edgeMid(k, d); return Math.hypot(mx - x, mz - z) < r; }) || (room.doorPts || []).some(([mx, mz]) => Math.hypot(mx - x, mz - z) < r + .5);   // doorPts: Türen in schrägen Wänden
 function shopItem(F, B, P, t, x, z, ry, idx) {
   if (t === 'bench') {
     modelAt(B, 'kWorkTable', P, b => { put(b, BOX, MT.wood, P, 0, .88, 0, 2, .08, .8); for (const [lx, lz] of [[-.93, -.35], [.93, -.35], [-.93, .35], [.93, .35]]) put(b, BOX, MT.machineDark, P, lx, .42, lz, .06, .84, .06); });
@@ -1885,7 +1976,7 @@ function furnishShop(F, B, room, R) {
   if (room.ch === 'y') {   // kleiner Abstellraum: Regal an der Rückwand, Kisten in der Ecke
     const x = cx(room.cells[0]), z = R.z0 + TW / 2 + .3;
     shopItem(F, B, M(x, 0, z), 'shelf', x, z, 0, 0);
-    mput(B, 'crate', null, R.x1 - .5, 0, R.z0 + 1.35, .2, b => put(b, BOX, MT.crate, null, R.x1 - .5, .3, R.z0 + 1.35, .6, .6, .6)); addColC(F, R.x1 - .5, R.z0 + 1.35, .33, .33, .6);
+    for (const [dz, q] of [[2.2, .2], [3.0, -.15]]) { mput(B, 'crate', null, R.x0 + .55, 0, R.z0 + dz, q, b => put(b, BOX, MT.crate, null, R.x0 + .55, .3, R.z0 + dz, .6, .6, .6)); addColC(F, R.x0 + .55, R.z0 + dz, .33, .33, .6); }
     return;
   }
   for (let a = aLo + 1.5; a <= aHi - 1.3; a += 2.6) for (let b = bLo + 1.4; b <= bHi - 1.2; b += 2.6) { const [x, z] = XZ(a, b); if (!nearDoor(room, x, z, 1.9)) spots.push([x, z]); }
@@ -1945,65 +2036,48 @@ function furnishDirektion(F, B, room, R) {
   }
   for (const [px, pz] of [[x0 + .6, z1 - .6], [x1 - .6, z0 + .6]]) { mput(B, 'plantFiddle', null, px, 0, pz, rnd() * 6, b => { put(b, CYL, MT.pot, null, px, .25, pz, .5, .5, .5); put(b, ICO, MT.plant, null, px, .9, pz, .9, 1.1, .9); }); addColC(F, px, pz, .3, .3); }
 }
-function furnishStage(F, B, room, R) {
-  const { x0, x1, z0, z1 } = R;
-  const has = s => (room.doors || []).some(([, d]) => ({ 0: 'E', 1: 'W', 2: 'S', 3: 'N' })[d] === s);
-  const side = ['W', 'N', 'E', 'S'].find(s => !has(s)) || 'W', dep = 2.6;
-  let sx0 = x0 + .1, sx1 = x1 - .1, sz0 = z0 + .1, sz1 = z1 - .1;
-  if (side === 'W') sx1 = x0 + dep; else if (side === 'E') sx0 = x1 - dep; else if (side === 'N') sz1 = z0 + dep; else sz0 = z1 - dep;
-  B.add(BOX, MT.stage, M((sx0 + sx1) / 2, .4, (sz0 + sz1) / 2, sx1 - sx0, .8, sz1 - sz0)); addCol(F, sx0, sz0, sx1, sz1, .8);
-  const vert = side === 'W' || side === 'E';
-  const cxs = side === 'W' ? x0 + TW / 2 + .05 : side === 'E' ? x1 - TW / 2 - .05 : (x0 + x1) / 2, czs = side === 'N' ? z0 + TW / 2 + .05 : side === 'S' ? z1 - TW / 2 - .05 : (z0 + z1) / 2;
-  B.add(PLANE, MT.curtain, M(cxs, .8 + 1.9, czs, vert ? z1 - z0 - .4 : x1 - x0 - .4, 3.8, 1, side === 'W' ? Math.PI / 2 : side === 'E' ? -Math.PI / 2 : side === 'N' ? 0 : Math.PI));
-  const lx = (sx0 + sx1) / 2, lz = (sz0 + sz1) / 2;
-  // Rednerpult (Modell: Schräge mit Leiste bei +x = Redner, −x zum Publikum)
-  {
-    const ax = side === 'W' ? 1 : side === 'E' ? -1 : 0, az = side === 'N' ? 1 : side === 'S' ? -1 : 0;
-    mput(B, 'pulpit', null, lx + (vert ? .5 : 0), .8, lz + (vert ? 0 : .5), Math.atan2(az, -ax), b => put(b, BOX, MT.stage, null, lx + (vert ? .5 : 0), 1.35, lz + (vert ? 0 : .5), .6, 1.1, .5));
-  }
+// Rednerpult vorne links neben der Tafel, mit dem Zettel für den Security-PC (Tafel an der Nordwand)
+function furnishLectern(F, B, R) {
+  const x = (R.x0 + R.x1) / 2 - 3.1, z = R.z0 + 1.7;
+  // Modell: Schräge mit Leiste bei +x = Redner, −x zum Publikum
+  mput(B, 'pulpit', null, x, 0, z, Math.PI / 2, b => put(b, BOX, MT.stage, null, x, .55, z, .6, 1.1, .5)); addColC(F, x, z, .32, .28, 1.15);
   // Zettel mit dem Passwort für den Security-PC – jede Runde ein anderer Code
-  {
-    const ax = side === 'W' ? 1 : side === 'E' ? -1 : 0, az = side === 'N' ? 1 : side === 'S' ? -1 : 0;
-    const nm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvasOf(256, 180, (g, w, h) => {
-      g.fillStyle = '#e9e4cf'; g.fillRect(0, 0, w, h); g.fillStyle = '#c33'; g.fillRect(0, 0, w, 6);
-      g.fillStyle = '#223'; g.textAlign = 'center'; g.font = 'italic 22px Georgia, serif'; g.fillText('Security-PC Keller', w / 2, 40);
-      g.font = 'italic 18px Georgia, serif'; g.fillText('Passwort:', w / 2, 74);
-      g.font = 'bold 64px Georgia, serif'; g.fillText(secCode, w / 2, 140); g.font = 'italic 14px Georgia, serif'; g.fillText('– nicht weitersagen! –', w / 2, 170);
-    })) });
-    const fx = lx + (vert ? .5 : 0) + ax * .25, fz = lz + (vert ? 0 : .5) + az * .25;   // vorn an der Säule des Pults
-    put(B, PLANE, nm, null, fx, 1.4, fz, .36, .25, 1, Math.atan2(ax, az));
-  }
-  for (const k of room.cells) {
-    const x = cx(k), z = cz(k);
-    if (x > sx0 - 1.2 && x < sx1 + 1.2 && z > sz0 - 1.2 && z < sz1 + 1.2) continue;
-    if (nearDoor(room, x, z, 2.1)) continue;
-    modelAt(B, 'roundTable', M(x, 0, z), b => { put(b, CYL, MT.table, null, x, .74, z, 1.3, .05, 1.3); for (let q = 0; q < 4; q++) put(b, CYL, MT.metal, null, x + Math.cos(q * 1.571 + .785) * .5, .37, z + Math.sin(q * 1.571 + .785) * .5, .05, .72, .05); }); tableCol(F, addColC(F, x, z, .66, .66, .77), x, z);
-    for (let c = 0; c < 4; c++) {
-      const a = c * Math.PI / 2 + (rnd() - .5) * .4;
-      if (rnd() < .15) chair(B, M(x + Math.sin(a) * 1.3, .22, z + Math.cos(a) * 1.3, 1, 1, 1, rnd() * 6, Math.PI / 2), true);
-      else chair(B, M(x + Math.sin(a) * .95, 0, z + Math.cos(a) * .95, 1, 1, 1, a), true);
-    }
-    if (rnd() < .3) papers(B, x, z, 2, .6);
-  }
+  const nm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvasOf(256, 180, (g, w, h) => {
+    g.fillStyle = '#e9e4cf'; g.fillRect(0, 0, w, h); g.fillStyle = '#c33'; g.fillRect(0, 0, w, 6);
+    g.fillStyle = '#223'; g.textAlign = 'center'; g.font = 'italic 22px Georgia, serif'; g.fillText('Security-PC Keller', w / 2, 40);
+    g.font = 'italic 18px Georgia, serif'; g.fillText('Passwort:', w / 2, 74);
+    g.font = 'bold 64px Georgia, serif'; g.fillText(secCode, w / 2, 140); g.font = 'italic 14px Georgia, serif'; g.fillText('– nicht weitersagen! –', w / 2, 170);
+  })) });
+  put(B, PLANE, nm, null, x, .62, z + .25, .36, .25, 1);   // vorn an der Säule des Pults
 }
 // 1. Stock, Gang rund ums Stiegenhaus: an der unteren kurzen Seite zwei Bänke, an der oberen ein Tisch mit Sesseln
 function furnishStairRing(F, B) {
   const cor = (i, j) => F.type[j * nx + i] === COR;
-  // zwei Bänke an der Südwand (Zeile 23) zwischen den Klassentüren, Blick zum Stiegenhaus
+  // zwei Bänke an der Südwand (Zeile 27) zwischen den Klassentüren, Blick zum Stiegenhaus
   for (const [i0, i1] of [[7, 8], [11, 12]]) {
-    if (!cor(i0, 23) || !cor(i1, 23)) continue;
-    const x = i1 * C, z = 24 * C - TW / 2 - .32, P = M(x, 0, z);   // mittig über der Feldgrenze
+    if (!cor(i0, 27) || !cor(i1, 27)) continue;
+    const x = i1 * C, z = 28 * C - TW / 2 - .32, P = M(x, 0, z);   // mittig über der Feldgrenze
     placeModel(F, 'benchC', x, 0, z, Math.PI, 'floor', { fb: b => { put(b, BOX, MT.bench, P, 0, .45, 0, 1.6, .05, .4); put(b, BOX, MT.metal, P, -.7, .22, 0, .05, .44, .35); put(b, BOX, MT.metal, P, .7, .22, 0, .05, .44, .35); } });
     addColR(F, x, z, .8, .28, 0, .48);
-    for (const i of [i0, i1]) { const k = 23 * nx + i; F.reserved[k] = 1; F.used.add(k * 4 + 2); }
+    for (const i of [i0, i1]) { const k = 27 * nx + i; F.reserved[k] = 1; F.used.add(k * 4 + 2); }
   }
-  // Tisch mit vier Sesseln an der Nordseite (Zeile 8), zwischen den Klassentüren
-  if (cor(10, 8)) {
-    const x = 10.5 * C, z = 8 * C + TW / 2 + 1.5;
+  // Tisch mit vier Sesseln an der Nordseite (Zeile 12), zwischen den Klassentüren
+  if (cor(10, 12)) {
+    const x = 10.5 * C, z = 12 * C + TW / 2 + 1.5;
     modelTable(F, 'kTable', x, z, 0, 1.6, .9, .76);
     for (const s of [-1, 1]) for (const dx of [-.42, .42]) placeModel(F, 'kChair', x + dx, 0, z + s * .72, s < 0 ? 0 : Math.PI);   // Sessel schauen zum Tisch
-    for (const i of [9, 10, 11]) { const k = 8 * nx + i; F.reserved[k] = 1; F.used.add(k * 4 + 3); }
+    for (const i of [9, 10, 11]) { const k = 12 * nx + i; F.reserved[k] = 1; F.used.add(k * 4 + 3); }
   }
+}
+// verglaste Wand mit Glastür (Gang → Gang mit dem Sekretariat): Glas bis zur Decke, schmale graue Rahmen
+const isGlassDoor = (F, k, d) => F.f === 0 && GLASS_DOORS.some(([i, j, dd]) => edgeId(j * nx + i, dd) === edgeId(k, d));
+function glassDoorEdge(F, B, k, d, n) {
+  const w = 1.1, a0 = C / 2 - w / 2, a1 = C / 2 + w / 2, fr = (y0, y1, p, q, t = .09) => seg(B, MT.frame, k, d, y0, y1, p, q, t, null, false);
+  seg(B, MT.glass, k, d, 0, H0, 0, a0, .03, F, true); seg(B, MT.glass, k, d, 0, H0, a1, C, .03, F, true); seg(B, MT.glass, k, d, 2.2, H0, a0, a1, .03, null, false);
+  for (const [p, q] of [[0, .05], [a0 - .07, a0], [a1, a1 + .07], [C - .05, C]]) fr(0, H0, p, q);
+  for (const [p, q] of [[0, a0], [a1, C]]) { fr(0, .14, p, q); fr(1.02, 1.07, p, q, .06); }
+  fr(2.15, 2.23, 0, C); fr(H0 - .09, H0, 0, C);
+  makeDoor(F, k, d, n, a0, a1, false, true);
 }
 function exitDoorEdge(F, B, k, d, h) {
   const mat = wallMatFor(F, k, -1);
@@ -2046,13 +2120,18 @@ function drawPlan(g, F, W, H, hx, hz) {
       const n = nb(k, d), np = n >= 0 && F.type[n] !== NONE;
       if (np && (d === 1 || d === 3)) continue;
       const e = np ? getE(F, k, d) : WALL;
-      if (e === OPEN || e === BLOCK) continue;
+      if (e === OPEN || e === BLOCK || (np ? F.hidden && F.hidden.has(edgeId(k, d)) : isCorner(F, k))) continue;
       const x0 = d === 0 ? x + s : x, y0 = d === 2 ? y + s : y, x1 = d < 2 ? x0 : x + s, y1 = d < 2 ? y + s : y0;
       g.beginPath();
       if (e === DOOR) { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2; g.moveTo(x0, y0); g.lineTo(x0 + (mx - x0) * .55, y0 + (my - y0) * .55); g.moveTo(x1, y1); g.lineTo(x1 + (mx - x1) * .55, y1 + (my - y1) * .55); }
       else { g.moveTo(x0, y0); g.lineTo(x1, y1); }
       g.stroke();
     }
+  }
+  if (F.f === 0) for (const [k, q] of DIAG_SEG) {   // schräge Wände
+    const D = CORNER.get(k), cut = D ? [2 * cx(k) - D.in[0], 2 * cz(k) - D.in[1]] : null;
+    if (cut) { g.fillStyle = '#f3f0e4'; g.beginPath(); g.moveTo(X(q[0]), Y(q[1])); g.lineTo(X(q[2]), Y(q[3])); g.lineTo(X(cut[0]), Y(cut[1])); g.fill(); }
+    g.beginPath(); g.moveTo(X(q[0]), Y(q[1])); g.lineTo(X(q[2]), Y(q[3])); g.stroke();
   }
   // Beschriftungen
   const labels = [];
@@ -2272,8 +2351,24 @@ function makePlane(B, x, z, ry, s = 1.4) {
   put(B, CYL, MT.machineDark, P, .5, .5, 1.2, .3, .3, .12, 0, Math.PI / 2);
   put(B, CYL, MT.machineDark, P, .5, .5, -1.2, .3, .3, .12, 0, Math.PI / 2);
 }
+// lange, gerade Stiege über zwei Felder: volle Breite, Handlauf links und rechts; im oberen Stock geht derselbe Schacht nach unten
+function longStairGeo(F, B, st) {
+  const r = st.run, low = F.f === st.fmin, y0 = low ? 0 : -FH, P = M(r.x, 0, r.z, 1, 1, 1, Math.atan2(r.ux, r.uz)), W = C - TW, n = 22, a = .12, b = r.len - r.land, sl = (b - a) / n;
+  for (let s = 0; s < n; s++) { const top = (s + 1) * FH / n; put(B, BOX, MT.step, P, 0, y0 + top / 2, a + (s + .5) * sl, W, top, sl); }
+  put(B, BOX, MT.step, P, 0, y0 + FH / 2, (b + r.len) / 2, W, FH, r.len - b); put(B, BOX, MT.step, P, 0, y0 - .02, a / 2, W, .04, a);
+  const ang = Math.atan2(FH, b - a), l = Math.hypot(FH, b - a);
+  for (const s of [-1, 1]) put(B, BOX, MT.railing, P, s * (W / 2 - .06), y0 + FH / 2 + .95, (a + b) / 2, .05, .07, l, 0, -ang);
+  if (!low) {
+    for (const s of [-1, 1]) put(B, BOX, MW.concrete, P, s * C / 2, -FH / 2, r.len / 2, TW, FH, r.len);
+    put(B, BOX, MT.machineDark, P, 0, -FH / 2, -.05, C, FH, .1);
+  }
+  const q = stAt(st, F.f); if (q.door) return;
+  const [mx, mz] = edgeMid(q.k, q.d), o = TW / 2 + .03;
+  B.add(BOX, MT.exitSign, M(mx + DI[q.d] * o, H0 - .32, mz + DJ[q.d] * o, q.d < 2 ? .04 : .8, .2, q.d < 2 ? .8 : .04));
+}
 function stairGeo(F, B, k, st) {
-  const up = F.f < st.fmax, down = F.f > st.fmin, d = st.d;
+  if (st.long) { if (k === st.cells[0]) longStairGeo(F, B, st); return; }
+  const up = F.f < st.fmax, down = F.f > st.fmin, d = stAt(st, F.f).d;
   const dvx = DI[d], dvz = DJ[d], rx = -dvz, rz = dvx, x = cx(k), z = cz(k);
   const emx = x + dvx * C / 2, emz = z + dvz * C / 2, n = 10, rise = 1.9 / n, half = C / 2 - .1, along = C / n, horiz = d < 2;
   const box = (mat, px, py, pz, al, ac, hh) => B.add(BOX, mat, M(px, py, pz, horiz ? al : ac, hh, horiz ? ac : al));
@@ -2316,8 +2411,9 @@ function buildFloor(F) {
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t === NONE) continue;
     const x = cx(k), z = cz(k), h = cellH(F, k);
-    if (t !== STAIR) B.add(FLOORG, floorMatFor(F, k), M(x, 0, z));
-    B.add(CEILG, ceilMatFor(F, k), M(x, h, z));
+    const cut = isCorner(F, k) ? CORNER.get(k) : null;   // abgeschnittene Ecke: nur das Dreieck im Raum
+    if (cut) { tri(cut, cut.in, true, floorMatFor(F, k), 0, g); tri(cut, cut.in, false, ceilMatFor(F, k), h, g); }
+    else { if (t !== STAIR) B.add(FLOORG, floorMatFor(F, k), M(x, 0, z)); B.add(CEILG, ceilMatFor(F, k), M(x, h, z)); }
     for (let d = 0; d < 4; d++) {
       const n = nb(k, d), np = n >= 0 && F.type[n] !== NONE;
       if (np) {
@@ -2326,19 +2422,22 @@ function buildFloor(F) {
         const rk0 = roomOf(F, k), rn0 = roomOf(F, n);
         const shopGlass = F.f >= 0 && rk0 && rn0 && rk0 !== rn0 && WORKSHOP_KINDS.includes(rk0.kind) && WORKSHOP_KINDS.includes(rn0.kind);
         if (e === WALL) { if (F.hidden.has(edgeId(k, d))) {} else if (shopGlass) glassWall(F, B, k, d, hmax); else wallFull2(F, B, mat, matN, k, d, hmax); }   // hinter der schrägen Wand: keine gerade Wand
-        else if (e === DOOR) doorEdge(F, B, [mat, matN], k, d, hmax, n);
+        else if (e === DOOR) { if (F.hidden.has(edgeId(k, d))) {} else if (isGlassDoor(F, k, d)) glassDoorEdge(F, B, k, d, n); else doorEdge(F, B, [mat, matN], k, d, hmax, n); }
         else { if (hmax > hmin + .01) seg(B, upperOf(mat), k, d, hmin, hmax, 0, C, TW, null, false); if (e === BLOCK) barricade(F, B, k, d); }
       } else {
-        const exterior = !(n >= 0 && hasFloor(n, F.f));
+        if (cut) continue;
+        const exterior = !(n >= 0 && hasFloor(n, F.f)), st = F.stairAt.get(k), rk = roomOf(F, k);
+        // keine Fenster: an langen Stiegen, hinter der Tafel im Vortragssaal, und wo nebenan ein Stock darüber bis zum Boden reicht
+        const solid = (st && st.long) || (rk && rk.face === 'N' && d === 3) || (F.f === 0 && n >= 0 && topFloor(n) > 0);
         if (exterior && F.f === 0 && isExit(k, d)) exitDoorEdge(F, B, k, d, h);
-        else if (exterior && F.f >= 0 && t !== ELEV) windowEdge(F, B, k, d, h);
+        else if (exterior && F.f >= 0 && t !== ELEV && !solid) windowEdge(F, B, k, d, h);
         else wallFull(F, B, t === ELEV ? MW.steel : F.f < 0 ? MW.concrete : wallMatFor(F, k, -1), k, d, h);
       }
     }
   }
   for (const [k, st] of F.stairAt) if (F.type[k] === STAIR) stairGeo(F, B, k, st);
   if (F.elev >= 0 && F.type[F.elev] === ELEV) elevGeo(F, B, F.elev);
-  buildDiagWall(F, B);
+  for (const D of DIAGS) buildDiagWall(F, B, D);
   for (const room of F.rooms) { furnishRoom(F, B, room); if (!room.modelled && room.cells.every(k => F.type[k] === ROOM)) decorateRoom(F, B, room, roomFrame(room)); }
   placePlans(F, B);
   if (F.f === 0) for (const r of F.rooms) if (r.kind === 'garderobe' && !r.lock) for (const [k, d] of r.doors) {
@@ -2405,10 +2504,10 @@ function buildFloor(F) {
     }
     const hc = []; for (let k = 0; k < N; k++) if (F.hall[k] === 'hangar' && F.type[k] === HALL) hc.push(k);
     if (hc.length > 6) {
-      let sx = 0, sz = 0; hc.forEach(k => { sx += cx(k); sz += cz(k); });
       let i0 = 1e9, i1 = -1, j0 = 1e9, j1 = -1;
       hc.forEach(k => { i0 = Math.min(i0, k % nx); i1 = Math.max(i1, k % nx); j0 = Math.min(j0, (k / nx) | 0); j1 = Math.max(j1, (k / nx) | 0); });
-      const x = sx / hc.length, z = sz / hc.length, ry = (i1 - i0) >= (j1 - j0) ? 0 : Math.PI / 2, s = .75;
+      // das Flugzeug steht mit der Nase nach Norden (dort ist draußen frei) und etwas links, damit die Tür und die Stiege frei bleiben
+      const x = (i0 + i1 + 1) / 2 * C - 2.5, z = (j0 + j1 + 1) / 2 * C + 1.5, ry = Math.PI / 2, s = .75;
       ESC.plane = buildEscapePlane(F, x, z, ry, s); addColR(F, x, z, 4.6 * s, .8 * s, ry);
     }
   }
@@ -2426,17 +2525,22 @@ function buildExterior() {
   extGroup = new THREE.Group(); scene.add(extGroup);
   const B = new Batch();
   for (let k = 0; k < N; k++) {
-    if (!inside[k]) continue;
-    const top = roofY(k), tf = topFloor(k);
+    if (topFloor(k) < 0) continue;
+    const top = roofY(k), tf = topFloor(k), cut = tf === 0 ? CORNER.get(k) : null;
+    if (cut) {   // abgeschrägte Ecke vom Vortragssaal
+      const mx = (cut.x0 + cut.x1) / 2, mz = (cut.z0 + cut.z1) / 2, ox = mx - cut.in[0], oz = mz - cut.in[1], ol = Math.hypot(ox, oz), o = TW / 2 + .03;
+      tri(cut, cut.in, true, roofMat, top, extGroup); B.add(PLANE, pick(facadeMats), M(mx + ox / ol * o, top / 2, mz + oz / ol * o, Math.SQRT2 * C + .15, top, 1, Math.atan2(ox, oz)));
+      continue;
+    }
     B.add(FLATP, roofMat, M(cx(k), top, cz(k), C + .25, 1, C + .25));
     for (let d = 0; d < 4; d++) {
-      const n = nb(k, d), lower = (n < 0 || !inside[n]) ? 0 : roofY(n);
+      const n = nb(k, d), lower = (n < 0 || topFloor(n) < 0) ? 0 : roofY(n);
       if (top <= lower + .01) continue;
       const [mx, mz] = edgeMid(k, d), ox = mx + DI[d] * (TW / 2 + .03), oz = mz + DJ[d] * (TW / 2 + .03), ry = Math.atan2(DI[d], DJ[d]);
       for (let f = 0; f <= tf; f++) {
         const y0 = f * FH, y1 = f === tf ? top : (f + 1) * FH;
         if (y1 <= lower) continue;
-        if (y0 >= lower) B.add(PLANE, pick(facadeMats), M(ox, (y0 + y1) / 2, oz, C + .25, y1 - y0, 1, ry));
+        if (y0 >= lower) B.add(PLANE, f === 0 && !inside[k] ? facadePlain : pick(facadeMats), M(ox, (y0 + y1) / 2, oz, C + .25, y1 - y0, 1, ry));
         else B.add(PLANE, facadePlain, M(ox, (lower + y1) / 2, oz, C + .25, y1 - lower, 1, ry));
       }
     }
@@ -2454,7 +2558,7 @@ function buildSurroundings() {
   const ground = new THREE.Mesh(new THREE.ShapeGeometry(gs).rotateX(-Math.PI / 2), groundM);
   ground.position.y = -.03; grp.add(ground);
   const GB = new Batch();
-  for (let k = 0; k < N; k++) if (!inside[k]) GB.add(FLATP, groundM, M(cx(k), -.03, cz(k), C, 1, C));
+  for (let k = 0; k < N; k++) if (!inside[k] || CORNER.has(k)) GB.add(FLATP, groundM, M(cx(k), -.03, cz(k), C, 1, C));
   GB.build(grp);
   const cityC = canvasOf(512, 512, () => {}), cityE = canvasOf(512, 512, () => {});
   { const g = cityC.getContext('2d'), e = cityE.getContext('2d');
@@ -2532,8 +2636,8 @@ function buildSurroundings() {
   const tree = new THREE.ConeGeometry(.5, 1, 7), treeM = new THREE.MeshStandardMaterial(nf({ color: 0x15240f, roughness: 1 }));
   for (let i = 0; i < 160; i++) {
     const x = -60 + rnd() * (WX + 140), z = -60 + rnd() * (WZ + 120);
-    const k = cellAt(x, z); if (k >= 0 && inside[k]) continue;
-    let near = false; for (let d = 0; d < 4 && !near; d++) { const m = cellAt(x + DI[d] * 5, z + DJ[d] * 5); if (m >= 0 && inside[m]) near = true; }
+    const k = cellAt(x, z); if (k >= 0 && topFloor(k) >= 0) continue;
+    let near = false; for (let d = 0; d < 4 && !near; d++) { const m = cellAt(x + DI[d] * 5, z + DJ[d] * 5); if (m >= 0 && topFloor(m) >= 0) near = true; }
     if (near) continue;
     const s = 4 + rnd() * 5; B.add(tree, treeM, M(x, s * 1.1, z, s, s * 2.2, s));
   }
@@ -2990,8 +3094,8 @@ function stairToward(T, tf) {
   const F = Fl[T.f], nf = T.f + (tf > T.f ? 1 : -1), ck = cellAt(T.x, T.z);
   let best = null, bl = 1e9;
   for (const s of stairs) {
-    if (F.type[s.k] !== STAIR || !Fl[nf] || Fl[nf].type[s.k] !== STAIR) continue;
-    const p = findPath(F, ck, s.k, false, true); if (p && p.length < bl) { bl = p.length; best = s.k; }
+    if (!Fl[nf] || !stIn(s, T.f) || !stIn(s, nf)) continue;
+    const sk = stAt(s, T.f).k, p = findPath(F, ck, sk, false, true); if (p && p.length < bl) { bl = p.length; best = sk; }
   }
   return best;
 }
@@ -3048,20 +3152,20 @@ function transitCell(T, tf) {
   if (T.type === 'roller' || (T.type === 'wart' && !T.onFoot)) return elevator && F.type[elevator.k] === ELEV && Fl[tf].type[elevator.k] === ELEV ? elevator.k : -1;
   let best = -1, bl = 1e9;
   for (const st of stairs) {
-    if (F.type[st.k] !== STAIR || !Fl[tf] || Fl[tf].type[st.k] !== STAIR) continue;
-    const p = findPath(F, ck, st.k, tWide(T), true); if (p && p.length < bl) { bl = p.length; best = st.k; }
+    if (!Fl[tf] || !stIn(st, T.f) || !stIn(st, tf)) continue;
+    const sk = stAt(st, T.f).k, p = findPath(F, ck, sk, tWide(T), true); if (p && p.length < bl) { bl = p.length; best = sk; }
   }
   return best;
 }
 function changeFloor(T, tf, k) {
-  const st = stairs.find(s => s.k === k), e = st ? st.e : elevator ? elevator.e : k;
+  const st = stairs.find(s => stIn(s, T.f) && stIn(s, tf) && stAt(s, T.f).k === k), e = st ? stAt(st, tf).e : elevator ? elevator.e : k;
   moveToFloor(T, tf); T.x = cx(e); T.z = cz(e); T.path = null; T.goal = null;
 }
 // Ankunft auf einem Stockwerk, auf dem jemand ist: am Stiegenhaus / Lift nahe der Aufgabe
 function arrivalCell(T, tf, target) {
   if (T.type === 'roller' || T.type === 'wart') return elevator ? elevator.e : target;
   let best = target, bd = 1e9;
-  for (const st of stairs) if (Fl[tf].type[st.k] === STAIR && Fl[tf].type[st.e] !== NONE) { const d = cdist(st.e, target); if (d < bd) { bd = d; best = st.e; } }
+  for (const st of stairs) if (stIn(st, tf) && !st.door) { const e = stAt(st, tf).e, d = cdist(e, target); if (d < bd) { bd = d; best = e; } }
   return best;
 }
 function doTask(T, tt, dt) {
@@ -3163,8 +3267,8 @@ function updateTeacher(T, dt, t) {
       if (T.stairK == null) T.stairK = stairToward(T, T.rushF);
       if (T.stairK == null) { T.state = 'patrol'; T.goal = null; }
       else if (moveTeacher(T, cx(T.stairK), cz(T.stairK), (T.huntT > 0 ? 4.8 : 6.3) * T.speedMul, dt)) {
-        const st = stairs.find(s => s.k === T.stairK), nf = T.f + (T.rushF > T.f ? 1 : -1);
-        moveToFloor(T, nf); T.x = cx(st.e); T.z = cz(st.e); T.path = null; T.stairK = null;
+        const nf = T.f + (T.rushF > T.f ? 1 : -1), st = stairs.find(s => stIn(s, T.f) && stIn(s, nf) && stAt(s, T.f).k === T.stairK), e = stAt(st, nf).e;
+        moveToFloor(T, nf); T.x = cx(e); T.z = cz(e); T.path = null; T.stairK = null;
       }
     } else if (moveTeacher(T, T.lx, T.lz, (T.huntT > 0 ? 4.8 : 6.3) * (T.onFoot ? .7 : 1) * T.speedMul, dt)) { T.rushWhy = null; T.state = 'search'; T.searchT = T.huntT > 0 || T.fetch ? 1 : 6; }
   } else if (T.state === 'search') {
@@ -3271,7 +3375,7 @@ function animateTeacher(T, dt, t) {
     T.head.rotation.z = T.state === 'patrol' && !mv ? Math.sin(t * .7 + T.phase) * .2 : 0;
     if (T.type !== 'roller') T.head.rotation.y = -T.body.rotation.y;          // Kopf bleibt ruhig nach vorne gerichtet
   }
-  T.g.position.set(T.x, 0, T.z); T.g.rotation.y = T.dir;
+  T.g.position.set(T.x, stairLift(Fl[T.f], T.x, T.z), T.z); T.g.rotation.y = T.dir;
 }
 const pan = T => { const a = Math.atan2(T.x - px, T.z - pz), rel = angDiff(Math.atan2(-Math.sin(yaw), -Math.cos(yaw)), a); return Math.max(-1, Math.min(1, -Math.sin(rel))); };
 
@@ -6119,29 +6223,37 @@ function interact() {
 function stairCheck() {
   const k = cellAt(px, pz);
   stairY = 0;
-  if (k < 0 || cur.type[k] !== STAIR || transitioning) return;
+  if (k < 0 || cur.type[k] !== STAIR) return;
   const st = cur.stairAt.get(k); if (!st) return;
-  const d = st.d, dvx = DI[d], dvz = DJ[d], rx = -dvz, rz = dvx;
+  if (st.long) {   // lange Stiege: in der Mitte wechselt der Stock, Stelle und Blickrichtung bleiben gleich
+    const low = cur.f === st.fmin, h = stairH(st, px, pz); stairY = low ? h : h - FH;
+    if (!transitioning && (low ? h > 2.1 : h < 1.7)) {
+      stairSwitch(st, k, low ? 1 : -1, () => { stairY = stairH(st, px, pz) - (low ? FH : 0); });
+    }
+    return;
+  }
+  if (transitioning) return;
+  const { d } = stAt(st, cur.f), dvx = DI[d], dvz = DJ[d], rx = -dvz, rz = dvx;
   const emx = cx(k) + dvx * C / 2, emz = cz(k) + dvz * C / 2;
   const p = ((px - emx) * -dvx + (pz - emz) * -dvz) / C, side = (px - cx(k)) * rx + (pz - cz(k)) * rz;
   const up = cur.f < st.fmax, down = cur.f > st.fmin, q = Math.max(0, Math.min(1, (p - .05) / .9));
   if (side < 0 && up) stairY = q * 1.9;
   if (side > 0 && down) stairY = -q * 1.9;
-  if (p > .84 && ((side < 0 && up) || (side > 0 && down))) {
-    const nf = cur.f + (side < 0 ? 1 : -1), P = ME;
-    transitioning = true; $('fade').classList.add('on');
-    for (const T of teachers) if (T.f === cur.f && (T.type === 'kuschel' || T.type === 'kue') && T.state === 'chase' && Math.hypot(T.x - px, T.z - pz) < 14) { T.followAt = elapsed + 3 + rnd() * 2; T.followTo = { f: nf, k }; }
-    setTimeout(() => {
-      withP(P, () => {
-        setFloor(nf);
-        const arriveSide = side < 0 ? 1 : -1;
-        px = emx - dvx * .45 + rx * arriveSide * C / 4; pz = emz - dvz * .45 + rz * arriveSide * C / 4;
-        yaw = Math.atan2(-dvx, -dvz); stairY = 0;
-        toast(FLOOR_LONG[nf]); $('fade').classList.remove('on');
-      });
-      setTimeout(() => { P.transitioning = false; }, 250);
-    }, 260);
-  }
+  if (p > .84 && ((side < 0 && up) || (side > 0 && down))) stairSwitch(st, k, side < 0 ? 1 : -1, nf => {
+    // Ankunft vor der Stiege im anderen Stock (kann dort auf einem anderen Feld liegen)
+    const n = stAt(st, nf), s = side < 0 ? 1 : -1, nx2 = DI[n.d], nz2 = DJ[n.d];
+    px = cx(n.k) + nx2 * (C / 2 - .45) - nz2 * s * C / 4; pz = cz(n.k) + nz2 * (C / 2 - .45) + nx2 * s * C / 4;
+    yaw = Math.atan2(-nx2, -nz2); stairY = 0;
+  });
+}
+function stairSwitch(st, k, dir, place) {
+  const nf = cur.f + dir, P = ME;
+  transitioning = true; $('fade').classList.add('on');
+  for (const T of teachers) if (T.f === cur.f && (T.type === 'kuschel' || T.type === 'kue') && T.state === 'chase' && Math.hypot(T.x - px, T.z - pz) < 14) { T.followAt = elapsed + 3 + rnd() * 2; T.followTo = { f: nf, k: stAt(st, nf).k }; }
+  setTimeout(() => {
+    withP(P, () => { setFloor(nf); place(nf); toast(FLOOR_LONG[nf]); $('fade').classList.remove('on'); });
+    setTimeout(() => { P.transitioning = false; }, 250);
+  }, 260);
 }
 
 /* ---------- Taschenlampe ---------- */
@@ -6194,6 +6306,7 @@ function paintSeen(F, k) {
   for (let d = 0; d < 4; d++) {
     const n = nb(k, d), np = n >= 0 && F.type[n] !== NONE;
     let col = null, gap = false;
+    if (np ? F.hidden && F.hidden.has(edgeId(k, d)) : isCorner(F, k)) continue;   // dort steht die schräge Wand
     if (!np) col = (F.f >= 0 && !(n >= 0 && hasFloor(n, F.f))) ? '#5b8fd8' : '#9aa3ad';
     else { const e = getE(F, k, d); if (e === WALL) col = '#9aa3ad'; else if (e === DOOR) { col = '#9aa3ad'; gap = true; } else if (e === BLOCK) col = '#ff9a4d'; }
     if (!col) continue;
@@ -6203,6 +6316,7 @@ function paintSeen(F, k) {
     else { s.moveTo(x0, y0); s.lineTo(x1, y1); }
     s.stroke();
   }
+  if (F.f === 0 && DIAG_SEG.has(k)) { const q = DIAG_SEG.get(k); s.strokeStyle = '#9aa3ad'; s.beginPath(); s.moveTo(q[0] / C * ms, q[1] / C * ms); s.lineTo(q[2] / C * ms, q[3] / C * ms); s.stroke(); }
   if (t === STAIR || t === ELEV || (r && r.kind === 'wc' && k === r.cells[0])) {
     s.fillStyle = t === ELEV ? '#9fd3ff' : t === STAIR ? '#ffd36b' : '#8fe0ff'; s.font = `bold ${Math.max(7, ms * 1.0)}px system-ui`; s.textAlign = 'center'; s.textBaseline = 'middle';
     s.fillText(t === STAIR ? '↕' : t === ELEV ? '▣' : 'WC', x + ms / 2, y + ms / 2);
@@ -6498,7 +6612,7 @@ function updateTeachers(dt, t) {
       // (Der Glatzkopf teleportiert sich nicht mehr in Klassenzimmer – er geht zu Fuß zu seinen Aufgaben.)
       if ((T.type === 'kuschel' || T.type === 'kue') && T.f !== cur.f && !G && !T.alarm) {
         T.awayT += dt;
-        if (T.awayT > 55) { T.awayT = 0; const ss = stairs.filter(s => cur.type[s.e] !== NONE && cur.type[s.k] === STAIR); if (ss.length) { const s = pick(ss); moveToFloor(T, cur.f); T.x = cx(s.e); T.z = cz(s.e); T.state = 'patrol'; T.path = null; T.goal = null; pickTask(T, false, true); } }
+        if (T.awayT > 55) { T.awayT = 0; const ss = stairs.filter(s => stIn(s, cur.f) && !s.door).map(s => stAt(s, cur.f)); if (ss.length) { const s = pick(ss); moveToFloor(T, cur.f); T.x = cx(s.e); T.z = cz(s.e); T.state = 'patrol'; T.path = null; T.goal = null; pickTask(T, false, true); } }
       } else if (T.type !== 'roller' && T.type !== 'wart') T.awayT = 0;
       if (T.type === 'roller' && !G && !T.alarm) {          // der Schulwart verlässt den Keller nie
         if (T.f !== cur.f) {
@@ -6513,7 +6627,7 @@ function updateTeachers(dt, t) {
         T.followAt = 0;
         if (cur.f === T.followTo.f && !hidden) {
           moveToFloor(T, T.followTo.f);
-          const st = cur.stairAt.get(T.followTo.k);
+          const st0 = cur.stairAt.get(T.followTo.k), st = st0 && stAt(st0, cur.f);
           T.x = cx(T.followTo.k) + (st ? DI[st.d] * .9 : 0); T.z = cz(T.followTo.k) + (st ? DJ[st.d] * .9 : 0);
           T.state = 'chase'; T.lx = px; T.lz = pz; T.lost = 0; T.path = null; growl(T);
         }
