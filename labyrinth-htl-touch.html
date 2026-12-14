@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>HTL Labyrinth – Touch</title>
+<style>
+  html,body { margin:0; height:100%; background:#05070c; color:#eef2f6; font-family:system-ui,"Segoe UI",Roboto,sans-serif; }
+  body { display:flex; align-items:center; justify-content:center; padding:16px; text-align:center; box-sizing:border-box; }
+  button { font:inherit; padding:12px 20px; border-radius:12px; border:0; background:#ff9a4d; color:#1a1206; font-weight:700; }
+  small { color:#9aa6b4; }
+</style>
+</head>
+<body>
+<div id="msg">HTL Labyrinth wird geladen …</div>
+
+<!--
+  Touch-Version für Handy und Tablet. Diese Datei enthält kein eigenes Spiel: Beim Start holt sie sich immer
+  die normale Version (labyrinth-htl.html) aus demselben Ordner und legt eine Touch-Steuerung darüber:
+    · links: Joystick zum Gehen (ganz nach außen schieben = laufen)
+    · rechts: wischen zum Umschauen
+    · Knöpfe für Benutzen, Springen, Ducken, Lampe, Schlüsselloch, Ablegen, Karte, Pause
+    · Gegenstände: aufs Feld in der Leiste tippen · Automat: auf die Zeile tippen
+  Die Knöpfe drücken die Tasten des normalen Spiels. Darum spielt man mit derselben Version wie am Computer,
+  auch online zusammen mit Spielern am PC, und jede Änderung am Spiel ist hier automatisch mit drin.
+-->
+<script id="mod" type="text/plain">
+(() => {
+  if (window.__touch) return; window.__touch = true;
+  document.title = 'HTL Labyrinth – Touch';
+  const vp = document.querySelector('meta[name=viewport]') || document.head.appendChild(document.createElement('meta'));
+  vp.name = 'viewport'; vp.content = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover';
+  document.body.classList.add('touchui');
+
+  const css = document.createElement('style');
+  css.textContent = `
+    html, body { touch-action:none; overscroll-behavior:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+    body.touchui #mSplit { display:none !important; }
+    #tc { position:fixed; inset:0; z-index:2147482000; pointer-events:none; display:none; font-family:system-ui,sans-serif; }
+    #tc.on { display:block; }
+    #tc .b { position:absolute; pointer-events:auto; width:64px; height:64px; border-radius:50%; display:flex; flex-direction:column;
+      align-items:center; justify-content:center; background:rgba(12,16,24,.55); border:2px solid rgba(255,255,255,.28); color:#fff;
+      font-size:22px; line-height:1; -webkit-tap-highlight-color:transparent; }
+    #tc .b small { font-size:9.5px; margin-top:3px; opacity:.85; letter-spacing:.2px; }
+    #tc .b.dn { background:rgba(255,154,77,.55); border-color:#ffb37a; }
+    #tc .b.s { width:48px; height:48px; font-size:17px; }
+    #tc .b.hide { display:none; }
+    #tc .stick { position:absolute; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:2px solid rgba(255,255,255,.3);
+      background:rgba(255,255,255,.06); display:none; }
+    #tc .stick i { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:rgba(255,255,255,.35); }
+    #tc .stick.run { border-color:#ffb37a; } #tc .stick.run i { background:rgba(255,154,77,.7); }
+    #tc .hint { position:absolute; left:16px; bottom:18px; color:rgba(255,255,255,.45); font-size:12px; pointer-events:none; }
+    #tcTurn { position:fixed; inset:0; z-index:2147483000; display:none; align-items:center; justify-content:center; text-align:center;
+      background:rgba(5,7,12,.92); color:#fff; font:600 18px system-ui,sans-serif; padding:30px; }
+    @media (orientation:portrait) and (max-width:900px) { body.touchui.playing #tcTurn { display:flex; } }
+    body.touchui .pview .inv, body.touchui .pview .inv .slot, body.touchui .pview .shop, body.touchui .pview .shop > div { pointer-events:auto; }
+    body.touchui .pview .inv { bottom:8px; gap:4px; }
+    body.touchui .slot, body.touchui .pview .inv.bag .slot { width:42px; height:42px; font-size:19px; }
+    body.touchui .pview .stamina { bottom:58px; }
+    @media (max-height:520px) { body.touchui .pview .map { transform:scale(.7); transform-origin:top right; } body.touchui .pview .ptasks { font-size:10px; max-width:220px; } }
+    body.touchui .pview .slot { cursor:pointer; }
+  `;
+  document.head.appendChild(css);
+
+  const tc = document.createElement('div'); tc.id = 'tc';
+  const turn = document.createElement('div'); turn.id = 'tcTurn'; turn.innerHTML = '📱↻<br><br>Bitte das Gerät quer halten';
+  document.body.appendChild(tc); document.body.appendChild(turn);
+  const stick = document.createElement('div'); stick.className = 'stick'; stick.innerHTML = '<i></i>'; tc.appendChild(stick);
+  const knob = stick.firstChild;
+  const hint = document.createElement('div'); hint.className = 'hint'; hint.textContent = 'links: gehen · rechts: umschauen'; tc.appendChild(hint);
+
+  const me = () => local()[0];
+  const kb = () => (me() && me().kb) || KB_SINGLE;
+  const key = (code, down) => { if (code) dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code, bubbles: true })); };
+  const tap = code => { key(code, true); setTimeout(() => key(code, false), 60); };
+
+  // Knöpfe: [Symbol, Beschriftung, Taste, rechts, unten, klein]
+  const BTN = [
+    ['✋', 'Benutzen E', () => kb().use[0], 20, 104],
+    ['⤒', 'Springen', () => kb().jump[0], 96, 28],
+    ['⤓', 'Ducken C', () => kb().crouch[0], 20, 28],
+    ['🔦', 'Lampe', () => kb().lamp[0], 172, 36, 1],
+    ['🔑', 'Schlüsselloch', () => kb().peek[0], 104, 112, 1],
+    ['📤', 'Ablegen', () => kb().drop[0], 172, 96, 1],
+    ['🗺️', 'Karte', () => 'KeyM', 'top', 12, 1],
+    ['⏸', 'Pause', () => 'Escape', 'top', 66, 1],
+  ];
+  const btns = BTN.map(([ic, lb, code, r, b, small]) => {
+    const e = document.createElement('div'); e.className = 'b' + (small ? ' s' : '');
+    e.innerHTML = ic + (small ? '' : '<small>' + lb + '</small>'); e.title = lb;
+    if (r === 'top') { e.style.top = 'calc(env(safe-area-inset-top, 0px) + 8px)'; e.style.left = 'calc(env(safe-area-inset-left, 0px) + ' + b + 'px)'; }
+    else { e.style.right = 'calc(env(safe-area-inset-right, 0px) + ' + r + 'px)'; e.style.bottom = 'calc(env(safe-area-inset-bottom, 0px) + ' + b + 'px)'; }
+    let c = null;
+    e.addEventListener('touchstart', ev => { ev.preventDefault(); ev.stopPropagation(); c = code(); e.classList.add('dn'); key(c, true); }, { passive: false });
+    const up = ev => { ev.preventDefault(); ev.stopPropagation(); e.classList.remove('dn'); key(c, false); };
+    e.addEventListener('touchend', up, { passive: false }); e.addEventListener('touchcancel', up, { passive: false });
+    tc.appendChild(e); return e;
+  });
+  // Überwachungskameras: ◀ ▶ zum Wechseln
+  const camBtns = [['◀', () => kb().left[0], 'left'], ['▶', () => kb().right[0], 'right']].map(([ic, code, side]) => {
+    const e = document.createElement('div'); e.className = 'b hide'; e.textContent = ic;
+    e.style.top = '45%'; e.style[side] = '24px';
+    e.addEventListener('touchstart', ev => { ev.preventDefault(); ev.stopPropagation(); tap(code()); }, { passive: false });
+    tc.appendChild(e); return e;
+  });
+
+  // Gehen (Joystick links) und Umschauen (wischen rechts)
+  const T = { f: 0, s: 0, run: false, mv: null, lk: null, lx: 0, ly: 0 };
+  const ri0 = readInput;
+  readInput = function (P) {
+    const r = ri0(P);
+    if (P === me() && T.mv) { r.f = clamp(r.f + T.f, -1, 1); r.s = clamp(r.s + T.s, -1, 1); r.run = r.run || T.run; }
+    return r;
+  };
+  const playing = () => state === 'play' && !overlayOpen();
+  const skip = t => t && t.closest && t.closest('button, input, a, select, textarea, .codepad, #tc .b');
+  addEventListener('touchstart', e => {
+    if (!playing()) return;
+    for (const t of e.changedTouches) {
+      if (skip(t.target)) continue;
+      // Leiste: Gegenstand benutzen · Automat: kaufen
+      const sl = t.target.closest && t.target.closest('.slot');
+      if (sl) { const i = [...sl.parentNode.children].indexOf(sl), c = kb().items[i]; if (c) tap(c[0]); e.preventDefault(); continue; }
+      const row = t.target.closest && t.target.closest('.shop > div');
+      if (row && !row.classList.contains('sh') && !row.classList.contains('hint')) {
+        const rows = [...row.parentNode.children].filter(d => !d.classList.contains('sh') && !d.classList.contains('hint')), c = kb().items[rows.indexOf(row)];
+        if (c) tap(c[0]); e.preventDefault(); continue;
+      }
+      if (t.clientX < innerWidth * .45) {
+        if (T.mv == null) { T.mv = t.identifier; T.x0 = t.clientX; T.y0 = t.clientY; stick.style.left = T.x0 + 'px'; stick.style.top = T.y0 + 'px'; stick.style.display = 'block'; knob.style.transform = ''; }
+      } else if (T.lk == null) { T.lk = t.identifier; T.lx = t.clientX; T.ly = t.clientY; }
+      e.preventDefault();
+    }
+  }, { passive: false, capture: true });
+  addEventListener('touchmove', e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === T.mv) {
+        let dx = t.clientX - T.x0, dy = t.clientY - T.y0; const d = Math.hypot(dx, dy), R = 55;
+        if (d > R) { dx *= R / d; dy *= R / d; }
+        knob.style.transform = `translate(${dx}px,${dy}px)`;
+        T.s = Math.abs(dx) < 6 ? 0 : dx / R; T.f = Math.abs(dy) < 6 ? 0 : -dy / R; T.run = d > R * 1.35;
+        stick.classList.toggle('run', T.run); e.preventDefault();
+      } else if (t.identifier === T.lk) {
+        const dx = t.clientX - T.lx, dy = t.clientY - T.ly; T.lx = t.clientX; T.ly = t.clientY; e.preventDefault();
+        const P = me(); if (!P || !playing() || P.planOpen || P.expelled || P.camView != null || P.codeOpen) continue;
+        if (P.peek) { P.peekYaw = clamp(P.peekYaw - dx * .004, -.55, .55); P.pitch = clamp(P.pitch - dy * .004, -.35, .35); }
+        else { P.yaw -= dx * .0058; P.pitch = clamp(P.pitch - dy * .0058, -1.2, 1.2); }
+      }
+    }
+  }, { passive: false, capture: true });
+  const end = e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === T.mv) { T.mv = null; T.f = T.s = 0; T.run = false; stick.style.display = 'none'; stick.classList.remove('run'); }
+      if (t.identifier === T.lk) T.lk = null;
+    }
+  };
+  addEventListener('touchend', end, { capture: true }); addEventListener('touchcancel', end, { capture: true });
+
+  // Knöpfe nur im Spiel zeigen, passend zur Lage (Kameras, Automat, Schlüsselloch …)
+  (function loop() {
+    const P = me(), on = state === 'play' && !overlayOpen() && !!P;
+    tc.classList.toggle('on', on); document.body.classList.toggle('playing', on);
+    if (!on && T.mv != null) { T.mv = null; T.f = T.s = 0; stick.style.display = 'none'; }
+    if (on) {
+      const cam = P.camView != null;
+      camBtns.forEach(b => b.classList.toggle('hide', !cam));
+      btns.forEach((b, i) => b.classList.toggle('hide', cam && i !== 0 && i !== 7));
+    }
+    requestAnimationFrame(loop);
+  })();
+  // Mausfang braucht man am Handy nicht
+  try { const l0 = lock; lock = function () { if (!matchMedia('(pointer: coarse)').matches) l0(); }; } catch (e) {}
+
+  // Spielt man online mit einem Host, der eine andere Version hat, lädt das Spiel dessen Version in einen Rahmen –
+  // dort die Touch-Steuerung auch einbauen
+  const MOD = window.__touchMod;
+  if (MOD) setInterval(() => {
+    const fr = document.getElementById('htl-hostframe'); if (!fr) return;
+    try { const w = fr.contentWindow; if (w && w.__lab && w.__lab.dbg && !w.__touch) { w.__touchMod = MOD; w.__lab.dbg(MOD); } } catch (e) {}
+  }, 500);
+})();
+</script>
+
+<script>
+(() => {
+  const msg = document.getElementById('msg'), MOD = document.getElementById('mod').textContent;
+  // nach dem Spiel-Code einhängen: wartet auf die Test-Schnittstelle des Spiels und baut die Touch-Steuerung ein
+  const hook = '<script>(function w(n){var L=window.__lab;if(L&&L.dbg){try{window.__touchMod=' + JSON.stringify(MOD).replace(/<\//g, '<\\/') +
+    ';L.dbg(window.__touchMod);}catch(e){console.error("Touch:",e);}}else if(n<200)setTimeout(function(){w(n+1);},50);})(0);<\/script>';
+  function start(html) {
+    if (!/__lab/.test(html)) { msg.innerHTML = 'Das ist nicht die Spieldatei <b>labyrinth-htl.html</b>.'; return; }
+    html = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, hook + '</body>') : html + hook;
+    document.open(); document.write(html); document.close();
+  }
+  function pick() {
+    msg.innerHTML = '<p>Die Seite ist direkt als Datei geöffnet, da darf sie das Spiel nicht selbst laden.</p>' +
+      '<p><button id="pk">labyrinth-htl.html auswählen</button></p><small>Die Datei liegt im selben Ordner wie diese Seite.</small>' +
+      '<input id="fi" type="file" accept=".html,.htm" hidden>';
+    const fi = document.getElementById('fi');
+    document.getElementById('pk').onclick = () => fi.click();
+    fi.onchange = () => { const f = fi.files[0]; if (f) f.text().then(start); };
+  }
+  if (location.protocol === 'file:') pick();
+  else fetch('labyrinth-htl.html', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(start).catch(pick);
+})();
+</script>
+</body>
+</html>
