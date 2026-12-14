@@ -26,7 +26,6 @@
   #views { position:fixed; inset:0; pointer-events:none; }
   .pview { position:absolute; top:0; bottom:0; overflow:hidden; }
   .pview + .pview { border-left:3px solid #000; }
-  body.analyse .pview .vignette, body.analyse .pview .chase { display:none !important; }
   .pview .vignette { position:absolute; inset:0; background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.8) 100%); }
   .pview .chase { position:absolute; inset:0; opacity:0; background:radial-gradient(ellipse at center, transparent 40%, rgba(150,0,0,.55) 100%); }
   .phud { position:absolute; top:52px; left:12px; max-width:62%; display:flex; gap:6px; flex-wrap:wrap; z-index:5; }
@@ -215,10 +214,6 @@
    und das Spiel läuft in einem Vollbild-Rahmen mit der Host-Version weiter (siehe beitreten.html). */
 const HTL_IN = (() => { try { return window.HTL_JOIN || null; } catch (e) { return null; } })();   // vom Lader gesetzt: { code, only, v }
 const JOIN_ONLY = !!(HTL_IN && HTL_IN.only);   // Nur-Beitreten: kein eigenes Spiel starten
-// Map-Analyse: keine Lehrer, alles hell beleuchtet, Stockwerk per Bild↑/Bild↓ wechseln
-const ANALYSE = (() => { try { return /[?&]analyse\b/i.test(location.search) || /analyse/i.test(location.hash) || !!(HTL_IN && HTL_IN.analyse); } catch (e) { return false; } })();
-const ALL_TASKS = (() => { try { return /[?&]alleAufgaben\b/i.test(location.search); } catch (e) { return false; } })();
-if (ANALYSE) { document.title = 'HTL Labyrinth – Map-Analyse'; document.body.classList.add('analyse'); }
 const SRC = (() => {
   let s = null;
   try { if (window.parent !== window && typeof parent.HTL_HOSTSRC === 'string') s = parent.HTL_HOSTSRC; } catch (e) {}
@@ -2091,6 +2086,80 @@ function exitDoorEdge(F, B, k, d, h) {
 }
 MX.exitSign = new THREE.MeshBasicMaterial({ map: tex((g, w, h) => { g.fillStyle = '#7a1010'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 26px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EINGANG · ZUGESPERRT', w / 2, h / 2 + 1); }, 320, 64) });
 MX.reader = new THREE.MeshBasicMaterial({ color: 0xff2a20 });
+
+/* ---------- Hangartor & Startbahn ----------
+   Das Tor sitzt in der Nordwand des Hangars, 4 Felder breit, vor der Nase des Flugzeugs. In der Schlussszene
+   rollt es hoch, das Flugzeug rollt hinaus, biegt rechts auf die Startbahn ein und hebt Richtung Osten ab. */
+const GATE_H = 5, RUN_OUT = 14, RUN_R = 7;   // Torhöhe · gerades Stück vor dem Tor bis zur Kurve · Kurvenradius
+MX.hazard = new THREE.MeshStandardMaterial({ roughness: .6, map: tex((g, w, h) => { g.fillStyle = '#e8b81c'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1b1b'; for (let y = -w; y < h + w; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + w * .5); g.lineTo(w, y + w * .5 + 32); g.lineTo(0, y + 32); g.fill(); } }, 64, 256) });
+MX.gateLamp = new THREE.MeshBasicMaterial({ color: 0xfff1cf });
+MX.gateSign = new THREE.MeshBasicMaterial({ map: tex((g, w, h) => { g.fillStyle = '#1d3b6e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 40px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('HANGAR 1', w / 2, h / 2 + 2); }, 320, 72) });
+const gateCanvas = canvasOf(128, 128, (g, w, h) => {
+  // Rolltor aus Stahl-Lamellen: je Lamelle oben hell, unten eine dunkle Fuge
+  for (let r = 0; r < 2; r++) { const y = r * 64, gr = g.createLinearGradient(0, y, 0, y + 64); gr.addColorStop(0, '#b9bec3'); gr.addColorStop(.75, '#8e959b'); gr.addColorStop(1, '#5d6368'); g.fillStyle = gr; g.fillRect(0, y, w, 64); g.fillStyle = '#3a3f44'; g.fillRect(0, y + 60, w, 4); }
+  noise(g, w, h, 10);
+});
+function planGate(F) {
+  const hc = []; for (let k = 0; k < N; k++) if (F.hall[k] === 'hangar' && F.type[k] === HALL) hc.push(k);
+  if (hc.length <= 6) return null;
+  let i0 = 1e9, i1 = -1, j0 = 1e9, j1 = -1;
+  hc.forEach(k => { i0 = Math.min(i0, k % nx); i1 = Math.max(i1, k % nx); j0 = Math.min(j0, (k / nx) | 0); j1 = Math.max(j1, (k / nx) | 0); });
+  const px = (i0 + i1 + 1) / 2 * C - 2.5, pz = (j0 + j1 + 1) / 2 * C + 1.5;
+  const g0 = Math.max(i0, Math.round(px / C - 2)), g1 = Math.min(i1, g0 + 3);
+  // nur, wenn die ganze Torbreite an der Nordwand des Hangars direkt ins Freie führt
+  for (let i = g0; i <= g1; i++) { const k = j0 * nx + i, n = nb(k, 3); if (F.hall[k] !== 'hangar' || (n >= 0 && hasFloor(n, 0))) return { px, pz, none: true }; }
+  return { px, pz, i0: g0, i1: g1, j: j0, x0: g0 * C, x1: (g1 + 1) * C, z: j0 * C, h: Math.min(GATE_H, cellH(F, j0 * nx + g0) - .4) };
+}
+const isGate = (F, k, d) => !!(F.gate && !F.gate.none && d === 3 && ((k / nx) | 0) === F.gate.j && k % nx >= F.gate.i0 && k % nx <= F.gate.i1);
+function gateEdge(F, B, k, d, h) {
+  const G = F.gate, mat = wallMatFor(F, k, -1);
+  if (G.h < H0) seg(B, mat, k, d, G.h, H0, 0, C, TW, null, false);
+  if (h > Math.max(H0, G.h)) seg(B, upperOf(mat), k, d, Math.max(H0, G.h), h, 0, C, TW, null, false);
+  if (k % nx !== G.i0) return;
+  // das Tor selbst: ein Stück über alle vier Felder, rollt in der Schlussszene nach oben in den Kasten
+  const w = G.x1 - G.x0, cm = (G.x0 + G.x1) / 2, tx = texOf(gateCanvas, w / 3, G.h / .5);
+  const panel = new THREE.Mesh(BOX, new THREE.MeshStandardMaterial({ map: tx, roughness: .5, metalness: .2 }));
+  panel.scale.set(w, G.h, .12); panel.position.set(cm, G.h / 2, G.z); F.group.add(panel); G.panel = panel; G.tex = tx;
+  B.add(BOX, MT.metal, M(cm, G.h + .25, G.z + .3, w + .2, .5, .55));                                  // Rollenkasten innen über dem Tor
+  for (const x of [G.x0, G.x1]) B.add(BOX, MX.hazard, M(x, G.h / 2, G.z, .24, G.h, TW + .06));        // Torpfosten mit Warnstreifen
+  addCol(F, G.x0, G.z - .1, G.x1, G.z + .1);
+  // außen: zwei Scheinwerfer und ein Schild über dem Tor
+  const o = G.z - TW / 2 - .05;
+  for (const x of [cm - 4, cm + 4]) B.add(BOX, MX.gateLamp, M(x, G.h + .55, o - .2, .7, .22, .4));
+  B.add(BOX, MX.gateSign, M(cm, G.h + 1.25, o - .02, 3.2, .72, .04));
+}
+let runwayG = null;
+const RWM = {};
+function buildRunway(G) {
+  if (runwayG) scene.remove(runwayG); runwayG = null;
+  if (!G || G.none) return;
+  if (!RWM.asph) {
+    RWM.asph = new THREE.MeshStandardMaterial({ color: 0x2c2e32, roughness: 1, fog: false });
+    RWM.taxi = new THREE.MeshStandardMaterial({ color: 0x333539, roughness: 1, fog: false });
+    RWM.white = new THREE.MeshBasicMaterial({ color: 0xa9abad, fog: false });
+    RWM.yellow = new THREE.MeshBasicMaterial({ color: 0x9c7d1c, fog: false });
+    RWM.edge = new THREE.MeshBasicMaterial({ color: 0xfff3d6, fog: false });
+    RWM.blue = new THREE.MeshBasicMaterial({ color: 0x3f74ff, fog: false });
+    RWM.green = new THREE.MeshBasicMaterial({ color: 0x32ff7a, fog: false });
+    RWM.red = new THREE.MeshBasicMaterial({ color: 0xff3a2a, fog: false });
+  }
+  runwayG = new THREE.Group(); scene.add(runwayG);
+  const B = new Batch(), x0 = G.px, zt = G.z - RUN_OUT, zr = zt - RUN_R, xa = x0 - 25, xb = x0 + 190, W = 14;
+  // Vorfeld vor dem Tor, Rollweg nach Norden, Startbahn nach Osten
+  B.add(FLATP, RWM.taxi, M((G.x0 + G.x1) / 2, .006, G.z - 4, G.x1 - G.x0 + 4, 1, 8));
+  B.add(FLATP, RWM.taxi, M(x0 + 1.5, .005, (G.z - 8 + zr + W / 2) / 2, 12, 1, G.z - 8 - zr - W / 2 + .2));
+  B.add(FLATP, RWM.asph, M((xa + xb) / 2, .008, zr, xb - xa, 1, W));
+  // Markierungen: Mittellinie, Schwellen an beiden Enden, gelbe Rolllinie mit Kurve
+  for (let x = xa + 22; x < xb - 14; x += 11) B.add(FLATP, RWM.white, M(x, .014, zr, 5.5, 1, .45));
+  for (const xe of [xa + 6, xb - 6]) for (let i = 0; i < 6; i++) { const zz = zr - W / 2 + 1.6 + i * (W - 3.2) / 5; B.add(FLATP, RWM.white, M(xe, .014, zz, 8, 1, .9)); }
+  B.add(FLATP, RWM.yellow, M(x0, .013, (G.z - .5 + zt) / 2, .3, 1, G.z - .5 - zt));
+  for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * Math.PI / 2; B.add(FLATP, RWM.yellow, M(x0 + RUN_R - RUN_R * Math.cos(a), .013, zt - RUN_R * Math.sin(a), .3, 1, RUN_R * Math.PI / 24 + .05, -a)); }
+  // Befeuerung: weiße Randlichter, grün am Anfang, rot am Ende, blau am Rollweg
+  for (let x = xa; x <= xb + .1; x += 12) for (const s of [-1, 1]) B.add(BOX, RWM.edge, M(x, .12, zr + s * (W / 2 + .4), .22, .24, .22));
+  for (let i = 0; i < 6; i++) { const zz = zr - W / 2 + 1 + i * (W - 2) / 5; B.add(BOX, RWM.green, M(xa - .6, .12, zz, .22, .24, .22)); B.add(BOX, RWM.red, M(xb + .6, .12, zz, .22, .24, .22)); }
+  for (let z = G.z - 9; z > zr + W / 2 + 1; z -= 4) for (const s of [-1, 1]) B.add(BOX, RWM.blue, M(x0 + s * 5.5, .12, z, .2, .22, .2));
+  B.build(runwayG);
+}
 MX.secSign = new THREE.MeshBasicMaterial({ map: tex((g, w, h) => { g.fillStyle = '#1a1d22'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffcc33'; g.font = 'bold 30px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SECURITY', w / 2, h / 2 + 2); }, 256, 64) });
 
 /* ---------- Flucht- und Rettungspläne an den Wänden ---------- */
@@ -2407,7 +2476,7 @@ function buildFloor(F) {
   const g = new THREE.Group(); g.position.y = F.f * FH; g.visible = false; world.add(g); F.group = g;
   const B = new Batch(); BUILD_F = F;   // desk()/chair()/bin() setzen ab hier Modelle
   F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.boards = []; F.slots = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map(); F.bagSpots = []; F.passes = [];
-  diagPrepare(F);
+  diagPrepare(F); F.gate = F.f === 0 ? planGate(F) : null;
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t === NONE) continue;
     const x = cx(k), z = cz(k), h = cellH(F, k);
@@ -2429,7 +2498,8 @@ function buildFloor(F) {
         const exterior = !(n >= 0 && hasFloor(n, F.f)), st = F.stairAt.get(k), rk = roomOf(F, k);
         // keine Fenster: an langen Stiegen, hinter der Tafel im Vortragssaal, und wo nebenan ein Stock darüber bis zum Boden reicht
         const solid = (st && st.long) || (rk && rk.face === 'N' && d === 3) || (F.f === 0 && n >= 0 && topFloor(n) > 0);
-        if (exterior && F.f === 0 && isExit(k, d)) exitDoorEdge(F, B, k, d, h);
+        if (exterior && isGate(F, k, d)) gateEdge(F, B, k, d, h);
+        else if (exterior && F.f === 0 && isExit(k, d)) exitDoorEdge(F, B, k, d, h);
         else if (exterior && F.f >= 0 && t !== ELEV && !solid) windowEdge(F, B, k, d, h);
         else wallFull(F, B, t === ELEV ? MW.steel : F.f < 0 ? MW.concrete : wallMatFor(F, k, -1), k, d, h);
       }
@@ -2502,13 +2572,12 @@ function buildFloor(F) {
       for (let d = 0; d < 4 && !done; d++) if (isPlainWall(F, k, d) && !F.reserved[k] && k !== startK) { wallThing(F, B, k, d, 'vend'); F.used.add(k * 4 + d); done = true; }
       if (done) break;
     }
-    const hc = []; for (let k = 0; k < N; k++) if (F.hall[k] === 'hangar' && F.type[k] === HALL) hc.push(k);
-    if (hc.length > 6) {
-      let i0 = 1e9, i1 = -1, j0 = 1e9, j1 = -1;
-      hc.forEach(k => { i0 = Math.min(i0, k % nx); i1 = Math.max(i1, k % nx); j0 = Math.min(j0, (k / nx) | 0); j1 = Math.max(j1, (k / nx) | 0); });
-      // das Flugzeug steht mit der Nase nach Norden (dort ist draußen frei) und etwas links, damit die Tür und die Stiege frei bleiben
-      const x = (i0 + i1 + 1) / 2 * C - 2.5, z = (j0 + j1 + 1) / 2 * C + 1.5, ry = Math.PI / 2, s = .75;
-      ESC.plane = buildEscapePlane(F, x, z, ry, s); addColR(F, x, z, 4.6 * s, .8 * s, ry);
+    const G = F.gate;
+    if (G) {
+      // das Flugzeug steht mit der Nase zum Hangartor (Norden), etwas links, damit die Tür und die Stiege frei bleiben
+      const s = .75;
+      ESC.plane = buildEscapePlane(F, G.px, G.pz, Math.PI / 2, s); addColR(F, G.px, G.pz, 4.6 * s, .8 * s, Math.PI / 2);
+      buildRunway(G);
     }
   }
   BUILD_F = null; B.build(g);
@@ -2540,6 +2609,8 @@ function buildExterior() {
       for (let f = 0; f <= tf; f++) {
         const y0 = f * FH, y1 = f === tf ? top : (f + 1) * FH;
         if (y1 <= lower) continue;
+        const G = f === 0 && Fl[0] && isGate(Fl[0], k, d) ? Fl[0].gate : null;   // über dem Hangartor nur die Wand oberhalb
+        if (G) { if (y1 > G.h) B.add(PLANE, pick(facadeMats), M(ox, (G.h + y1) / 2, oz, C + .25, y1 - G.h, 1, ry)); continue; }
         if (y0 >= lower) B.add(PLANE, f === 0 && !inside[k] ? facadePlain : pick(facadeMats), M(ox, (y0 + y1) / 2, oz, C + .25, y1 - y0, 1, ry));
         else B.add(PLANE, facadePlain, M(ox, (lower + y1) / 2, oz, C + .25, y1 - lower, 1, ry));
       }
@@ -2634,12 +2705,16 @@ function buildSurroundings() {
   B.add(PLANE, new THREE.MeshBasicMaterial({ map: texOf(signC), fog: false }), M(sx + 24.9, 8.5, 110, 16, 3, 1, -Math.PI / 2));
   B.add(DISC, clockM, M(sx + 24.85, 5.4, 125, 2.4, 1, 2.4, -Math.PI / 2, 0, Math.PI / 2));
   const tree = new THREE.ConeGeometry(.5, 1, 7), treeM = new THREE.MeshStandardMaterial(nf({ color: 0x15240f, roughness: 1 }));
+  // Flugfeld nördlich vom Hangar frei lassen (Rollweg und Startbahn der Schlussszene)
+  let hi0 = 1e9, hi1 = -1, hj0 = 1e9; PLAN.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === "h") { hi0 = Math.min(hi0, i); hi1 = Math.max(hi1, i); hj0 = Math.min(hj0, j); } });
+  const apx = (hi0 + hi1 + 1) / 2 * C - 2.5, azr = hj0 * C - RUN_OUT - RUN_R;
+  const onAir = (x, z) => hi1 >= 0 && ((x > apx - 38 && x < apx + 205 && z > azr - 14 && z < azr + 14) || (x > apx - 12 && x < apx + 18 && z > azr && z < hj0 * C + 2));
   for (let i = 0; i < 160; i++) {
     const x = -60 + rnd() * (WX + 140), z = -60 + rnd() * (WZ + 120);
     const k = cellAt(x, z); if (k >= 0 && topFloor(k) >= 0) continue;
     let near = false; for (let d = 0; d < 4 && !near; d++) { const m = cellAt(x + DI[d] * 5, z + DJ[d] * 5); if (m >= 0 && topFloor(m) >= 0) near = true; }
     if (near) continue;
-    const s = 4 + rnd() * 5; B.add(tree, treeM, M(x, s * 1.1, z, s, s * 2.2, s));
+    const s = 4 + rnd() * 5; if (onAir(x, z)) continue; B.add(tree, treeM, M(x, s * 1.1, z, s, s * 2.2, s));
   }
   B.build(grp);
   const sp = []; for (let i = 0; i < 1600; i++) { const a = rnd() * Math.PI * 2, e = Math.asin(.05 + rnd() * .95), r = 2600; sp.push(WX / 2 + Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, WZ / 2 + Math.sin(a) * Math.cos(e) * r); }
@@ -2966,7 +3041,6 @@ function moveToFloor(T, f) { if (T.g.parent) T.g.parent.remove(T.g); T.f = f; Fl
 function spawnTeachers() {
   for (const t of teachers) t.g.parent && t.g.parent.remove(t.g);
   teachers = [];
-  if (ANALYSE) return;
   const sx = cx(startK), sz = cz(startK);
   const any = (f, minD) => { const F = Fl[f], r = []; for (let k = 0; k < N; k++) if ((F.type[k] === COR || F.type[k] === HALL || F.type[k] === ROOM) && dist[f][k] >= 0 && !blockedAt(F, cx(k), cz(k), .45) && (f !== 0 || Math.hypot(cx(k) - sx, cz(k) - sz) > minD)) r.push(k); return r; };
   const kueCells = roomCells(2, 'kue');
@@ -4295,8 +4369,6 @@ const taskLevel = id => TASK_LEVEL[id] || 'leicht';
 const taskDef = id => PTASKS.find(t => t.id === id);
 // gleiche Auswahl auf allen Rechnern: hängt nur vom Level-Seed und dem Spieler-Platz ab
 function tasksFor(P) {
-  // ?alleAufgaben (z. B. aus labyrinth-htl-analyse.html): alle Aufgaben sind schon beim Start erledigt
-  if (ALL_TASKS) { const all = PTASKS.map(t => t.id); if (!P.pdone || P.pdone.length < all.length) P.pdone = all.slice(); return P.ptasks = all; }
   if (P.taskSeed === levelSeed && P.ptasks) return P.ptasks;
   let h = levelSeed | 0; for (const ch of keyOf(P)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
   const r = seeded(h), ids = PTASKS.map(t => t.id);
@@ -4764,45 +4836,91 @@ function cutOverlay() {
 }
 function startCutscene() {
   if (state === 'cutscene' || !ESC.plane) return;
-  const E = ESC.plane;
+  const E = ESC.plane, G = Fl[E.f] && Fl[E.f].gate && !Fl[E.f].gate.none ? Fl[E.f].gate : null;
   for (const P of local()) { closeShop(P); if (P.camView != null) exitCams(P); closeCodepad(P); P.repairT = null; }
   state = 'cutscene'; if (document.pointerLockElement) document.exitPointerLock();
-  document.body.classList.add('cutscene'); const ov = cutOverlay(); ov.className = 'show'; ov.querySelector('.txt').textContent = '';
+  setOutside(true); document.body.classList.add('cutscene'); const ov = cutOverlay(); ov.className = 'show'; ov.querySelector('.txt').textContent = '';
   E.prop.visible = true; E.broken.visible = false;
-  CUT = { t: 0, nx: Math.cos(E.ry), nz: -Math.sin(E.ry), x0: E.x, z0: E.z, eng: 0, out: false, done: false };
-  // Kamera im Hangar: vorne seitlich, aber nur so weit, wie der Hangar Platz hat
-  { const F = Fl[E.f]; let side = 2; for (const sd of [6, 5, 4, 3, 2.2]) { const x = E.x + CUT.nx * 7.5 + CUT.nz * sd, z = E.z + CUT.nz * 7.5 - CUT.nx * sd, k = cellAt(x, z); if (k >= 0 && F.type[k] === HALL && !blockedAt(F, x, z, .4)) { side = sd; break; } } CUT.side = side; }
+  if (E.g.parent) E.g.parent.remove(E.g); scene.add(E.g); E.g.position.set(E.x, 0, E.z); E.g.rotation.order = 'YXZ';
+  const gz = G ? G.z : E.z - 9;
+  CUT = { t: 0, s: 0, v: 0, h: 0, vy: 0, x0: E.x, z0: E.z, zt: gz - RUN_OUT, R: RUN_R, gate: G, eng: 0, bang: 0, roll: -1, shot: -1, shotT: 0, done: false,
+    cam: new THREE.Vector3(), look: new THREE.Vector3() };
+  // die Lehrer stürmen hinter dem Flugzeug aus dem Hangar – erreichen es aber nie
+  CUT.chasers = teachers.filter(T => T.g).map((T, i) => {
+    if (T.f !== 0) moveToFloor(T, 0);
+    T.g.visible = false; T.stunT = 0;
+    return { T, i, on: false, sp: 0, delay: 4.4 + i * .35 + Math.random() * .3, v: T.type === 'roller' ? 8.6 : T.type === 'direktor' ? 8 : 6.8 + Math.random() * 1.2,
+      x: E.x + (i - 2.5) * 1.3, z: E.z + 3.6 + (i % 2) * 1.1 };
+  });
+  exitLight.color.set(0xffe4bd); exitLight.distance = 30; exitLight.position.set(E.x, 6, gz - 1.5); exitLight.intensity = 2.6;
+}
+// Weg des Flugzeugs: geradeaus durchs Tor nach Norden, Rechtskurve, dann die Startbahn entlang nach Osten
+function cutPath(c, s) {
+  const L1 = c.z0 - c.zt, A = c.R * Math.PI / 2;
+  if (s < L1) return [c.x0, c.z0 - s, Math.PI / 2];
+  if (s < L1 + A) { const a = (s - L1) / c.R; return [c.x0 + c.R - c.R * Math.cos(a), c.zt - c.R * Math.sin(a), Math.PI / 2 - a]; }
+  return [c.x0 + c.R + (s - L1 - A), c.zt - c.R, 0];
 }
 function updateCutscene(dt) {
   const c = CUT, E = ESC.plane; if (!c || !E) return;
-  c.t += dt; const t = c.t;
-  E.prop.rotation.x += dt * (8 + Math.min(t, 3) * 28);
-  c.eng -= dt; if (c.eng <= 0) { c.eng = .07; noiseHit(.04 + Math.min(.22, t * .05), 0, 'lowpass', 80 + Math.min(t, 6) * 45, .1); }
-  if (t < 4.5) {
-    // Bild 1: im Hangar – der Propeller springt an, das Flugzeug rollt los
-    const d = Math.max(0, t - 1.6) ** 2 * .9;
-    E.g.position.set(c.x0 + c.nx * d, 0, c.z0 + c.nz * d);
-    cutCam.position.set(c.x0 + c.nx * 7.5 + c.nz * c.side, 1.9, c.z0 + c.nz * 7.5 - c.nx * c.side);
-    cutCam.lookAt(E.g.position.x + c.nx * 1.5, 1.4, E.g.position.z + c.nz * 1.5);
-    exitLight.position.set(c.x0, 4, c.z0); exitLight.intensity = 2.4;
-  } else {
-    // Bild 2: draußen – das Flugzeug hebt ab und fliegt über die Stadt davon
-    if (!c.out) {
-      c.out = true; setOutside(true); document.body.classList.add('cutscene');
-      const fl = cutOverlay().querySelector('.flash'); fl.style.transition = 'none'; fl.style.opacity = 1; setTimeout(() => { fl.style.transition = 'opacity .9s'; fl.style.opacity = 0; }, 40);
-      if (E.g.parent) E.g.parent.remove(E.g); scene.add(E.g); E.g.rotation.order = 'YXZ';
-      c.ox = c.x0 + c.nx * 16; c.oz = c.z0 + c.nz * 16;
-    }
-    const u = t - 4.5, d = 7 * u + 2.6 * u * u, h = Math.max(0, u - 1.1) ** 2 * 1.6;
-    E.g.position.set(c.ox + c.nx * d, .2 + h, c.oz + c.nz * d);
-    E.g.rotation.z = Math.min(.32, Math.max(0, u - 1.1) * .22);
-    // erst von der Seite zuschauen, wie es aus dem Hangar rollt, dann hinterherfliegen
-    const sx = c.ox + c.nx * 4 + c.nz * 13, sz = c.oz + c.nz * 4 - c.nx * 13, fx = E.g.position.x - c.nx * 11 + c.nz * 5, fz = E.g.position.z - c.nz * 11 - c.nx * 5, k2 = Math.min(1, Math.max(0, (u - 1.6) / 1.6));
-    cutCam.position.set(sx + (fx - sx) * k2, 3 + (E.g.position.y + 2.5 - 3) * k2, sz + (fz - sz) * k2);
-    cutCam.lookAt(E.g.position.x, E.g.position.y + 1, E.g.position.z);
-    if (u > 2.4) { const tx = cutOverlay().querySelector('.txt'); if (!tx.textContent) tx.innerHTML = '✈️ Ihr seid entkommen!<small>Die HTL Eisenstadt verschwindet unter euch in der Nacht …</small>'; }
+  c.t += dt; const t = c.t, G = c.gate;
+  // Motor: springt nach gut einer Sekunde an, wird beim Startlauf laut
+  const run = Math.min(1, Math.max(0, (t - 1.1) / 1.4));
+  E.prop.rotation.x += dt * (4 + run * 30 + c.v * .6);
+  c.eng -= dt; if (c.eng <= 0 && t > 1.1) { c.eng = .07; noiseHit(.04 + Math.min(.24, run * .05 + c.v * .007), 0, 'lowpass', 80 + run * 90 + c.v * 7, .1); }
+  // Hangartor rollt hoch
+  if (G && G.panel) {
+    const p = Math.min(1, Math.max(0, (t - .3) / 2.4)), f = 1 - .94 * p;
+    G.panel.scale.y = G.h * f; G.panel.position.y = G.h - G.h * f / 2; G.tex.repeat.y = G.h / .5 * f;
+    if (p > 0 && p < 1) { c.bang -= dt; if (c.bang <= 0) { c.bang = .2; noiseHit(.06, 0, 'lowpass', 150, .18); } }
   }
-  if (t > 11 && !c.done) {
+  // Rollen: langsam aus dem Hangar und durch die Kurve, auf der Startbahn Vollgas, ab 27 m/s hebt es ab
+  const L = c.z0 - c.zt + c.R * Math.PI / 2;
+  if (t > 2.7) {
+    if (c.s < L - .3) c.v = Math.min(7, c.v + 3 * dt);
+    else { if (c.roll < 0) c.roll = t; c.v = Math.min(50, c.v + 6.5 * dt); }
+  }
+  c.s += c.v * dt;
+  if (c.v > 27) c.vy = Math.min(10, c.vy + 5 * dt);
+  c.h += c.vy * dt;
+  const [x, z, ry] = cutPath(c, c.s), hx = Math.cos(ry), hz = -Math.sin(ry);
+  E.g.position.set(x, c.h, z); E.g.rotation.y = ry; E.g.rotation.z = Math.min(.24, c.vy * .028);
+  // Lehrer: laufen auf einen Platz 9 m hinter dem Flugzeug zu (näher kommen sie nicht), geben auf, wenn es abgehoben hat
+  let mx = 0, mz = 0, n = 0;
+  const nc = c.chasers.length;
+  for (const q of c.chasers) {
+    const T = q.T;
+    if (!q.on) { if (t < q.delay) continue; q.on = true; T.g.visible = true; T.state = 'chase'; }
+    const lat = (q.i - (nc - 1) / 2) * 1.6, tx = x - hx * 9 - hz * lat, tz = z - hz * 9 + hx * lat;
+    const dx = tx - q.x, dz = tz - q.z, d = Math.hypot(dx, dz), far = Math.hypot(x - q.x, z - q.z);
+    const want = (c.h > 3 && far > 32) || d < .6 ? 0 : q.v;
+    q.sp += (want - q.sp) * Math.min(1, dt * (want ? 3 : 1.3));
+    const st = Math.min(d, q.sp * dt); if (d > .01) { q.x += dx / d * st; q.z += dz / d * st; }
+    T.x = q.x; T.z = q.z; T.f = 0;
+    T.dir += angDiff(T.dir, q.sp > 1 && d > .6 ? Math.atan2(dx, dz) : Math.atan2(x - q.x, z - q.z)) * Math.min(1, dt * 8);
+    T.moving = q.sp > .3 ? q.sp : 0; T.g.position.set(T.x, 0, T.z); T.g.rotation.y = T.dir;
+    animateTeacher(T, dt, t);
+    mx += q.x; mz += q.z; n++;
+  }
+  // Kamera: 1) im Hangar hinter dem Flugzeug  2) draußen an der Startbahn  3) hinter den Lehrern, die zurückbleiben
+  const shot = t < 3.4 ? 0 : x < c.x0 + c.R + 12 ? 1 : 2;
+  if (shot !== c.shot) { c.shot = shot; c.shotT = t; }
+  const cam = c.cam, look = c.look, k = Math.min(1, dt * 3);
+  if (shot === 0) {
+    cam.set(c.x0 + 3.6, 3.1, c.z0 + 4.4); look.set(c.x0 - .3, 2.2, c.zt + 2);
+  } else if (shot === 1) {
+    cam.set(c.x0 + 18, 2, c.zt - c.R - 10);
+    const lx = x + hx * 2, lz = z + hz * 2;
+    if (t - c.shotT < .05) look.set(lx, 1.6, lz); else look.lerp(new THREE.Vector3(lx, 1.6 + c.h, lz), k);
+  } else {
+    const ax = n ? mx / n : x - 20, az = n ? mz / n : z;
+    const want = new THREE.Vector3(ax - 15, 4.2, az + 7), lk = new THREE.Vector3(ax * .35 + x * .65, 1 + c.h * .45, az * .35 + z * .65);
+    if (t - c.shotT < .05) { cam.copy(want); look.copy(lk); } else { cam.lerp(want, k); look.lerp(lk, k * 1.5); }
+    if (t - c.shotT > 2.2) { const tx = cutOverlay().querySelector('.txt'); if (!tx.textContent) tx.innerHTML = '✈️ Ihr seid entkommen!<small>Die Lehrer bleiben auf der Startbahn zurück …</small>'; }
+  }
+  cutCam.fov = shot === 2 ? 38 : 60;
+  cutCam.position.copy(cam); cutCam.lookAt(look);
+  if (shot === 2 && t - c.shotT > 7.5 && !c.done) {
     c.done = true;
     if (mode !== 'guest') { cutCleanup(); win(); }
     else cutOverlay().querySelector('.txt').innerHTML = '✈️ Ihr seid entkommen!<small>Warte auf den Host …</small>';
@@ -4811,14 +4929,14 @@ function updateCutscene(dt) {
 function cutCleanup() {
   const E = ESC.plane; if (E && E.g.parent === scene) scene.remove(E.g);
   document.body.classList.remove('cutscene'); const ov = document.getElementById('cutOv'); if (ov) ov.className = '';
-  CUT = null; exitLight.intensity = 0;
+  CUT = null; exitLight.intensity = 0; exitLight.color.set(0x44ff88); exitLight.distance = 11;
 }
 function renderCutscene() {
   renderer.setScissorTest(false); renderer.setViewport(0, 0, innerWidth, innerHeight);
-  for (const f of FLOORS) if (Fl[f] && Fl[f].group) Fl[f].group.visible = !CUT.out && f === 0;
+  for (const f of FLOORS) if (Fl[f] && Fl[f].group) Fl[f].group.visible = f === 0;
   for (const P of players) P.avatar.visible = false;
   for (const l of FLASHES) l.intensity = 0; for (const l of GLOWS) l.intensity = 0;
-  if (!CUT.out) ambient.intensity = .35;
+  ambient.intensity = .35;
   cutCam.aspect = innerWidth / innerHeight; cutCam.updateProjectionMatrix();
   renderer.render(scene, cutCam);
 }
@@ -4905,7 +5023,6 @@ function setFloor(f) {
 function setOutside(on) {
   document.body.classList.toggle('outside', on);
   if (on) { scene.fog = null; ambient.intensity = .35; hemi.intensity = .45; moon.intensity = .7; exitLight.intensity = 0; headLight.intensity = 0; }
-  else if (ANALYSE) { scene.fog = new THREE.Fog(0x04060a, 10, 45); hemi.intensity = .45; moon.intensity = .28; }   // Analyse: hell, aber nicht taghell
   else { scene.fog = new THREE.Fog(0x04060a, 2, 24); hemi.intensity = .12; moon.intensity = .18; }
 }
 
@@ -4950,7 +5067,6 @@ function helpHtml(kind) {
 function mainMenu() {
   leaveGame(); voiceStop(true);
   if (JOIN_ONLY) return joinMenu(HTL_IN.code || '');
-  if (ANALYSE) return analyseMenu();
   screenFn = mainMenu;
   screen(`<h1>HTL LABYRINTH</h1><div class="sub">HTL Eisenstadt · Erdgeschoß nach deinem Plan</div>
     <div class="menu">
@@ -4962,27 +5078,6 @@ function mainMenu() {
     <div class="row">${fullBtn('mFull')}<button id="mHelp" class="secondary">❔ Steuerung</button></div>
     <p class="small">${STORY}</p>`,
   { mSingle: () => startLocal('single'), mSplit: () => startLocal('split'), mHost: hostMenu, mJoin: () => joinMenu(''), mFull: toggleFull, mHelp: helpMenu });
-}
-function analyseMenu() {
-  screenFn = analyseMenu;
-  screen(`<h1>MAP-ANALYSE</h1><div class="sub">HTL Labyrinth · ohne Lehrer · alles beleuchtet</div>
-    <p>Lauf frei durch die Schule. Diese Version lädt immer das aktuelle Spiel (labyrinth-htl.html) – Änderungen dort sind hier sofort mit drin.</p>
-    <div class="help"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen · Maus schauen · <kbd>Shift</kbd> laufen · <kbd>E</kbd> Türen ·
-      <kbd>Bild ↑</kbd> / <kbd>Bild ↓</kbd> Stockwerk wechseln · <kbd>M</kbd> Karte · <kbd>N</kbd> neue Schule (neuer Zufall)</div>
-    <div class="menu"><button id="aGo" class="primary big">Los geht's</button></div>
-    <div class="row">${fullBtn('mFull')}</div>`,
-  { aGo: () => { startLocal('single'); play(); }, mFull: toggleFull });
-}
-// Map-Analyse: ins nächste Stockwerk springen (gleiche Stelle, sonst das nächste freie Feld)
-function analyseFloor(dir) {
-  const P = local()[0]; if (!P) return;
-  const i0 = FLOORS.indexOf(P.f), f = FLOORS[i0 + dir]; if (f === undefined) { toast(dir > 0 ? 'Höher geht es nicht.' : 'Tiefer geht es nicht.'); return; }
-  const F = Fl[f], ok = k => k >= 0 && (F.type[k] === COR || F.type[k] === HALL || F.type[k] === ROOM) && dist[f][k] >= 0;
-  withP(P, () => {
-    let k = cellAt(px, pz);
-    if (!ok(k)) { let bd = 1e9, bk = -1; for (let m = 0; m < N; m++) if (ok(m)) { const d = Math.hypot(cx(m) - px, cz(m) - pz); if (d < bd) { bd = d; bk = m; } } k = bk; if (k < 0) return; px = cx(k); pz = cz(k); }
-    setFloor(f); stairY = 0; toast(FLOOR_LONG[f]);
-  });
 }
 function helpMenu() {
   screenFn = helpMenu;
@@ -5829,8 +5924,6 @@ addEventListener('keydown', e => {
   }
   if (state !== 'play') return;
   if (e.code === 'KeyM') { showMap = !showMap; return; }
-  if (ANALYSE && (e.code === 'PageUp' || e.code === 'PageDown')) { e.preventDefault(); analyseFloor(e.code === 'PageUp' ? 1 : -1); return; }
-  if (ANALYSE && e.code === 'KeyN') { level = 1; resetPlayers(); buildLevel(); play(); toast('🏫 Neue Schule'); return; }
   if (e.code === 'Escape') { const bo = local().find(P => P.boardOpen); if (bo) { closeBoard(bo); return; } }
   if (e.code === 'Escape') { const cv = local().find(P => P.camView != null); if (cv) { exitCams(cv); return; } const so = local().find(P => P.shopOpen); if (so) { closeShop(so); return; } }
   if (e.code === 'KeyP' || e.code === 'Escape') { openPause(); return; }
@@ -6262,14 +6355,14 @@ function flashUpdate(dt) {
   for (const T of teachers) if (T.f === cur.f && T.type === 'kuschel' && Math.hypot(T.x - px, T.z - pz) < 13) kus = true;
   const on = fl.user && !hidden && !peek && !ME.expelled && fl.battery > 0;
   if (on) {
-    if (!ANALYSE) fl.battery = Math.max(0, fl.battery - dt * 100 / BATTERY_SECONDS);
+    fl.battery = Math.max(0, fl.battery - dt * 100 / BATTERY_SECONDS);
     if (fl.battery === 0) { toast('🔋 Batterie leer – such eine neue Batterie!'); click(); }
   }
   fl.sub -= dt; if (fl.sub <= 0) { fl.sub = .03 + rnd() * .1; fl.rnd = rnd(); }
   let v = on ? Math.min(1, .25 + fl.battery / 20 * .75) : 0;
   if (on && kus) v *= fl.rnd < .45 ? 0 : .25 + fl.rnd * .75;
   fl.val = v;
-  ME.flashI = (ANALYSE ? 1.3 : 2.7) * v; ME.glowI = ANALYSE ? .15 : hidden ? .25 : .5 * v + .04;
+  ME.flashI = 2.7 * v; ME.glowI = hidden ? .25 : .5 * v + .04;
   const pct = Math.ceil(fl.battery);
   $('lamp').textContent = `🔋 ${pct} %` + (!fl.user ? ' · aus' : on && kus ? ' · flackert' : '');
   const chip = $('lampChip');
@@ -6511,7 +6604,6 @@ function updatePlayer(dt, t, inp) {
       bob += sp / (sprinting ? 1.1 : .8) * Math.PI;
       if (onGround && Math.floor(bob / Math.PI) !== st0) thud(sprinting ? .07 : ME.crouch ? .012 : .035, 0, sprinting ? 210 : 170);
     }
-    if (ANALYSE) stamina = 1;   // Map-Analyse: unendlich Ausdauer
     else if (boostT <= 0) stamina =sprinting && !ME.mowMode ? Math.max(0, stamina - dt * .2) : Math.min(1, stamina + dt * .13);
     bobAmp += ((walking && onGround ? (sprinting ? 1.6 : 1) : 0) - bobAmp) * Math.min(1, dt * 8);
     stairCheck();
@@ -6793,7 +6885,7 @@ function render() {
       Q.flash.intensity = Q.active && Q.f === vf ? (Q.flashI || 0) : 0;
       Q.glow.intensity = Q === (P.specOf || P) && !camOn ? (Q.glowI || 0) : 0;
     }
-    ambient.intensity = ANALYSE ? .55 : camOn ? .55 : P.hidden ? .5 : P.f < 0 ? .12 : .22;
+    ambient.intensity = camOn ? .55 : P.hidden ? .5 : P.f < 0 ? .12 : .22;
     MX.reader.color.set(P.hasCard ? 0x30ff60 : 0xff2a20);
     exitLight.intensity = vf === goalF ? exitI : 0;
     headLight.intensity = G && G.f === vf ? 5.4 : 0;
@@ -6847,7 +6939,7 @@ window.__lab = {
   items: () => items.map(i => ({ id: i.id, type: i.type, f: i.f, x: +i.x.toFixed(1), z: +i.z.toFixed(1) })),
   lockers: f => Fl[f].lockerDoors.map(L => ({ x: +L.x.toFixed(2), z: +L.z.toFixed(2), fx: L.fx, fz: L.fz, open: L.open })), tables: f => Fl[f].tables.map(T => ({ x: +T.x.toFixed(2), z: +T.z.toFixed(2) })),
   P: i => players[i], T: type => teachers.find(o => o.type === type),
-  dbg: s => eval(s), version: () => VERSION, joinOnly: () => JOIN_ONLY, analyse: () => ANALYSE,
+  dbg: s => eval(s), version: () => VERSION, joinOnly: () => JOIN_ONLY,
   forges: f => Fl[f].forges || [], parts: i => ({ parts: players[i].parts.slice(), radar: players[i].radar }),
   wcs: () => FLOORS.reduce((n, f) => n + Fl[f].rooms.filter(r => r.kind === 'wc').length, 0),
   sayTo: (type, i) => withP(players[i], () => say(teachers.find(o => o.type === type), 'Soooo.', 'Sooo …')),
