@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTL Labyrinth – Map-Analyse</title>
+<style>
+  html,body { margin:0; height:100%; background:#05070c; color:#eef2f6; font-family:system-ui,"Segoe UI",Roboto,sans-serif; }
+  body { display:flex; align-items:center; justify-content:center; padding:16px; text-align:center; box-sizing:border-box; }
+  button { font:inherit; padding:10px 18px; border-radius:10px; border:0; background:#ff9a4d; color:#1a1206; font-weight:700; cursor:pointer; }
+  small { color:#9aa6b4; }
+</style>
+</head>
+<body>
+<div id="msg">Map-Analyse wird geladen …</div>
+
+<!--
+  Diese Datei enthält kein eigenes Spiel. Beim Start holt sie sich immer die normale Version (labyrinth-htl.html)
+  aus demselben Ordner, startet sie und ändert sie dann von außen:
+    · keine Lehrer
+    · alles heller (auch ohne Taschenlampe gut zu sehen), Lampe geht nie aus
+    · alle Aufgaben schon erledigt (gleich zum Flugzeug)
+    · unendlich Ausdauer
+    · Bild ↑ / Bild ↓ wechselt das Stockwerk, N baut eine neue Schule
+  Dafür braucht das Spiel keinen eigenen Analyse-Code: Die Änderungen laufen über die Test-Schnittstelle des Spiels
+  (window.__lab.dbg). Wird das Spiel geändert, ist die Änderung hier automatisch mit drin.
+-->
+<script id="mod" type="text/plain">
+(() => {
+  if (window.__analyse) return; window.__analyse = true;
+  document.title = 'HTL Labyrinth – Map-Analyse';
+  const css = document.createElement('style');
+  css.textContent = '.pview .vignette, .pview .chase { display:none !important; }' +
+    '#anaBadge { position:fixed; left:50%; bottom:8px; transform:translateX(-50%); z-index:2147483000; background:rgba(8,12,20,.78); color:#ffd27a;' +
+    ' font:600 12px system-ui,sans-serif; padding:4px 12px; border-radius:8px; pointer-events:none; white-space:nowrap; }';
+  document.head.appendChild(css);
+  const badge = document.createElement('div'); badge.id = 'anaBadge';
+  badge.textContent = 'MAP-ANALYSE · ohne Lehrer · alle Aufgaben erledigt · Bild ↑ / Bild ↓ Stockwerk · N neue Schule';
+  document.body.appendChild(badge);
+
+  // 1) keine Lehrer: nach jedem Einsetzen der Lehrer gleich wieder entfernen
+  const noTeachers = () => { for (const T of teachers) if (T.g && T.g.parent) T.g.parent.remove(T.g); teachers = []; };
+  const spawn0 = spawnTeachers;
+  spawnTeachers = function () { spawn0.apply(this, arguments); noTeachers(); };
+  noTeachers();
+
+  // 2) alle Aufgaben erledigt
+  const tasks0 = tasksFor;
+  tasksFor = function (P) { const ts = tasks0(P); if (!P.pdone) P.pdone = []; for (const id of ts) if (!P.pdone.includes(id)) P.pdone.push(id); return ts; };
+
+  // 3) heller, 4) Ausdauer und Lampe unendlich – vor jedem Bild nachstellen
+  const render0 = renderer.render.bind(renderer);
+  renderer.render = function (s, c) {
+    for (const P of players) { P.stamina = 1; if (P.fl) P.fl.battery = 100; }
+    if (state !== 'cutscene' && !document.body.classList.contains('outside')) {
+      ambient.intensity = Math.max(ambient.intensity, .55); hemi.intensity = .45; moon.intensity = .3;
+      for (const l of FLASHES) l.intensity = Math.min(l.intensity, 1.3);   // Lampe blendet sonst im hellen Haus
+      if (s.fog) { s.fog.near = 10; s.fog.far = 45; }
+    }
+    return render0(s, c);
+  };
+
+  // Bild ↑ / Bild ↓: an derselben Stelle ins nächste Stockwerk (sonst aufs nächste freie Feld) · N: neue Schule
+  function floorJump(dir) {
+    const P = local()[0]; if (!P) return;
+    const f = FLOORS[FLOORS.indexOf(P.f) + dir]; if (f === undefined) { toast(dir > 0 ? 'Höher geht es nicht.' : 'Tiefer geht es nicht.'); return; }
+    const F = Fl[f], ok = k => k >= 0 && (F.type[k] === COR || F.type[k] === HALL || F.type[k] === ROOM) && dist[f][k] >= 0;
+    withP(P, () => {
+      let k = cellAt(px, pz);
+      if (!ok(k)) {
+        let bd = 1e9, bk = -1;
+        for (let m = 0; m < N; m++) if (ok(m)) { const d = Math.hypot(cx(m) - px, cz(m) - pz); if (d < bd) { bd = d; bk = m; } }
+        if (bk < 0) return; px = cx(bk); pz = cz(bk);
+      }
+      setFloor(f); stairY = 0; toast(FLOOR_LONG[f]);
+    });
+  }
+  addEventListener('keydown', e => {
+    if (state !== 'play') return;
+    if (e.code === 'PageUp' || e.code === 'PageDown') { e.preventDefault(); e.stopImmediatePropagation(); try { floorJump(e.code === 'PageUp' ? 1 : -1); } catch (err) { console.error(err); } }
+    else if (e.code === 'KeyN') { e.stopImmediatePropagation(); try { level = 1; resetPlayers(); buildLevel(); play(); toast('🏫 Neue Schule'); } catch (err) { console.error(err); } }
+  }, true);
+})();
+</script>
+
+<script>
+(() => {
+  const msg = document.getElementById('msg'), MOD = document.getElementById('mod').textContent;
+  // nach dem Spiel-Code einhängen: wartet, bis die Test-Schnittstelle da ist, und schickt die Änderungen hinein
+  const hook = '<script>(function w(n){var L=window.__lab;if(L&&L.dbg){try{L.dbg(' + JSON.stringify(MOD).replace(/<\//g, '<\\/') +
+    ');}catch(e){console.error("Map-Analyse:",e);}}else if(n<200)setTimeout(function(){w(n+1);},50);})(0);<\/script>';
+  function start(html) {
+    if (!/__lab/.test(html)) { msg.innerHTML = 'Das ist nicht die Spieldatei <b>labyrinth-htl.html</b>.'; return; }
+    html = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, hook + '</body>') : html + hook;
+    document.open(); document.write(html); document.close();
+  }
+  // lokal per Doppelklick (file://) darf die Seite die Spieldatei nicht selbst lesen – dann einmal auswählen
+  function pick() {
+    msg.innerHTML = '<p>Die Seite ist direkt als Datei geöffnet, da darf sie das Spiel nicht selbst laden.</p>' +
+      '<p><button id="pk">labyrinth-htl.html auswählen</button></p><small>Die Datei liegt im selben Ordner wie diese Seite.</small>' +
+      '<input id="fi" type="file" accept=".html,.htm" hidden>';
+    const fi = document.getElementById('fi');
+    document.getElementById('pk').onclick = () => fi.click();
+    fi.onchange = () => { const f = fi.files[0]; if (f) f.text().then(start); };
+  }
+  if (location.protocol === 'file:') pick();
+  else fetch('labyrinth-htl.html', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }).then(start).catch(pick);
+})();
+</script>
+</body>
+</html>
