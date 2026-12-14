@@ -257,7 +257,7 @@ const PLAN = [
   '   aaaaaaaaaaaaaOOOQQQ  WWWWWW   uu..eeeezz ',
   '   aaaaaaaaaaaaayyQQQQ  WWWWWW   uu..eeee   ',
   '   aaaaaaaaaaaaayyQQQQ  WWWWWW     ..ffff   ',
-  '......................>>....       ..ffff   ',
+  '.....................>>.....       ..ffff   ',
   '.....................................gggg   ',
   '  BBBB..#v#v#..ccHHH   11..EEE  445..gggg   ',
   '  BBBB..#####..ccHHH   33..EEE  445..iiii   ',
@@ -270,7 +270,7 @@ const PLAN = [
   '  GGGG..@####..##HHH   UU..MMM  TTT..mmmm   ',
   '  GGGG..#####..##HHH   UU..MMM  TTT..nnnn   ',
   '  GGGG..#####..##HHH   UU..MMM  888..nnnn   ',
-  '  ####..#^#^#.......>>...............oooo   ',
+  '  ####..#^#^#........>>..............oooo   ',
   '  LLLL.........Z.....................oooo   ',
   '  LLLL..#######Z       RR..ss    dd..kkkkk  ',
   '  ..............       RR..ss    dd..kkkkk  ',
@@ -296,7 +296,7 @@ const ROOMS = {
 };
 // Türen [Spalte, Zeile, Richtung] – Richtung 0 = rechts, 1 = links, 2 = unten, 3 = oben
 const DOORS = [
-  [5, 4, 3], [36, 7, 3], [35, 8, 1], [18, 10, 1], [35, 10, 1], [37, 10, 1], [17, 12, 3], [20, 12, 3], [26, 12, 3], [37, 12, 1], [37, 13, 1], [16, 14, 3],
+  [36, 7, 3], [35, 8, 1], [18, 10, 1], [35, 10, 1], [37, 10, 1], [17, 12, 3], [19, 12, 3], [26, 12, 3], [37, 12, 1], [37, 13, 1], [16, 14, 3],
   [18, 14, 3], [25, 14, 1], [27, 14, 3], [32, 14, 3], [35, 14, 1], [6, 15, 1], [25, 15, 1], [37, 15, 1], [25, 16, 1], [35, 16, 1], [35, 17, 1], [37, 17, 1],
   [8, 18, 1], [25, 18, 1], [27, 18, 1], [35, 18, 1], [6, 19, 1], [37, 19, 1], [8, 20, 1], [25, 20, 1], [27, 20, 1], [35, 20, 1], [37, 21, 1], [35, 22, 1],
   [6, 23, 1], [25, 23, 1], [27, 23, 1], [37, 23, 1], [18, 25, 3], [32, 25, 3], [37, 25, 1], [6, 27, 3], [6, 27, 1], [7, 27, 3], [25, 27, 1], [27, 27, 1],
@@ -321,11 +321,11 @@ const STAIR_AT = { '9,14': { 2: [8, 13, 1] }, '9,25': { 2: [8, 26, 1] } };
 // Zwei Stiegenfelder hintereinander = eine lange, gerade Stiege. lo/hi = [Stock, Spalte, Zeile, Richtung zum Antritt] unten/oben,
 // land = Podest oben in m (dort geht es seitlich hinaus), door = oben mit Tür
 const STAIR_LONG = {
-  '22,12': { lo: [-1, 23, 12, 0], hi: [0, 22, 12, 1] },
-  '20,25': { lo: [-1, 21, 25, 0], hi: [0, 20, 25, 1] },
+  '21,12': { lo: [0, 21, 12, 1], hi: [1, 22, 12, 0] },   // lange Stiegen vom EG in den neuen Teil vom 1. Stock
+  '21,25': { lo: [0, 21, 25, 1], hi: [1, 22, 25, 0] },
   '40,4':  { lo: [0, 40, 5, 2], hi: [1, 40, 4, 0], land: 2.3, door: true },   // Hangar → Lager im 1. Stock
 };
-const STAIR_SECOND = ['23,12', '21,25', '40,5'];   // gehören zur langen Stiege daneben
+const STAIR_SECOND = ['22,12', '22,25', '40,5'];   // gehören zur langen Stiege daneben
 // Räume, deren Tische in eine bestimmte Richtung schauen (N = im Plan nach oben, S = nach unten)
 const ROOM_FACE = { q: 'N', Q: 'S' };
 /* 1. Stock: Ring um das Stiegenhaus, Räume rundherum, dazu das Lager oberhalb vom Hangar (über die lange Stiege im Hangar) */
@@ -335,31 +335,31 @@ const PLAN1 = [
   '                                         PPP',
   '                                         PPP',
   '                                        ^PPP',
-  '                                        ^   ',
-  '                                            ',
-  '                                            ',
-  '                                            ',
-  '   AAAABBBBCCCC                             ',
-  '   AAAABBBBCCCC                             ',
-  '   AAAABBBBCCCCDDDD                         ',
-  '  EEEE.........DDDD                         ',
-  '  EEEE.........DDDD                         ',
-  '  EEEE..#v#v#..FFFF                         ',
-  '  EEEE..#####..FFFF                         ',
-  '  GGGG..#####..FFFF                         ',
-  '  GGGG..ww###..FFFF                         ',
-  '  GGGG..ww###..IIII                         ',
-  '  GGGG..xx###..IIII                         ',
-  '  JJJJ..xx###..IIII                         ',
-  '  JJJJ..#####..IIII                         ',
-  '  JJJJ..@####..KKKK                         ',
-  '  JJJJ..#####..KKKK                         ',
-  '  JJJJ..#####..KKKK                         ',
-  '  LLLL..#^#^#..KKKK                         ',
-  '  LLLL.........KKKK                         ',
-  '  LLLL.........                             ',
-  '  MMMMMNNNNNOOOO                            ',
-  '  MMMMMNNNNNOOOO                            ',
+  '  QQQQ.                                 ^   ',
+  '  QQQQ.                                     ',
+  '  QQQQ.                                     ',
+  '  QQQQ.                                     ',
+  '  AAAA.BBBBCCCCTTTT    VVV                  ',
+  '  AAAA.BBBBCCCCTTTT    VVV                  ',
+  '  AAAA.BBBBCCCCTTTT    VVV                  ',
+  '  EEEE...............>>..XXX                ',
+  '  EEEE...................XXX                ',
+  '  EEEE..#v#v#..FFFFRRRR..XXX                ',
+  '  EEEE..#####..FFFFRRRR..XXX                ',
+  '  GGGG..#####..FFFFRRRR..XXX                ',
+  '  GGGG..ww###..FFFFcccc..bbb                ',
+  '  GGGG..ww###..IIIIcccc..bbb                ',
+  '  GGGG..xx###..IIIIcccc..ZZZ                ',
+  '  JJJJ..xx###..IIIIcccc..ZZZ                ',
+  '  JJJJ..#####..IIIIUUUU..YYY                ',
+  '  JJJJ..@####..KKKKUUUU..YYY                ',
+  '  JJJJ..#####..KKKKUUUU..YYY                ',
+  '  JJJJ..#####............YYY                ',
+  '  LLLL..#^#^#........>>..YYY                ',
+  '  LLLL.........SSSS    WWW                  ',
+  '  LLLL.........SSSS    WWW                  ',
+  '  MMMMMNNNNOOOOSSSS    WWW                  ',
+  '  MMMMMNNNNOOOO                             ',
 ];
 const ROOMS1 = {
   A: ['Klassenzimmer', 'class'], B: ['Klassenzimmer', 'class'], C: ['Klassenzimmer', 'class'], D: ['Klassenzimmer', 'class'],
@@ -367,11 +367,18 @@ const ROOMS1 = {
   F: ['Labor', 'lab'], I: ['Klassenzimmer', 'class'], K: ['Labor', 'lab'],
   M: ['Klassenzimmer', 'class'], N: ['Klassenzimmer', 'class'], O: ['Labor', 'lab'],
   w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], P: ['Lager', 'store', 'karte'],
+  // neuer Teil rechts (über die zwei langen Stiegen vom EG erreichbar) und der Physiksaal (zugesperrt: die Tür geht nicht auf)
+  Q: ['Physiksaal', 'physik', 'zu'], S: ['Klassenzimmer', 'class'], T: ['Klassenzimmer', 'class'], R: ['Klassenzimmer', 'class'],
+  U: ['Klassenzimmer', 'class'], V: ['Klassenzimmer', 'class'], W: ['Klassenzimmer', 'class'], X: ['Klassenzimmer', 'class'],
+  Y: ['Klassenzimmer', 'class'], Z: ['WC Jungs', 'wc'], b: ['WC Mädchen', 'wc'], c: ['Lehrerzimmer', 'lz'],
 };
 const DOORS1 = [
-  [4, 12, 3], [8, 12, 3], [12, 12, 3], [6, 13, 1], [15, 13, 1], [15, 15, 1], [6, 17, 1], [8, 18, 1], [8, 20, 1], [15, 20, 1], [6, 21, 1], [15, 25, 1],
-  [6, 26, 1], [6, 28, 3], [9, 28, 3], [13, 28, 3],
+  [3, 12, 3], [8, 12, 3], [12, 12, 3], [6, 13, 1], [15, 15, 1], [6, 17, 1], [8, 18, 1], [8, 20, 1], [15, 20, 1], [6, 21, 1], [15, 23, 1],
+  [6, 26, 1], [6, 28, 3], [9, 28, 3], [13, 28, 3], [7, 9, 1], [23, 12, 3], [23, 26, 3], [23, 16, 1], [23, 21, 1],
+  [17, 12, 3], [25, 14, 1], [23, 18, 1], [25, 17, 1], [25, 20, 1], [25, 23, 1], [16, 26, 3],   // im Plan ohne Tür (sonst käme man nicht hinein)
 ];
+// Türen, die nicht aufgehen (nur Attrappe an der Wand): Stock → [Spalte, Zeile, Richtung]
+const SEALED_DOORS = { 1: [[6, 5, 1]] };
 /* 2. Stock: KÜ-Säle an der Westseite, Gang am Stiegenhaus */
 const PLAN2 = [
   '                                            ',
@@ -413,6 +420,11 @@ const DOORS2 = [[7, 13, 1], [5, 16, 3], [5, 18, 3], [8, 18, 1], [7, 19, 1], [8, 
 // Keller: unter dem Mittelteil der Schule (ohne Aula, Hangar, Innenhöfe); Heizraum in der Mitte
 const KELLER = { i0: 6, i1: 36, j0: 12, j1: 26 };
 const HEIZ = { i0: 15, i1: 19, j0: 16, j1: 18 };
+// Essensausgabe (früher die Cafeteria 'K' links oben über der Aula): kein Raum mehr, offen zur Aula, Theke zwischen Zeile 2 und 3,
+// rechts davon (Spalte gap) ein Durchgang nach hinten zur Küche
+const MENSA = { ch: 'K', i0: 3, i1: 6, j0: 2, j1: 3, gap: 6 };
+// achteckige Sitzgruppe in der Mitte der Aula (Mittelpunkt in m) und die zwei Felder, auf denen sie steht
+const SEAT = { x: 9.5 * 3, z: 8 * 3, cells: [[9, 7], [9, 8]] };
 const FLOOR_DEF = {
   0: { plan: PLAN, rooms: ROOMS, doors: DOORS, walls: WALLS },
   1: { plan: PLAN1, rooms: ROOMS1, doors: DOORS1, walls: BLOCK_WALLS },
@@ -519,6 +531,9 @@ function newFloor(f) {
     rooms: [], stairAt: new Map(), elev: -1, seen: new Uint8Array(N), col: null, lockers: [], used: new Set(), group: null };
 }
 function setHall(F, k, kind) { F.type[k] = HALL; F.hall[k] = kind; }
+// unsichtbare Wand: für Wege und Lehrer eine Wand, gebaut wird dort nichts (Theke, Sitzgruppe stehen selbst da)
+function hideWall(F, k, d) { setE(F, k, d, WALL); (F.hideX || (F.hideX = [])).push(edgeId(k, d)); }
+const isSealed = (F, k) => { const r = roomOf(F, k); return !!(r && r.sealed); };
 const roomOf = (F, k) => (F.type[k] === ROOM && F.room[k] >= 0) ? F.rooms[F.room[k]] : null;
 
 function finishRooms(F) {
@@ -543,10 +558,11 @@ function buildPlanFloor(F, def) {
     if (ch === ' ' || ch === '#') continue;
     if (ch === '.' || STAIR_DIR[ch] !== undefined || ch === '@') F.type[k] = COR;   // Stiegen & Aufzug kommen unten aus den Listen
     else if (f === 0 && ch === 'a') setHall(F, k, 'aula');
+    else if (f === 0 && ch === MENSA.ch) { setHall(F, k, 'aula'); (F.mensa || (F.mensa = new Set())).add(k); F.reserved[k] = 1; }   // Essensausgabe: offen zur Aula
     else if (f === 0 && ch === 'h') setHall(F, k, 'hangar');
     else if (def.rooms[ch]) {
       let id = ids[ch];
-      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: def.rooms[ch][0], kind: def.rooms[ch][1], lock: def.rooms[ch][2] === 'karte', ch, face: f === 0 ? ROOM_FACE[ch] : undefined }); }
+      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: def.rooms[ch][0], kind: def.rooms[ch][1], lock: def.rooms[ch][2] === 'karte', sealed: def.rooms[ch][2] === 'zu', ch, face: f === 0 ? ROOM_FACE[ch] : undefined }); }
       F.type[k] = ROOM; F.room[k] = id; F.rooms[id].cells.push(k);
     }
   }
@@ -567,6 +583,7 @@ function buildPlanFloor(F, def) {
   for (const [i, j, d] of def.walls) { const k = j * nx + i; if (inF(k) && inF(nb(k, d))) setE(F, k, d, WALL); }
   for (const [i, j, d] of def.doors) { const k = j * nx + i; if (inF(k) && inF(nb(k, d))) setE(F, k, d, DOOR); }
   for (const st of stairs) if (stIn(st, f)) linkStair(F, st);
+  if (F.mensa) for (let i = MENSA.i0; i < MENSA.gap; i++) hideWall(F, MENSA.j0 * nx + i, 2);   // hinter der Theke (logisch eine Wand, gebaut wird die Theke)
   for (const D of DIAGS) if (D.f === f && D.door) { const [i, j, d] = D.door, k = j * nx + i; setE(F, k, d, DOOR); F.reserved[k] = 1; }
   if (elevator && F.type[elevator.k] === ELEV) { F.elev = elevator.k; F.reserved[elevator.k] = F.reserved[elevator.e] = 1; setE(F, elevator.k, elevator.d, OPEN); }
   // KÜ-Säle: offene Durchgänge (dort versteckt man sich unter den Zeichentischen)
@@ -647,7 +664,7 @@ function connectFloor(F) {
   for (let iter = 0; iter < 300; iter++) {
     const lab = new Int32Array(N).fill(-1); let nc = 0;
     for (let s = 0; s < N; s++) {
-      if (F.type[s] === NONE || lab[s] >= 0 || isCorner(F, s)) continue;
+      if (F.type[s] === NONE || lab[s] >= 0 || isCorner(F, s) || isSealed(F, s)) continue;   // zugesperrte Räume bekommen keinen Durchgang
       const q = [s]; lab[s] = nc;
       for (let h = 0; h < q.length; h++) for (let d = 0; d < 4; d++) { const n = passable(F, q[h], d); if (n >= 0 && lab[n] < 0) { lab[n] = nc; q.push(n); } }
       nc++;
@@ -658,7 +675,7 @@ function connectFloor(F) {
       if (F.type[k] === NONE || F.type[k] === STAIR || F.type[k] === ELEV || isCorner(F, k)) continue;
       for (const d of [0, 2]) {
         const n = nb(k, d);
-        if (n < 0 || F.type[n] === NONE || F.type[n] === STAIR || F.type[n] === ELEV || isCorner(F, n) || lab[n] === lab[k] || getE(F, k, d) !== WALL) continue;
+        if (n < 0 || F.type[n] === NONE || F.type[n] === STAIR || F.type[n] === ELEV || isCorner(F, n) || lab[n] === lab[k] || getE(F, k, d) !== WALL || isSealed(F, k) || isSealed(F, n)) continue;
         const a = F.type[k], b = F.type[n];
         const p = (a === COR && b === COR) ? 3 : (a === COR || b === COR) ? 2 : 1;
         if (p > bp) { bp = p; best = [k, d, p]; }
@@ -684,6 +701,12 @@ function globalBFS(f0, k0) {
 }
 const countReach = D => { let c = 0; for (const f of FLOORS) for (let k = 0; k < N; k++) if (D[f][k] >= 0) c++; return c; };
 
+// Sitzgruppe in der Aula: die Felder darunter sind für Wege und Lehrer gesperrt (unsichtbare Wände), rundherum nichts anderes hinstellen
+function seatBlock(F) {
+  const own = SEAT.cells.map(([i, j]) => j * nx + i); F.seatCells = new Set(own);
+  for (const k of own) for (let d = 0; d < 4; d++) { const n = nb(k, d); if (n >= 0 && !own.includes(n) && F.type[n] !== NONE) hideWall(F, k, d); }
+  for (let k = 0; k < N; k++) if (F.type[k] === HALL && Math.hypot(cx(k) - SEAT.x, cz(k) - SEAT.z) < 4.2) F.reserved[k] = 1;
+}
 function generate() {
   Fl = {};
   for (const f of FLOORS) Fl[f] = newFloor(f);
@@ -710,8 +733,9 @@ function generate() {
   buildKeller(Fl[-1]);
   for (const f of FLOORS) connectFloor(Fl[f]);
   let D = globalBFS(0, startK);
-  for (const f of FLOORS) for (let k = 0; k < N; k++) if (Fl[f].type[k] !== NONE && D[f][k] < 0 && !isCorner(Fl[f], k)) Fl[f].type[k] = NONE;
+  for (const f of FLOORS) for (let k = 0; k < N; k++) if (Fl[f].type[k] !== NONE && D[f][k] < 0 && !isCorner(Fl[f], k) && !isSealed(Fl[f], k)) Fl[f].type[k] = NONE;   // zugesperrte Räume bleiben stehen
   for (const f of FLOORS) finishRooms(Fl[f]);
+  seatBlock(Fl[0]); D = globalBFS(0, startK);
   // Barrikaden aus Tischen & Sesseln (nur wo alles erreichbar bleibt)
   const base = countReach(D);
   for (const [i, j] of [[7, 27], [8, 27], [11, 27], [12, 27], [9, 12], [10, 12], [11, 12]]) Fl[1].reserved[j * nx + i] = 1;   // Bänke und Tisch im 1. Stock
@@ -2046,6 +2070,107 @@ function furnishLectern(F, B, R) {
   put(B, PLANE, nm, null, x, .62, z + .25, .36, .25, 1);   // vorn an der Säule des Pults
 }
 // 1. Stock, Gang rund ums Stiegenhaus: an der unteren kurzen Seite zwei Bänke, an der oberen ein Tisch mit Sesseln
+/* ---------- Essensausgabe, Sitzgruppe in der Aula, Tür-Attrappe ---------- */
+const MS = {
+  green: std({ color: 0xa3cd2a, roughness: .5 }), greenD: std({ color: 0x8cbb1e, roughness: .5 }),   // dasselbe Grün wie die Türen
+  white: std({ color: 0xf4f4f0, roughness: .45 }), whiteLeg: std({ color: 0xdedfe0, metalness: .3, roughness: .4 }),
+  inox: std({ color: 0xc9ced2, metalness: .75, roughness: .28 }), pan: std({ color: 0x9aa1a6, metalness: .7, roughness: .3 }),
+  food: [0xe0a030, 0x6aa040, 0x8a5030, 0xf2e6b0, 0xc8402a, 0xe8d070].map(c => std({ color: c, roughness: .8 })),
+  plate: std({ color: 0xf8f8f8, roughness: .3 }), tray: std({ color: 0x3a6a8a, roughness: .5 }), dark: std({ color: 0x23272b, roughness: .6 }),
+  glassG: new THREE.MeshStandardMaterial({ color: 0xcfe6f0, transparent: true, opacity: .22, roughness: .05, metalness: .3, depthWrite: false }),
+  sign: new THREE.MeshBasicMaterial({ map: tex((g, w, h) => { g.fillStyle = '#a3cd2a'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d2a10'; g.font = 'bold 54px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🍽  ESSENSAUSGABE', w / 2, h / 2 + 2); }, 640, 110) }),
+  physik: new THREE.MeshBasicMaterial({ map: tex((g, w, h) => { g.fillStyle = '#e8e8e2'; g.fillRect(0, 0, w, h); g.fillStyle = '#20262c'; g.font = 'bold 30px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PHYSIKSAAL', w / 2, h / 2 - 12); g.fillStyle = '#a01818'; g.font = 'bold 20px system-ui'; g.fillText('ZUTRITT VERBOTEN', w / 2, h / 2 + 20); }, 300, 90) }),
+};
+const isSealedDoor = (F, k, d) => (SEALED_DOORS[F.f] || []).some(([i, j, dd]) => edgeId(j * nx + i, dd) === edgeId(k, d));
+// Tür, die nicht aufgeht: Türblatt, Zarge und Klinke auf beiden Seiten der Wand, dazu ein Schild
+function fakeDoor(F, B, k, d) {
+  const w = 1.1, a0 = C / 2 - w / 2, a1 = C / 2 + w / 2, t = TW + .05, n = nb(k, d);
+  F.used.add(k * 4 + d); if (n >= 0) F.used.add(n * 4 + OPP[d]);   // keine Spinde, Bilder … davor
+  seg(B, MT.door, k, d, 0, 2.1, a0, a1, t, null, false);
+  seg(B, MT.doorFrame, k, d, 0, 2.2, a0 - .06, a0, t + .03, null, false);
+  seg(B, MT.doorFrame, k, d, 0, 2.2, a1, a1 + .06, t + .03, null, false);
+  seg(B, MT.doorFrame, k, d, 2.1, 2.2, a0 - .06, a1 + .06, t + .03, null, false);
+  for (const s of [-1, 1]) {
+    seg(B, MT.metal, k, d, 1.0, 1.04, a1 - .2, a1 - .07, .04, null, false, s * (t / 2 + .03));
+    seg(B, MS.physik, k, d, 2.32, 2.62, C / 2 - .5, C / 2 + .5, .02, null, false, s * (TW / 2 + .02));
+  }
+}
+// Essensausgabe: lange Theke (Vorderseite zur Aula) mit Speisen hinter Glas, Tablettrutsche und Kassa; dahinter die Küche
+function mensaCounter(F, B) {
+  if (!F.mensa) return;
+  const xa = MENSA.i0 * C + TW / 2, xb = MENSA.gap * C - .05, zc = (MENSA.j0 + 1) * C, xm = (xa + xb) / 2, L = xb - xa, D = .78, H = .92;
+  const fz = zc + D / 2;   // Vorderkante (Aula-Seite)
+  put(B, BOX, MS.inox, null, xm, H / 2, zc, L, H, D);                          // Korpus
+  put(B, BOX, MS.green, null, xm, H / 2 + .05, fz + .005, L - .1, H - .3, .02);  // grüne Front
+  put(B, BOX, MS.dark, null, xm, .05, fz - .04, L, .1, .02);                      // Sockel
+  put(B, BOX, MS.inox, null, xm, H + .02, zc, L + .04, .04, D + .04);              // Arbeitsplatte
+  // Tablettrutsche vorne
+  put(B, BOX, MS.inox, null, xm, H - .08, fz + .18, L, .03, .34);
+  for (const x of [xa + .2, xm, xb - .2]) put(B, BOX, MS.inox, null, x, H - .16, fz + .1, .04, .14, .18);
+  // Spuckschutz aus Glas auf zwei Stützen pro Abschnitt
+  for (let x = xa + .25; x < xb - .1; x += 1.5) put(B, CYL, MS.inox, null, x, H + .33, zc + .12, .035, .62, .035);
+  put(B, BOX, MS.glassG, null, xm, H + .62, zc + .2, L - .2, .02, .44, 0, -.35);
+  put(B, BOX, MS.inox, null, xm, H + .64, zc + .12, L - .2, .03, .05);
+  // Wärmebehälter mit Essen
+  let n = 0;
+  for (let x = xa + .55; x < xb - 1.4; x += .62, n++) {
+    put(B, BOX, MS.pan, null, x, H + .05, zc - .05, .54, .06, .42);
+    put(B, BOX, MS.food[n % MS.food.length], null, x, H + .085, zc - .05, .48, .02, .36);
+  }
+  // Teller-Stapel, Tabletts und Kassa am Ende (beim Durchgang)
+  for (let s = 0; s < 6; s++) put(B, CYL, MS.plate, null, xb - 1.05, H + .05 + s * .025, zc - .05, .26, .02, .26);
+  for (let s = 0; s < 5; s++) put(B, BOX, MS.tray, null, xa + .35, H + .045 + s * .02, fz + .16, .44, .015, .32);
+  put(B, BOX, MS.dark, null, xb - .4, H + .12, zc, .4, .2, .34); put(B, BOX, MS.dark, null, xb - .4, H + .32, zc - .08, .3, .2, .04, 0, -.3);
+  addColC(F, xm, zc + .1, L / 2, D / 2 + .12, 1.6);
+  // Schild über der Theke, von der Aula aus lesbar
+  const sy = Math.min(cellH(F, MENSA.j0 * nx + MENSA.i0) - .55, 3.3);
+  put(B, BOX, MS.sign, null, xm, sy, zc + .02, 3.2, .55, .04);
+  for (const s of [-1, 1]) put(B, CYL, MT.metal, null, xm + s * 1.4, (sy + cellH(F, MENSA.j0 * nx + MENSA.i0)) / 2, zc + .02, .02, cellH(F, MENSA.j0 * nx + MENSA.i0) - sy, .02);
+  // Küche an der Rückwand: Herd mit Töpfen, Arbeitsfläche, Dunstabzug, Kühlschrank
+  const zb = MENSA.j0 * C + TW / 2 + .38, kx0 = xa + 1.0, kx1 = xb - .3, kxm = (kx0 + kx1) / 2;
+  put(B, BOX, MS.inox, null, kxm, .45, zb, kx1 - kx0, .9, .72);
+  put(B, BOX, MS.dark, null, kxm - .8, .91, zb, 1.2, .02, .6);
+  for (const [dx, r] of [[-1.1, .34], [-.5, .28]]) { put(B, CYL, MS.pan, null, kxm + dx, 1.05, zb, r, .26, r); put(B, CYL, MS.food[3], null, kxm + dx, 1.17, zb, r * .9, .02, r * .9); }
+  put(B, BOX, MS.inox, null, kxm - .8, 2.2, zb + .05, 1.6, .35, .8);
+  addColC(F, kxm, zb, (kx1 - kx0) / 2, .36, .95);
+  const fx = xa + .45;
+  put(B, BOX, MS.white, null, fx, .95, zb + .02, .72, 1.9, .7); put(B, BOX, MS.inox, null, fx + .3, 1.1, zb + .37, .03, .6, .03);
+  addColC(F, fx, zb, .36, .36, 1.9);
+}
+// achteckige Sitzgruppe: grünes Achteck in der Mitte, an jeder Kante eine grüne Bank, davor ein weißer Tisch mit drei weißen Sesseln
+function aulaSeating(F, B) {
+  const ox = SEAT.x, oz = SEAT.z, ap = 1.45, rc = ap / Math.cos(Math.PI / 8), edge = 2 * ap * Math.tan(Math.PI / 8);
+  const OCT = aulaSeating.geo || (aulaSeating.geo = new THREE.CylinderGeometry(.5, .5, 1, 8));
+  put(B, OCT, MS.green, null, ox, .48, oz, 2 * rc, .96, 2 * rc);                 // Achteck (Lehne der Bänke)
+  put(B, OCT, MS.greenD, null, ox, .97, oz, 2 * rc + .06, .04, 2 * rc + .06);   // Abdeckung
+  put(B, CYL, MT.pot, null, ox, 1.2, oz, .9, .45, .9); put(B, ICO, MT.plant, null, ox, 1.85, oz, 1.4, 1.5, 1.4, .4);   // Pflanze oben drauf
+  addCol(F, ox - 1.35, oz - 1.35, ox + 1.35, oz + 1.35, 9);
+  const chairAt = (x, z, ry) => {   // weißer Sessel, Sitzfläche zeigt in Richtung ry (Lehne auf der Gegenseite)
+    const P = M(x, 0, z, 1, 1, 1, ry);
+    put(B, BOX, MS.white, P, 0, .45, 0, .44, .05, .42);
+    put(B, BOX, MS.white, P, 0, .72, -.19, .44, .5, .04);
+    for (const [lx, lz] of [[-.19, -.18], [.19, -.18], [-.19, .18], [.19, .18]]) put(B, BOX, MS.whiteLeg, P, lx, .22, lz, .035, .44, .035);
+    addColR(F, x, z, .22, .22, ry, .5);
+  };
+  for (let s = 0; s < 8; s++) {
+    const ph = Math.PI / 8 + s * Math.PI / 4, ux = Math.sin(ph), uz = Math.cos(ph), tx = Math.cos(ph), tz = -Math.sin(ph);
+    const at = (r, t) => [ox + ux * r + tx * t, oz + uz * r + tz * t];
+    // Bank an der Kante
+    const [bx, bz] = at(ap + .24, 0), PB = M(bx, 0, bz, 1, 1, 1, ph);
+    put(B, BOX, MS.green, PB, 0, .43, 0, edge - .06, .06, .46);
+    put(B, BOX, MS.greenD, PB, 0, .2, -.02, edge - .2, .4, .36);
+    addColR(F, bx, bz, (edge - .06) / 2, .23, ph, .46);
+    // Tisch davor
+    const rt = ap + .47 + .28, [qx, qz] = at(rt, 0), PT = M(qx, 0, qz, 1, 1, 1, ph);
+    put(B, BOX, MS.white, PT, 0, .74, 0, .66, .04, .72);
+    for (const [lx, lz] of [[-.28, -.31], [.28, -.31], [-.28, .31], [.28, .31]]) put(B, BOX, MS.whiteLeg, PT, lx, .36, lz, .04, .72, .04);
+    tableCol(F, addColR(F, qx, qz, .33, .36, ph, .76), qx, qz, .74);
+    // drei Sessel: gegenüber der Bank und links/rechts
+    const [c1x, c1z] = at(rt + .62, 0); chairAt(c1x, c1z, ph + Math.PI);
+    const [c2x, c2z] = at(rt, .58); chairAt(c2x, c2z, Math.atan2(-tx, -tz));
+    const [c3x, c3z] = at(rt, -.58); chairAt(c3x, c3z, Math.atan2(tx, tz));
+  }
+}
 function furnishStairRing(F, B) {
   const cor = (i, j) => F.type[j * nx + i] === COR;
   // zwei Bänke an der Südwand (Zeile 27) zwischen den Klassentüren, Blick zum Stiegenhaus
@@ -2207,6 +2332,7 @@ function drawPlan(g, F, W, H, hx, hz) {
   for (const r of F.rooms) if (r.cells.length && !PLAN_LABEL_SKIP.includes(r.name)) labels.push([r.name, r.cells]);
   const halls = {};
   for (let k = 0; k < N; k++) if (F.type[k] === HALL) (halls[F.hall[k]] || (halls[F.hall[k]] = [])).push(k);
+  if (F.mensa && halls.aula) { halls.aula = halls.aula.filter(k => !F.mensa.has(k)); labels.push(['Essensausgabe', [...F.mensa]]); }
   for (const h in halls) labels.push([{ aula: 'Aula', hangar: 'Hangar', heiz: 'Heizraum' }[h] || h, halls[h]]);
   g.fillStyle = '#16202c';
   for (const [name, cells] of labels) {
@@ -2476,7 +2602,7 @@ function buildFloor(F) {
   const g = new THREE.Group(); g.position.y = F.f * FH; g.visible = false; world.add(g); F.group = g;
   const B = new Batch(); BUILD_F = F;   // desk()/chair()/bin() setzen ab hier Modelle
   F.col = new Array(N).fill(null); F.lockers = []; F.lockerDoors = []; F.tables = []; F.boards = []; F.slots = []; F.used = new Set(); F.plans = []; F.doors = []; F.doorAt = new Map(); F.bagSpots = []; F.passes = [];
-  diagPrepare(F); F.gate = F.f === 0 ? planGate(F) : null;
+  diagPrepare(F); for (const e of F.hideX || []) F.hidden.add(e); F.gate = F.f === 0 ? planGate(F) : null;
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t === NONE) continue;
     const x = cx(k), z = cz(k), h = cellH(F, k);
@@ -2490,7 +2616,7 @@ function buildFloor(F) {
         const e = getE(F, k, d), hn = cellH(F, n), hmax = Math.max(h, hn), hmin = Math.min(h, hn), mat = faceMat(F, k), matN = faceMat(F, n);
         const rk0 = roomOf(F, k), rn0 = roomOf(F, n);
         const shopGlass = F.f >= 0 && rk0 && rn0 && rk0 !== rn0 && WORKSHOP_KINDS.includes(rk0.kind) && WORKSHOP_KINDS.includes(rn0.kind);
-        if (e === WALL) { if (F.hidden.has(edgeId(k, d))) {} else if (shopGlass) glassWall(F, B, k, d, hmax); else wallFull2(F, B, mat, matN, k, d, hmax); }   // hinter der schrägen Wand: keine gerade Wand
+        if (e === WALL) { if (F.hidden.has(edgeId(k, d))) {} else if (shopGlass) glassWall(F, B, k, d, hmax); else wallFull2(F, B, mat, matN, k, d, hmax); if (isSealedDoor(F, k, d)) fakeDoor(F, B, k, d); }   // hinter der schrägen Wand: keine gerade Wand
         else if (e === DOOR) { if (F.hidden.has(edgeId(k, d))) {} else if (isGlassDoor(F, k, d)) glassDoorEdge(F, B, k, d, n); else doorEdge(F, B, [mat, matN], k, d, hmax, n); }
         else { if (hmax > hmin + .01) seg(B, upperOf(mat), k, d, hmin, hmax, 0, C, TW, null, false); if (e === BLOCK) barricade(F, B, k, d); }
       } else {
@@ -2515,6 +2641,7 @@ function buildFloor(F) {
     F.reserved[o] = 1; for (const dd of d < 2 ? [2, 3] : [0, 1]) { const m = nb(o, dd); if (m >= 0 && F.type[m] !== ROOM) F.reserved[m] = 1; }
   }
   if (F.f === 1) furnishStairRing(F, B);
+  if (F.f === 0) { mensaCounter(F, B); aulaSeating(F, B); }
   for (let k = 0; k < N; k++) {
     const t = F.type[k]; if (t !== COR && t !== HALL) continue;
     const h = F.hall[k], x = cx(k), z = cz(k), keller = F.f < 0, res = F.reserved[k] || k === startK;
@@ -2533,7 +2660,7 @@ function buildFloor(F) {
     }
     if (t === HALL && h === 'aula') {
       const i = k % nx, j = (k / nx) | 0, k1 = k - 1, k2 = k - nx, k3 = k - nx - 1;
-      if (i > 0 && j > 0 && i % 3 === 0 && j % 2 === 0 && [k1, k2, k3].every(m => F.type[m] === HALL && F.hall[m] === 'aula')) {
+      if (i > 0 && j > 0 && i % 3 === 0 && j % 2 === 0 && Math.hypot(i * C - SEAT.x, j * C - SEAT.z) > 4 && [k1, k2, k3].every(m => F.type[m] === HALL && F.hall[m] === 'aula')) {
         B.add(BOX, MW.brick, M(i * C, cellH(F, k) / 2, j * C, .5, cellH(F, k), .5)); addColC(F, i * C, j * C, .25, .25);
       }
       if (rnd() < .12 && !res) { put(B, CYL, MT.pot, null, x + 1, .25, z + 1, .5, .5, .5); put(B, ICO, rnd() < .5 ? MT.plant : MT.plantDead, null, x + 1, .9, z + 1, .9, 1, .9, rnd()); addColC(F, x + 1, z + 1, .3, .3); }
@@ -3074,7 +3201,7 @@ const isWC = (F, k) => k >= 0 && F.type[k] === ROOM && F.room[k] >= 0 && (F.room
 function findPath(F, a, b, wide, noWC) {
   if (a < 0 || b < 0 || F.type[a] === NONE || F.type[b] === NONE) return null;
   if (a === b) return [];
-  const ban = noWC && !isWC(F, a), banB = ban && isWC(F, b);
+  const ban = noWC && !isWC(F, a), banB = (ban && isWC(F, b)) || !!(F.seatCells && F.seatCells.has(b));   // Ziel an der Sitzgruppe: so nah wie möglich hin
   const par = new Int32Array(N).fill(-2); par[a] = -1; const q = [a];
   const trace = e => { const p = []; let c = e; while (c !== a) { p.push(c); c = par[c]; } return p.reverse(); };
   let best = a, bd = cdist(a, b);
@@ -6117,8 +6244,16 @@ function searchSpots(T) {
 /* ---------- Tafeln: auf jede Tafel frei schreiben und zeichnen ---------- */
 const BOARD_W = 768;
 let BUI = null;
+// leere Tafel: grün mit Holzrahmen. Die Kreide-Ebene ist deckend, dadurch ist der alte Text darunter weggewischt (nicht überschrieben)
+const BOARD_BG = '#1f3a2c';
+function boardWipe(c) {
+  const g = c.getContext('2d'), w = c.width, h = c.height;
+  g.globalCompositeOperation = 'source-over'; g.shadowBlur = 0; g.fillStyle = BOARD_BG; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,255,255,.035)'; for (let i = 0; i < 6; i++) g.fillRect(0, h * (i + .5) / 6, w, 2);
+  g.strokeStyle = '#7a5a3a'; g.lineWidth = Math.round(w * 12 / 512); g.strokeRect(0, 0, w, h);
+}
 function boardInk(bd) {
-  if (!bd.ink) { const c = document.createElement('canvas'); c.width = BOARD_W; c.height = Math.round(BOARD_W * bd.h / bd.w); bd.ink = c; }
+  if (!bd.ink) { const c = document.createElement('canvas'); c.width = BOARD_W; c.height = Math.round(BOARD_W * bd.h / bd.w); boardWipe(c); bd.ink = c; }
   return bd.ink;
 }
 function boardMesh(bd) {
@@ -6153,11 +6288,11 @@ function boardUI() {
   const mark = () => { el.querySelectorAll('.cb').forEach(b => b.classList.toggle('sel', !U.erase && b.dataset.c === U.col)); U.er.classList.toggle('sel', U.erase); };
   for (const c of cols) { const b = document.createElement('button'); b.className = 'cb'; b.dataset.c = c; b.style.background = c; b.onclick = () => { U.col = c; U.erase = false; mark(); }; el.querySelector('.cols').appendChild(b); }
   U.er.onclick = () => { U.erase = !U.erase; mark(); };
-  el.querySelector('.clr').onclick = () => { const ink = boardInk(U.bd); ink.getContext('2d').clearRect(0, 0, ink.width, ink.height); U.drawn = true; boardRedraw(); };
+  el.querySelector('.clr').onclick = () => { boardWipe(boardInk(U.bd)); U.drawn = true; boardRedraw(); };
   el.querySelector('.ok').onclick = () => closeBoard(U.P);
   U.txt.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') U.txt.blur(); if (e.key === 'Escape') closeBoard(U.P); });
   const at = e => { const r = cv.getBoundingClientRect(), ink = boardInk(U.bd); return [(e.clientX - r.left) / r.width * ink.width, (e.clientY - r.top) / r.height * ink.height]; };
-  const pen = g => { const s = +U.size.value; g.globalCompositeOperation = U.erase ? 'destination-out' : 'source-over'; g.strokeStyle = g.fillStyle = U.col; g.lineWidth = U.erase ? s * 3 : s; g.lineCap = g.lineJoin = 'round'; g.shadowColor = U.col; g.shadowBlur = U.erase ? 0 : 1.5; };
+  const pen = g => { const s = +U.size.value; g.globalCompositeOperation = 'source-over'; g.strokeStyle = g.fillStyle = U.erase ? BOARD_BG : U.col; g.lineWidth = U.erase ? s * 3 : s; g.lineCap = g.lineJoin = 'round'; g.shadowColor = U.erase ? BOARD_BG : U.col; g.shadowBlur = U.erase ? 0 : 1.5; };
   cv.addEventListener('pointerdown', e => {
     if (!U.bd) return; const [x, y] = at(e), g = boardInk(U.bd).getContext('2d'); pen(g);
     const t = U.txt.value.trim();
@@ -6515,7 +6650,7 @@ function drawRadar(c, P, ms, mh) {
 }function zoneName(k) {
   if (k < 0) return '–';
   const t = cur.type[k], h = cur.hall[k];
-  if (t === HALL) return { aula: 'Aula', hangar: 'Hangar', heiz: 'Heizraum' }[h] || 'Halle';
+  if (t === HALL) return cur.mensa && cur.mensa.has(k) ? 'Essensausgabe' : { aula: 'Aula', hangar: 'Hangar', heiz: 'Heizraum' }[h] || 'Halle';
   if (t === STAIR) return 'Stiegenhaus';
   if (t === ELEV) return 'Aufzug';
   if (t === ROOM) { const r = roomOf(cur, k); return r ? r.name : 'Raum'; }
@@ -6645,6 +6780,7 @@ function postPlayer(t) {
   else if ((ME.carry.length || players.some(Q => Q.expelled)) && findShredder()) show(ME.carry.length ? `[${useKey}] 📄 Schulverweis von ${(byKey(ME.carry[0]) || { name: '?' }).name} schreddern` : '🗑️ Schredder – hier kannst du einen Schulverweis vernichten');
   else if (findForge() && !ME.radar) show(ME.parts.length >= 3 ? `[${useKey}] 🔨 Lehrer-Radar schmieden` : `🔨 Schmiede – für das Lehrer-Radar fehlen noch ${3 - ME.parts.length} Teile (${PARTS.filter(p => !ME.parts.includes(p)).map(p => ITEM[p].where).join(', ')})`);
   else if (cur.f === 0 && EXIT_DOORS.some(([i, j, d]) => { const [mx, mz] = edgeMid(j * nx + i, d); return Math.hypot(mx - px, mz - pz) < 1.7; })) show('🔒 Die Eingangstür ist zugesperrt.');
+  else if ((SEALED_DOORS[cur.f] || []).some(([i, j, d]) => { const [mx, mz] = edgeMid(j * nx + i, d); return Math.hypot(mx - px, mz - pz) < 1.6; })) show('🔒 Der Physiksaal ist zugesperrt – die Tür geht nicht auf.');
   else if (nearPlan && !planOpen) show(`[${useKey}] 🗺️ Plan ansehen`);
   else if (!nearDr && findBoard()) show(`[${useKey}] ✏️ An die Tafel schreiben${isGlatzeBoard(findBoard()) && hasOpenTask(ME, 'tafel') ? ' (Aufgabe!)' : ''}`);
   else if (nearDr && !peek) { const pk = kb && !kb.mouse ? 'K' : 'G'; show(nearDr.locked && !nearDr.open && !hasCard ? '🔒 Zugesperrt – Schlüsselkarte aus der Direktion nötig' : nearDr.open ? `[${useKey}] Tür schließen` : `[${useKey}] Tür öffnen · [${pk}] durchs Schlüsselloch schauen`); }
