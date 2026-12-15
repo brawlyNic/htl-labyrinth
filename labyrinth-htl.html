@@ -2697,11 +2697,22 @@ function furnishWC(F, B, room, R) {
     const dw = .68, pw = pitch - dw, [bx, bz] = P(u + pitch - pw / 2, depth, st.s);
     put(B, BOX, MT.stall, null, bx, 1.1, bz, ax ? pw : .04, 1.9, ax ? .04 : pw);
     addColC(F, bx, bz, ax ? pw / 2 : .03, ax ? .03 : pw / 2);
-    const th = (50 + rnd() * 55) * Math.PI / 180, cu = Math.cos(th) * dw / 2, cw = -Math.sin(th) * dw / 2;
-    const [hx, hz] = P(u + .02, depth, st.s), [cx2, cz2] = P(u + .02 + cu, depth + cw, st.s);
-    const ry = Math.atan2(-(cz2 - hz), cx2 - hx);
-    put(B, BOX, MT.stall, null, cx2, 1.1, cz2, dw - .02, 1.85, .035, ry);
-    put(B, BOX, MT.metal, null, cx2 + (cx2 - hx) * .75, 1.05, cz2 + (cz2 - hz) * .75, .03, .1, .06, ry);   // Griff
+    // Tür: dreht sich am Scharnier, mit [E] auf/zu (zu = massiv; Lehrer kommen ohnehin nicht ins Klo)
+    const th = (62 + rnd() * 43) * Math.PI / 180, Ld = dw - .02;
+    const [hx, hz] = P(u + .02, depth, st.s), [ex, ez] = P(u + .03, depth, st.s), [ix0, iz0] = P(u + .02, depth - .01, st.s);
+    const ux = ex - hx, uz = ez - hz, ul = Math.hypot(ux, uz) || 1, Ux = ux / ul, Uz = uz / ul;          // entlang der Front
+    const wx = ix0 - hx, wz = iz0 - hz, wl = Math.hypot(wx, wz) || 1, Wx = wx / wl, Wz = wz / wl;        // in die Kabine hinein
+    const a0 = Math.atan2(-Uz, Ux), Dx = Math.cos(th) * Ux + Math.sin(th) * Wx, Dz = Math.cos(th) * Uz + Math.sin(th) * Wz;
+    let oa = Math.atan2(-Dz, Dx) - a0; while (oa > Math.PI) oa -= 2 * Math.PI; while (oa < -Math.PI) oa += 2 * Math.PI;
+    const outer = new THREE.Group(); outer.position.set(hx, 0, hz); outer.rotation.y = a0;
+    const pivot = new THREE.Group(); outer.add(pivot);
+    mesh(BOX, MT.stall, Ld / 2, 1.1, 0, Ld, 1.85, .035, pivot);
+    for (const sd of [-1, 1]) mesh(BOX, MT.metal, Ld - .08, 1.05, sd * .03, .06, .1, .03, pivot);   // Griff innen und außen
+    F.group.add(outer);
+    const dr = { F, k: -1, d: -1, eid: -1, vert: false, diag: true, wc: true, inx: Wx, inz: Wz, sg: 1, pivot, x: hx + Ux * Ld / 2, z: hz + Uz * Ld / 2, w: Ld, locked: false, idx: F.doors.length, openAng: oa, open: true, ang: oa };
+    pivot.rotation.y = oa;
+    for (let t = .1; t <= Ld - .05; t += .15) { const c = addColC(F, hx + Ux * t, hz + Uz * t, .05, .05); c[6] = dr; }
+    F.doors.push(dr);
     // Belegt-Anzeige oben an der Front
     const [ix, iz] = P(u + pitch - pw / 2, depth + .03, st.s); put(B, BOX, rnd() < .3 ? MT.redFrame || MT.metal : MT.metal, null, ix, 2.0, iz, ax ? .12 : .02, .05, ax ? .02 : .12);
   });
@@ -6185,7 +6196,7 @@ function onNet(m, c) {
       // Stand des laufenden Spiels übernehmen: aufgehobene Items, offene Türen, Zeit, Position
       const have = new Set(m.items); for (const it of items.slice()) if (!have.has(it.id)) removeItem(it.id);
       applyWorld(m.w); L.vaped = mi.vp || 0; L.vendsUsed = mi.vu || [];
-      for (const [f, i] of m.doors || []) { const dr = Fl[f] && Fl[f].doors && Fl[f].doors[i]; if (dr) setDoor(dr, true, true); }
+      if (m.doors) { const op = new Set(m.doors.map(([f, i]) => f + ':' + i)); for (const f of FLOORS) for (const dr of (Fl[f] && Fl[f].doors) || []) setDoor(dr, op.has(f + ':' + dr.idx), true); }
       elapsed = m.e || 0; psIn(m.ps);
       if (mi.bat !== undefined) L.fl.battery = mi.bat;
       if (mi.pos) { L.f = mi.pos[0]; L.px = mi.pos[1]; L.pz = mi.pos[2]; }
@@ -7090,7 +7101,9 @@ function pcHsLoad(P) {
   const R = pcFrSet(P, 'horror'); if (R.src) return;
   R.src = 'game'; R.f.title = 'HTL Horror Simulator';
   if (local().length === 1) R.f.addEventListener('load', () => { try { R.f.contentWindow.focus(); } catch (e) {} }, { once: true });
-  const h = pcHsHtml(); if (h) R.f.srcdoc = h; else R.f.src = location.href.split('#')[0];
+  const h = pcHsHtml(); if (h) { R.f.srcdoc = h; return; }
+  // eigene Adresse je Ebene (?hs=1, 2, …): Chrome lädt sonst keine Seite, deren Adresse schon in den äußeren Fenstern vorkommt
+  const u = new URL(location.href); u.hash = ''; u.searchParams.set('hs', (+u.searchParams.get('hs') || 0) + 1); R.f.src = u.href;
 }
 function pcHsKill(P, keep) { const U = P.pcUI; if (!U || !U.fr) return; for (const k of Object.keys(U.fr)) if (!keep || !keep.has(k)) { U.fr[k].w.remove(); delete U.fr[k]; } }
 function pcHsSync(P) {
@@ -8288,7 +8301,7 @@ function updatePlayer(dt, t, inp) {
       bob += sp / (sprinting ? 1.1 : .8) * Math.PI;
       if (onGround && Math.floor(bob / Math.PI) !== st0) thud(sprinting ? .07 : ME.crouch ? .012 : .035, 0, sprinting ? 210 : 170);
     }
-    else if (boostT <= 0) stamina =sprinting && !ME.mowMode ? Math.max(0, stamina - dt * .2) : Math.min(1, stamina + dt * .13);
+    if (boostT <= 0) stamina = sprinting && walking && !ME.mowMode ? Math.max(0, stamina - dt * .2) : Math.min(1, stamina + dt * .13);
     bobAmp += ((walking && onGround ? (sprinting ? 1.6 : 1) : 0) - bobAmp) * Math.min(1, dt * 8);
     stairCheck();
   } else { sprinting = walking = false; }
@@ -8332,7 +8345,7 @@ function postPlayer(t) {
   else if (cur.f === 0 && EXIT_DOORS.some(([i, j, d]) => { const [mx, mz] = edgeMid(j * nx + i, d); return Math.hypot(mx - px, mz - pz) < 1.7; })) show('🔒 Die Eingangstür ist zugesperrt.');
   else if (nearPlan && !planOpen) show(`[${useKey}] 🗺️ Plan ansehen`);
   else if (!nearDr && findBoard()) show(`[${useKey}] ✏️ An die Tafel schreiben${isGlatzeBoard(findBoard()) && hasOpenTask(ME, 'tafel') ? ' (Aufgabe!)' : ''}`);
-  else if (nearDr && !peek) { const pk = kb && !kb.mouse ? 'K' : 'G'; show(nearDr.locked && !nearDr.open && !hasCard ? '🔒 Zugesperrt – Schlüsselkarte aus der Direktion nötig' : nearDr.open ? `[${useKey}] Tür schließen` : `[${useKey}] Tür öffnen · [${pk}] durchs Schlüsselloch schauen`); }
+  else if (nearDr && !peek) { const pk = kb && !kb.mouse ? 'K' : 'G'; show(nearDr.locked && !nearDr.open && !hasCard ? '🔒 Zugesperrt – Schlüsselkarte aus der Direktion nötig' : nearDr.wc ? `[${useKey}] Kabinentür ${nearDr.open ? 'zumachen' : 'aufmachen'}` : nearDr.open ? `[${useKey}] Tür schließen` : `[${useKey}] Tür öffnen · [${pk}] durchs Schlüsselloch schauen`); }
   else if (inElevator()) show(hasCard ? `[${useKey}] Lift → ${FLOOR_LONG[nextElevFloor()]}` : '🔒 Lift – nur mit Schlüsselkarte aus der Direktion');
   else if (nearPass()) { const N2 = nearPass(), p2 = kb && !kb.mouse; show(N2.kind === 'jump' ? `[${p2 ? 'Strg rechts' : 'Leertaste'}] hier kannst du über die Barrikade springen` : ME.crouch ? 'Weiter geradeaus – unter dem Tisch durch' : `[${p2 ? '-' : 'C'}] ducken – hier kommst du unter der Barrikade durch`); }
   else if (!ME.crouch && tableAt(cur, px, pz, 1.0) && teachers.some(T => T.f === cur.f && Math.hypot(T.x - px, T.z - pz) < 18)) show(`[${kb && !kb.mouse ? '-' : 'C'}] ducken – geduckt unter dem Tisch bist du versteckt`);
