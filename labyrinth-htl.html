@@ -155,6 +155,98 @@
   .help { margin-top:12px; font-size:12.5px; opacity:.78; line-height:1.9; text-align:left; }
   .help h3 { margin:10px 0 2px; font-size:13px; color:var(--acc); }
   kbd { background:#262b35; border:1px solid #464d5a; border-bottom-width:2px; border-radius:4px; padding:1px 6px; font-size:12px; font-family:inherit; }
+  /* Schul-PC im PC-Raum (Sperrbildschirm, Desktop, Apps) – sitzt in der Ansicht des Spielers */
+  .pcui { position:absolute; inset:0; z-index:20; pointer-events:auto; background:rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center;
+    font-family:"Segoe UI", system-ui, sans-serif; color:#fff; user-select:none; -webkit-user-select:none; touch-action:none; }
+  .pcui .bezel { position:relative; width:min(96%, calc((100vh - 40px) * 1.6)); aspect-ratio:16/10; max-height:calc(100% - 24px); background:#111;
+    border:14px solid #1b1d20; border-bottom-width:24px; border-radius:10px; box-shadow:0 0 0 2px #000, 0 20px 60px rgba(0,0,0,.8); overflow:hidden; }
+  .pcui .scr { position:absolute; inset:0; overflow:hidden; font-size:clamp(10px, 1.25vmin, 15px); }
+  .pcui .standup { position:absolute; top:8px; right:10px; z-index:30; background:rgba(0,0,0,.65); border:1px solid rgba(255,255,255,.25); color:#fff;
+    border-radius:16px; padding:4px 12px; font-size:13px; cursor:pointer; }
+  .pcui .warn { position:absolute; top:8px; left:50%; transform:translateX(-50%); z-index:30; background:rgba(170,0,0,.85); padding:4px 14px; border-radius:14px;
+    font-weight:700; font-size:14px; display:none; animation:pcwarn .6s infinite alternate; }
+  @keyframes pcwarn { from { opacity:.55; } to { opacity:1; } }
+  .pcui [data-a] { cursor:pointer; }
+  .pcui .pcfocus { outline:2px solid #ffd36b !important; outline-offset:1px; }
+  .pcui .wall { position:absolute; inset:0; background:radial-gradient(ellipse at 30% 20%, #2f6db3 0%, #123d7a 45%, #081c3d 100%); }
+  .pcui .wall::after { content:"HTL"; position:absolute; right:6%; bottom:14%; font-size:9em; font-weight:900; color:rgba(255,255,255,.06); letter-spacing:.05em; }
+  .pcui .lock { position:absolute; inset:0; z-index:10; transition:transform .35s ease; background:radial-gradient(ellipse at 70% 30%, #3b4f7a, #101a30 70%); }
+  .pcui .lock .lt { position:absolute; left:6%; bottom:16%; }
+  .pcui .lock .lt b { display:block; font-size:6em; font-weight:300; line-height:1; }
+  .pcui .lock .lt span { font-size:1.7em; }
+  .pcui .lock .lh { position:absolute; left:0; right:0; bottom:4%; text-align:center; font-size:1.2em; opacity:.85; animation:pcbob 1.4s infinite; }
+  @keyframes pcbob { 50% { transform:translateY(-6px); } }
+  .pcui .lock .lw { position:absolute; right:3%; bottom:4%; font-size:1.4em; }
+  .pcui .icons { position:absolute; left:1.2%; top:2%; display:flex; flex-direction:column; gap:1.2em; }
+  .pcui .ico { width:6.5em; text-align:center; padding:.4em .2em; border-radius:4px; font-size:1em; }
+  .pcui .ico:hover { background:rgba(255,255,255,.12); }
+  .pcui .ico i { display:block; font-style:normal; font-size:2.6em; line-height:1.15; }
+  .pcui .tb { position:absolute; left:0; right:0; bottom:0; height:3.4em; background:rgba(20,24,32,.92); display:flex; align-items:center; gap:.3em; padding:0 .5em; z-index:5; }
+  .pcui .tb .tbb { height:2.6em; min-width:2.8em; display:flex; align-items:center; justify-content:center; border-radius:4px; font-size:1.4em; padding:0 .3em; }
+  .pcui .tb .tbb:hover, .pcui .tb .tbb.on { background:rgba(255,255,255,.12); }
+  .pcui .tb .tbb.on { box-shadow:inset 0 -3px 0 #6cb6ff; }
+  .pcui .tb .srch { background:rgba(255,255,255,.08); border-radius:4px; padding:.4em 1em; margin:0 .6em; color:#aab; width:14em; font-size:1em; }
+  .pcui .tb .tray { margin-left:auto; display:flex; align-items:center; gap:.2em; }
+  .pcui .tb .clk { text-align:right; font-size:1em; line-height:1.25; padding:0 .5em; }
+  .pcui .tb .wifi.off { opacity:.5; }
+  .pcui .fly { position:absolute; right:.6em; bottom:4em; width:24em; background:rgba(32,36,46,.97); border:1px solid rgba(255,255,255,.15); border-radius:8px; padding:.8em; z-index:8;
+    box-shadow:0 10px 30px rgba(0,0,0,.6); }
+  .pcui .fly h4 { margin:0 0 .5em; font-weight:600; font-size:1.1em; }
+  .pcui .net { display:flex; align-items:center; gap:.7em; padding:.55em .6em; border-radius:5px; }
+  .pcui .net:hover { background:rgba(255,255,255,.08); }
+  .pcui .net small { display:block; opacity:.7; }
+  .pcui .net.cur { background:rgba(80,150,255,.18); }
+  .pcui .btn { display:inline-block; background:#2f6fd6; color:#fff; border-radius:4px; padding:.45em 1em; margin:.3em .3em 0 0; font-size:1em; }
+  .pcui .btn.red { background:#c0392b; } .pcui .btn.grey { background:#555b66; } .pcui .btn.dis { opacity:.45; }
+  .pcui .start { position:absolute; left:.6em; bottom:4em; width:20em; background:rgba(32,36,46,.97); border:1px solid rgba(255,255,255,.15); border-radius:8px; padding:.8em; z-index:8; }
+  .pcui .start .net { gap:.6em; }
+  .pcui .win { position:absolute; left:4%; top:4%; right:4%; bottom:calc(3.4em + 3%); background:#f3f3f3; color:#222; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.6); z-index:6;
+    display:flex; flex-direction:column; overflow:hidden; }
+  .pcui .win .wt { height:2.2em; display:flex; align-items:center; padding-left:.8em; background:#e6e6e6; font-size:1em; flex:none; }
+  .pcui .win .wt .x { margin-left:auto; width:3em; height:100%; display:flex; align-items:center; justify-content:center; }
+  .pcui .win .wt .x:hover { background:#e81123; color:#fff; }
+  .pcui .win .wb { flex:1; position:relative; overflow:hidden; display:flex; }
+  .pcui .ol-l { width:12em; background:#e9eef6; padding:.6em; font-size:.95em; flex:none; }
+  .pcui .ol-l div { padding:.35em .5em; border-radius:4px; }
+  .pcui .ol-l .sel { background:#cfe0fa; font-weight:600; }
+  .pcui .ol-m { width:22em; border-right:1px solid #ddd; overflow:hidden; flex:none; background:#fff; }
+  .pcui .ol-m .m { padding:.5em .7em; border-bottom:1px solid #eee; font-size:.95em; }
+  .pcui .ol-m .m b { display:block; } .pcui .ol-m .m span { color:#555; }
+  .pcui .ol-m .m.sel { background:#e5f0ff; }
+  .pcui .ol-r { flex:1; padding:1em 1.4em; overflow:hidden; background:#fff; font-size:1em; line-height:1.5; }
+  .pcui .ol-r h3 { margin:.2em 0 .4em; font-size:1.3em; }
+  .pcui .ol-r .who { color:#666; margin-bottom:.8em; }
+  .pcui .rc { display:inline-block; border:1px solid #bbb; border-radius:14px; padding:.25em .8em; margin:.2em; background:#fafafa; }
+  .pcui .rc.on { background:#2f6fd6; border-color:#2f6fd6; color:#fff; }
+  .pcui .ol-r .field { border:1px solid #ccc; border-radius:4px; padding:.4em .6em; margin:.3em 0 .6em; background:#fafafa; }
+  .pcui .ol-r .msg { color:#c0392b; font-weight:600; margin-top:.4em; }
+  .pcui .ol-r .ok { color:#1e8e3e; }
+  .pcui .err { position:absolute; width:22em; background:#f0f0f0; color:#111; border:1px solid #888; box-shadow:0 6px 18px rgba(0,0,0,.5); z-index:9; font-size:.95em; }
+  .pcui .err .et { background:#fff; padding:.3em .6em; display:flex; } .pcui .err .et b { flex:1; font-weight:600; }
+  .pcui .err .eb { padding:.8em .8em .6em; display:flex; gap:.8em; align-items:flex-start; } .pcui .err .eb i { font-style:normal; font-size:2em; color:#d00; line-height:1; }
+  .pcui .err .ef { text-align:right; padding:0 .6em .6em; } .pcui .err .ef span { display:inline-block; border:1px solid #2f6fd6; padding:.2em 1.4em; background:#e5e5e5; }
+  .pcui .splash { position:absolute; inset:0; background:#1b1b1b; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:7; color:#eee; }
+  .pcui .splash b { font-size:3em; color:#f08a24; font-weight:800; } .pcui .splash .bar { width:40%; height:.5em; background:#333; margin-top:1.2em; }
+  .pcui .splash .bar i { display:block; height:100%; background:#f08a24; width:0; }
+  .pcui .bsod { position:absolute; inset:0; background:#0a5fc4; z-index:12; padding:8% 10%; font-size:1.3em; line-height:1.5; }
+  .pcui .bsod b { font-size:5em; font-weight:300; display:block; }
+  .pcui .boot { position:absolute; inset:0; background:#000; z-index:12; display:flex; align-items:center; justify-content:center; font-size:2em; }
+  .pcui .boot i { width:1.2em; height:1.2em; border:.15em solid #fff; border-top-color:transparent; border-radius:50%; animation:pcspin 1s linear infinite; }
+  @keyframes pcspin { to { transform:rotate(360deg); } }
+  .pcui .mg { flex:1; position:relative; background:#000; display:flex; align-items:center; justify-content:center; }
+  .pcui .mg canvas { max-width:100%; max-height:100%; aspect-ratio:16/10; display:block; touch-action:none; }
+  .pcui .mglob { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; background:radial-gradient(ellipse, #13314f, #050b14 75%); color:#dff; z-index:2; padding:1em; }
+  .pcui .mglob h2 { font-size:2.6em; margin:0; color:#7cf9a4; letter-spacing:.08em; text-shadow:0 0 18px rgba(120,255,170,.6); }
+  .pcui .mglob p { margin:.4em 0; max-width:44em; opacity:.9; }
+  .pcui .mglob .seat { margin:.25em; padding:.4em 1em; border-radius:6px; background:rgba(255,255,255,.08); display:inline-block; }
+  body.pcopen #tc { display:none !important; }
+  .pview.pcon .toast, .pview.pcon .psub { z-index:25; }
+  .pview.pcon > *:not(.pcui):not(.toast):not(.psub):not(.vignette) { visibility:hidden; }
+  body.split .pcui .bezel { aspect-ratio:auto; width:96%; height:72%; max-height:none; }
+  .pcui .standup { top:auto; bottom:10px; }
+  .pcui .tb { overflow:hidden; } .pcui .tb .clk { white-space:nowrap; }
+  body.split .pcui .tb .srch, body.split .pcui .tb .tray > .tbb:first-child { display:none; }
+  body.split .pcui .ol-l { width:7.5em; } body.split .pcui .ol-m { width:10.5em; }
 </style>
 </head>
 <body class="outside">
@@ -367,18 +459,16 @@ const ROOMS1 = {
   F: ['Labor', 'lab'], I: ['Klassenzimmer', 'class'], K: ['Labor', 'lab'],
   M: ['Klassenzimmer', 'class'], N: ['Klassenzimmer', 'class'], O: ['Labor', 'lab'],
   w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], P: ['Lager', 'store', 'karte'],
-  // neuer Teil rechts (über die zwei langen Stiegen vom EG erreichbar) und der Physiksaal (zugesperrt: die Tür geht nicht auf)
-  Q: ['Physiksaal', 'physik', 'zu'], S: ['Klassenzimmer', 'class'], T: ['Klassenzimmer', 'class'], R: ['Klassenzimmer', 'class'],
+  // neuer Teil rechts (über die zwei langen Stiegen vom EG erreichbar) und der Physiksaal
+  Q: ['Physiksaal', 'class'], S: ['Klassenzimmer', 'class'], T: ['Klassenzimmer', 'class'], R: ['Klassenzimmer', 'class'],
   U: ['Klassenzimmer', 'class'], V: ['Klassenzimmer', 'class'], W: ['Klassenzimmer', 'class'], X: ['Klassenzimmer', 'class'],
   Y: ['Klassenzimmer', 'class'], Z: ['WC Jungs', 'wc'], b: ['WC Mädchen', 'wc'], c: ['Lehrerzimmer', 'lz'],
 };
 const DOORS1 = [
   [3, 12, 3], [8, 12, 3], [12, 12, 3], [6, 13, 1], [15, 15, 1], [6, 17, 1], [8, 18, 1], [8, 20, 1], [15, 20, 1], [6, 21, 1], [15, 23, 1],
-  [6, 26, 1], [6, 28, 3], [9, 28, 3], [13, 28, 3], [7, 9, 1], [23, 12, 3], [23, 26, 3], [23, 16, 1], [23, 21, 1],
+  [6, 26, 1], [6, 28, 3], [9, 28, 3], [13, 28, 3], [7, 9, 1], [23, 12, 3], [23, 26, 3], [23, 16, 1], [23, 21, 1], [6, 5, 1],
   [17, 12, 3], [25, 14, 1], [23, 18, 1], [25, 17, 1], [25, 20, 1], [25, 23, 1], [16, 26, 3],   // im Plan ohne Tür (sonst käme man nicht hinein)
 ];
-// Türen, die nicht aufgehen (nur Attrappe an der Wand): Stock → [Spalte, Zeile, Richtung]
-const SEALED_DOORS = { 1: [[6, 5, 1]] };
 /* 2. Stock: KÜ-Säle an der Westseite, Gang am Stiegenhaus */
 const PLAN2 = [
   '                                            ',
@@ -416,7 +506,7 @@ const ROOMS2 = {
   A: ['KÜ-Saal', 'kue'], B: ['Kleiner KÜ-Saal', 'kue'], C: ['Kleiner KÜ-Saal', 'kue'], D: ['KÜ-Saal', 'kue'],
   w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], L: ['Lehrerzimmer', 'lz'],
 };
-const DOORS2 = [[7, 13, 1], [5, 16, 3], [5, 18, 3], [8, 18, 1], [7, 19, 1], [8, 20, 1], [5, 21, 3], [8, 24, 1], [7, 25, 1]];
+const DOORS2 = [[7, 13, 1], [7, 17, 1], [5, 16, 3], [5, 18, 3], [8, 18, 1], [7, 19, 1], [8, 20, 1], [5, 21, 3], [8, 24, 1], [7, 25, 1]];
 // Keller: unter dem Mittelteil der Schule (ohne Aula, Hangar, Innenhöfe); Heizraum in der Mitte
 const KELLER = { i0: 6, i1: 36, j0: 12, j1: 26 };
 const HEIZ = { i0: 15, i1: 19, j0: 16, j1: 18 };
@@ -533,7 +623,6 @@ function newFloor(f) {
 function setHall(F, k, kind) { F.type[k] = HALL; F.hall[k] = kind; }
 // unsichtbare Wand: für Wege und Lehrer eine Wand, gebaut wird dort nichts (Theke, Sitzgruppe stehen selbst da)
 function hideWall(F, k, d) { setE(F, k, d, WALL); (F.hideX || (F.hideX = [])).push(edgeId(k, d)); }
-const isSealed = (F, k) => { const r = roomOf(F, k); return !!(r && r.sealed); };
 const roomOf = (F, k) => (F.type[k] === ROOM && F.room[k] >= 0) ? F.rooms[F.room[k]] : null;
 
 function finishRooms(F) {
@@ -562,7 +651,7 @@ function buildPlanFloor(F, def) {
     else if (f === 0 && ch === 'h') setHall(F, k, 'hangar');
     else if (def.rooms[ch]) {
       let id = ids[ch];
-      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: def.rooms[ch][0], kind: def.rooms[ch][1], lock: def.rooms[ch][2] === 'karte', sealed: def.rooms[ch][2] === 'zu', ch, face: f === 0 ? ROOM_FACE[ch] : undefined }); }
+      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: def.rooms[ch][0], kind: def.rooms[ch][1], lock: def.rooms[ch][2] === 'karte', ch, face: f === 0 ? ROOM_FACE[ch] : undefined }); }
       F.type[k] = ROOM; F.room[k] = id; F.rooms[id].cells.push(k);
     }
   }
@@ -586,8 +675,6 @@ function buildPlanFloor(F, def) {
   if (F.mensa) for (let i = MENSA.i0; i < MENSA.gap; i++) hideWall(F, MENSA.j0 * nx + i, 2);   // hinter der Theke (logisch eine Wand, gebaut wird die Theke)
   for (const D of DIAGS) if (D.f === f && D.door) { const [i, j, d] = D.door, k = j * nx + i; setE(F, k, d, DOOR); F.reserved[k] = 1; }
   if (elevator && F.type[elevator.k] === ELEV) { F.elev = elevator.k; F.reserved[elevator.k] = F.reserved[elevator.e] = 1; setE(F, elevator.k, elevator.d, OPEN); }
-  // KÜ-Säle: offene Durchgänge (dort versteckt man sich unter den Zeichentischen)
-  for (const r of F.rooms) if (r.kind === 'kue') for (const k of r.cells) for (let d = 0; d < 4; d++) if (getE(F, k, d) === DOOR) setE(F, k, d, OPEN);
   finishRooms(F);
 }
 // Stiege mit dem Gang verbinden (und lange Stiegen in sich)
@@ -664,7 +751,7 @@ function connectFloor(F) {
   for (let iter = 0; iter < 300; iter++) {
     const lab = new Int32Array(N).fill(-1); let nc = 0;
     for (let s = 0; s < N; s++) {
-      if (F.type[s] === NONE || lab[s] >= 0 || isCorner(F, s) || isSealed(F, s)) continue;   // zugesperrte Räume bekommen keinen Durchgang
+      if (F.type[s] === NONE || lab[s] >= 0 || isCorner(F, s)) continue;
       const q = [s]; lab[s] = nc;
       for (let h = 0; h < q.length; h++) for (let d = 0; d < 4; d++) { const n = passable(F, q[h], d); if (n >= 0 && lab[n] < 0) { lab[n] = nc; q.push(n); } }
       nc++;
@@ -675,7 +762,7 @@ function connectFloor(F) {
       if (F.type[k] === NONE || F.type[k] === STAIR || F.type[k] === ELEV || isCorner(F, k)) continue;
       for (const d of [0, 2]) {
         const n = nb(k, d);
-        if (n < 0 || F.type[n] === NONE || F.type[n] === STAIR || F.type[n] === ELEV || isCorner(F, n) || lab[n] === lab[k] || getE(F, k, d) !== WALL || isSealed(F, k) || isSealed(F, n)) continue;
+        if (n < 0 || F.type[n] === NONE || F.type[n] === STAIR || F.type[n] === ELEV || isCorner(F, n) || lab[n] === lab[k] || getE(F, k, d) !== WALL) continue;
         const a = F.type[k], b = F.type[n];
         const p = (a === COR && b === COR) ? 3 : (a === COR || b === COR) ? 2 : 1;
         if (p > bp) { bp = p; best = [k, d, p]; }
@@ -733,7 +820,7 @@ function generate() {
   buildKeller(Fl[-1]);
   for (const f of FLOORS) connectFloor(Fl[f]);
   let D = globalBFS(0, startK);
-  for (const f of FLOORS) for (let k = 0; k < N; k++) if (Fl[f].type[k] !== NONE && D[f][k] < 0 && !isCorner(Fl[f], k) && !isSealed(Fl[f], k)) Fl[f].type[k] = NONE;   // zugesperrte Räume bleiben stehen
+  for (const f of FLOORS) for (let k = 0; k < N; k++) if (Fl[f].type[k] !== NONE && D[f][k] < 0 && !isCorner(Fl[f], k)) Fl[f].type[k] = NONE;
   for (const f of FLOORS) finishRooms(Fl[f]);
   seatBlock(Fl[0]); D = globalBFS(0, startK);
   // Barrikaden aus Tischen & Sesseln (nur wo alles erreichbar bleibt)
@@ -902,6 +989,7 @@ function furnishLessonRoom(F, B, room, R, pc) {
         const [sx, sz] = XZ(a + .6, b + s), h = hash01(sx, sz);
         placeModel(F, pc ? (room.kind === 'kue' ? 'officeChair' : 'swivel') : 'kChair', sx, 0, sz, toBoard + (h - .5) * .35);
         const [mx, mz] = XZ(a - .12, b + s);
+        if (pc && room.kind === 'edv') (F.pcSeats || (F.pcSeats = [])).push({ x: sx, z: sz, mx, mz, room: room.name });
         if (pc) { placeModel(F, room.kind === 'kue' ? 'pcPoly' : 'kScreen', mx, .76, mz, fromBoard); if (room.kind !== 'kue') { const [kx, kz] = XZ(a + .14, b + s); placeModel(F, 'kKeyboard', kx, .76, kz, fromBoard); } }
         else if (h < .22) { const [ox, oz] = XZ(a + .05, b + s); placeModel(F, 'openBook', ox, .76, oz, fromBoard); }
         else if (h < .4) placeModel(F, 'pencil', XZ(a + .1, b + s)[0], .76, XZ(a + .1, b + s)[1], h * 9);
@@ -2070,7 +2158,7 @@ function furnishLectern(F, B, R) {
   put(B, PLANE, nm, null, x, .62, z + .25, .36, .25, 1);   // vorn an der Säule des Pults
 }
 // 1. Stock, Gang rund ums Stiegenhaus: an der unteren kurzen Seite zwei Bänke, an der oberen ein Tisch mit Sesseln
-/* ---------- Essensausgabe, Sitzgruppe in der Aula, Tür-Attrappe ---------- */
+/* ---------- Essensausgabe und Sitzgruppe in der Aula ---------- */
 const MS = {
   green: std({ color: 0xa3cd2a, roughness: .5 }), greenD: std({ color: 0x8cbb1e, roughness: .5 }),   // dasselbe Grün wie die Türen
   white: std({ color: 0xf4f4f0, roughness: .45 }), whiteLeg: std({ color: 0xdedfe0, metalness: .3, roughness: .4 }),
@@ -2079,22 +2167,7 @@ const MS = {
   plate: std({ color: 0xf8f8f8, roughness: .3 }), tray: std({ color: 0x3a6a8a, roughness: .5 }), dark: std({ color: 0x23272b, roughness: .6 }),
   glassG: new THREE.MeshStandardMaterial({ color: 0xcfe6f0, transparent: true, opacity: .22, roughness: .05, metalness: .3, depthWrite: false }),
   sign: new THREE.MeshBasicMaterial({ map: tex((g, w, h) => { g.fillStyle = '#a3cd2a'; g.fillRect(0, 0, w, h); g.fillStyle = '#1d2a10'; g.font = 'bold 54px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🍽  ESSENSAUSGABE', w / 2, h / 2 + 2); }, 640, 110) }),
-  physik: new THREE.MeshBasicMaterial({ map: tex((g, w, h) => { g.fillStyle = '#e8e8e2'; g.fillRect(0, 0, w, h); g.fillStyle = '#20262c'; g.font = 'bold 30px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('PHYSIKSAAL', w / 2, h / 2 - 12); g.fillStyle = '#a01818'; g.font = 'bold 20px system-ui'; g.fillText('ZUTRITT VERBOTEN', w / 2, h / 2 + 20); }, 300, 90) }),
 };
-const isSealedDoor = (F, k, d) => (SEALED_DOORS[F.f] || []).some(([i, j, dd]) => edgeId(j * nx + i, dd) === edgeId(k, d));
-// Tür, die nicht aufgeht: Türblatt, Zarge und Klinke auf beiden Seiten der Wand, dazu ein Schild
-function fakeDoor(F, B, k, d) {
-  const w = 1.1, a0 = C / 2 - w / 2, a1 = C / 2 + w / 2, t = TW + .05, n = nb(k, d);
-  F.used.add(k * 4 + d); if (n >= 0) F.used.add(n * 4 + OPP[d]);   // keine Spinde, Bilder … davor
-  seg(B, MT.door, k, d, 0, 2.1, a0, a1, t, null, false);
-  seg(B, MT.doorFrame, k, d, 0, 2.2, a0 - .06, a0, t + .03, null, false);
-  seg(B, MT.doorFrame, k, d, 0, 2.2, a1, a1 + .06, t + .03, null, false);
-  seg(B, MT.doorFrame, k, d, 2.1, 2.2, a0 - .06, a1 + .06, t + .03, null, false);
-  for (const s of [-1, 1]) {
-    seg(B, MT.metal, k, d, 1.0, 1.04, a1 - .2, a1 - .07, .04, null, false, s * (t / 2 + .03));
-    seg(B, MS.physik, k, d, 2.32, 2.62, C / 2 - .5, C / 2 + .5, .02, null, false, s * (TW / 2 + .02));
-  }
-}
 // Essensausgabe: lange Theke (Vorderseite zur Aula) mit Speisen hinter Glas, Tablettrutsche und Kassa; dahinter die Küche
 function mensaCounter(F, B) {
   if (!F.mensa) return;
@@ -2616,7 +2689,7 @@ function buildFloor(F) {
         const e = getE(F, k, d), hn = cellH(F, n), hmax = Math.max(h, hn), hmin = Math.min(h, hn), mat = faceMat(F, k), matN = faceMat(F, n);
         const rk0 = roomOf(F, k), rn0 = roomOf(F, n);
         const shopGlass = F.f >= 0 && rk0 && rn0 && rk0 !== rn0 && WORKSHOP_KINDS.includes(rk0.kind) && WORKSHOP_KINDS.includes(rn0.kind);
-        if (e === WALL) { if (F.hidden.has(edgeId(k, d))) {} else if (shopGlass) glassWall(F, B, k, d, hmax); else wallFull2(F, B, mat, matN, k, d, hmax); if (isSealedDoor(F, k, d)) fakeDoor(F, B, k, d); }   // hinter der schrägen Wand: keine gerade Wand
+        if (e === WALL) { if (F.hidden.has(edgeId(k, d))) {} else if (shopGlass) glassWall(F, B, k, d, hmax); else wallFull2(F, B, mat, matN, k, d, hmax); }   // hinter der schrägen Wand: keine gerade Wand
         else if (e === DOOR) { if (F.hidden.has(edgeId(k, d))) {} else if (isGlassDoor(F, k, d)) glassDoorEdge(F, B, k, d, n); else doorEdge(F, B, [mat, matN], k, d, hmax, n); }
         else { if (hmax > hmin + .01) seg(B, upperOf(mat), k, d, hmin, hmax, 0, C, TW, null, false); if (e === BLOCK) barricade(F, B, k, d); }
       } else {
@@ -3171,12 +3244,14 @@ function spawnTeachers() {
   const sx = cx(startK), sz = cz(startK);
   const any = (f, minD) => { const F = Fl[f], r = []; for (let k = 0; k < N; k++) if ((F.type[k] === COR || F.type[k] === HALL || F.type[k] === ROOM) && dist[f][k] >= 0 && !blockedAt(F, cx(k), cz(k), .45) && (f !== 0 || Math.hypot(cx(k) - sx, cz(k) - sz) > minD)) r.push(k); return r; };
   const kueCells = roomCells(2, 'kue');
+  // der Roller passt durch keine Tür: er startet im Gang vor einem KÜ-Saal
+  const kueFront = []; for (const r of Fl[2].rooms) if (r.kind === 'kue') for (const [k, d] of r.doors) { const o = nb(k, d); if (o >= 0 && Fl[2].type[o] === COR && dist[2][o] >= 0 && !blockedAt(Fl[2], cx(o), cz(o), .7)) kueFront.push(o); }
   const heizCells = []; for (let k = 0; k < N; k++) if (Fl[-1].type[k] === HALL && Fl[-1].hall[k] === 'heiz' && !blockedAt(Fl[-1], cx(k), cz(k), .7)) heizCells.push(k);
   const plan = [
     ['glatze', 0, ['lab', 'elektro', 'mech'].flatMap(kd => roomCells(0, kd)).filter(k => Math.hypot(cx(k) - sx, cz(k) - sz) > 30)],
     ['kuschel', 0, roomCells(0, 'robotik').length ? roomCells(0, 'robotik') : roomCells(0, 'lab')],
     ['kue', 2, kueCells],
-    ['roller', 2, kueCells],
+    ['roller', 2, kueFront],
     ['wart', -1, heizCells],
     ['direktor', 0, roomCells(0, 'direktion')],
   ];
@@ -4068,6 +4143,7 @@ function animateAvatar(P, dt, t) {
   let by = (s2 * .5 - .5) * (.045 + run * .06) * g + Math.sin(t * 2) * .006 * (1 - g);
   if (air) { hipL = .95; kneeL = 1.5; hipR = -.25; kneeR = .55; shL = 2.2; elL = .4; lean = .12; twist = 0; sway = 0; by = 0; }
   if (crouch) { hipL = hipR = 1.15; kneeL = kneeR = 2.0; lean = .5; twist = sway = 0; by = -.34; shL = .6; elL = 1.2; shR = 1.1; }
+  if (P.pcSeat != null) { const ty = Math.sin(t * 13 + P.idx) * .07; hipL = hipR = 1.5; kneeL = kneeR = 1.55; lean = -.04; twist = sway = 0; by = -.45; shL = .55 + ty; elL = 1.05; shR = .55 - ty; elR = 1.05; }
   e(A.L.hip.rotation, 'x', hipL); e(A.R.hip.rotation, 'x', hipR);
   e(A.L.knee.rotation, 'x', -kneeL); e(A.R.knee.rotation, 'x', -kneeR);
   e(A.AL.sh.rotation, 'x', shL); e(A.AL.el.rotation, 'x', elL);
@@ -4335,6 +4411,7 @@ const SEC = { tasks: secCanvas(640, 360), map: secCanvas(640, 360), noise: secCa
   g.fillStyle = '#9fdcb8'; g.font = '12px ui-monospace, Consolas, monospace'; g.fillText('Hinweis: Das Passwort liegt', 16, 150); g.fillText('am Pult im Vortragssaal.', 16, 168); SEC.pc.t.needsUpdate = true; })();
 function teacherStatus(T) {
   if (mode === 'guest') return T.statusTxt || '…';
+  if (T.ev) return evStatus(T);
   if (T.state === 'chase') return 'JAGT GERADE JEMANDEN!';
   if (T.state === 'rush') return T.huntT > 0 ? 'jagt jemanden!' : T.rushWhy === 'vape' ? 'riecht eine Vape – rennt hin!' : T.rushWhy === 'alarm' ? 'hat etwas bemerkt – kommt nachschauen!' : 'rast los!';
   if (T.alarm && T.state === 'patrol') return 'ist alarmiert – sucht die Gegend ab';
@@ -4488,10 +4565,11 @@ const PTASKS = [
   { id: 'heiz',   icon: '🔥', name: 'Im Heizraum die Heizung voll aufdrehen', short: 'Heizung aufdrehen (Heizraum)' },
   { id: 'vend3',  icon: '🥤', name: 'An 3 verschiedenen Automaten etwas kaufen', short: 'An 3 Automaten kaufen' },
   { id: 'rucksack', icon: '🎒', name: 'Aus einer Klasse einen offenen Rucksack klauen', short: 'Rucksack klauen (Klasse)' },
+  { id: 'pcgame', icon: '🦠', name: 'Am Schul-PC im PC-Raum (EG) eine Runde Virenjagd gewinnen', short: 'Virenjagd gewinnen (PC-Raum, EG)' },
 ];
 const TASK_N = 5;
 // Schwierigkeit: schwer = Lehrer-Radar, Rasenmähroboter · mittel = Roboter, Maus · alles andere leicht
-const TASK_LEVEL = { radar: 'schwer', maeher: 'schwer', robo: 'mittel', maus: 'mittel' };
+const TASK_LEVEL = { radar: 'schwer', maeher: 'schwer', robo: 'mittel', maus: 'mittel', pcgame: 'mittel' };
 const taskLevel = id => TASK_LEVEL[id] || 'leicht';
 const taskDef = id => PTASKS.find(t => t.id === id);
 // gleiche Auswahl auf allen Rechnern: hängt nur vom Level-Seed und dem Spieler-Platz ab
@@ -4818,6 +4896,7 @@ function taskSpots(P, id) {
   const one = s0 => s0 ? [{ f: s0.f, x: s0.x, z: s0.z }] : [];
   if (id === 'maus' || id === 'robo' || id === 'maeher') return one(taskSpot(id));
   if (id === 'buch' || id === 'tafel' || id === 'heiz') return one(TPROPS[id]);
+  if (id === 'pcgame') return PCS.slice(0, 1).map(s => ({ f: 0, x: s.x, z: s.z }));
   if (id === 'hack') { const S = Fl[-1] && Fl[-1].sec; return S ? [{ f: -1, x: S.pcPt[0], z: S.pcPt[1] }] : []; }
   if (id === 'radar') {
     if ((P.parts || []).length >= 3) return (Fl[0].forges || []).slice(0, 1).map(o => ({ f: 0, x: o.x, z: o.z }));
@@ -5083,13 +5162,16 @@ function buildLevel(seed) {
   for (const c of chalks) c.m.parent && c.m.parent.remove(c.m); chalks.length = 0;
   // (Türen werden beim Bauen neu erzeugt)
   for (const f of FLOORS) if (Fl[f] && Fl[f].group) world.remove(Fl[f].group);
+  pcCloseAll();
   generate();
+  for (const f of FLOORS) if (Fl[f]) Fl[f].pcSeats = [];
   MODEL_PLACE = [];
   for (const f of FLOORS) buildFloor(Fl[f]);
   buildExterior();
   setupTeacherRooms();
   setupCameras();
   setupTaskProps();
+  setupPcs();
   flushModels();   // 3D-Modelle laden (asynchron)
   SEC.mapF = 0;
   const L = LEVELS[(level - 1) % LEVELS.length];
@@ -5778,7 +5860,7 @@ function netTick() {
   const L = local()[0]; if (!L) return;
   if (++netStN % 15 === 0) sendMine();
   netSend({ t: 'p', k: myKey, f: L.f, x: +L.px.toFixed(2), z: +L.pz.toFixed(2), yw: +L.yaw.toFixed(3), pt: +L.pitch.toFixed(3), y: +(L.jumpY + L.stairY).toFixed(2),
-    h: L.hidden ? 1 : 0, l: +L.fl.val.toFixed(2), sp: L.sprinting ? 1 : 0, wk: L.walking ? 1 : 0, j: L.onGround ? 0 : 1, pk: L.peek ? 1 : 0, ex: L.expelled ? 1 : 0, cr: (L.crouchA || 0) > .5 ? 1 : 0, bg: L.bag ? 1 : 0, hs: hideId(L) });
+    h: L.hidden ? 1 : 0, l: +L.fl.val.toFixed(2), sp: L.sprinting ? 1 : 0, wk: L.walking ? 1 : 0, j: L.onGround ? 0 : 1, pk: L.peek ? 1 : 0, ex: L.expelled ? 1 : 0, cr: (L.crouchA || 0) > .5 ? 1 : 0, bg: L.bag ? 1 : 0, hs: hideId(L), pc: L.pcSeat != null ? L.pcSeat + 1 : 0 });
   if (mode === 'host') netSend({ t: 'T', e: +elapsed.toFixed(1), ps: psOut(),
     d: teachers.map(T => [T.f, +T.x.toFixed(2), +T.z.toFixed(2), +T.dir.toFixed(2), T.state === 'patrol' && T.atTask && T.wait > 0 ? 'work' : T.state, +(T.moving || 0).toFixed(1), teacherStatus(T), T.onFoot ? 1 : 0]) });
 }
@@ -5866,7 +5948,7 @@ function onNet(m, c) {
       const R = S; if (!R || R.ctrl === 'local') return;
       if (R.f !== m.f || R.tx === undefined || Math.hypot(R.px - m.x, R.pz - m.z) > 4) { R.px = m.x; R.pz = m.z; }
       R.f = m.f; R.tx = m.x; R.tz = m.z; R.yaw = m.yw; R.pitch = m.pt; R.ry = m.y; R.hidden = !!m.h; R.fl.val = m.l;
-      R.sprinting = !!m.sp; R.walking = !!m.wk; R.air = !!m.j; R.peek = m.pk ? 1 : null; R.crouchA = m.cr ? 1 : 0; R.bagSeen = !!m.bg;
+      R.sprinting = !!m.sp; R.walking = !!m.wk; R.air = !!m.j; R.peek = m.pk ? 1 : null; R.crouchA = m.cr ? 1 : 0; R.bagSeen = !!m.bg; R.pcSeat = m.pc ? m.pc - 1 : null;
       { const was = R.hiddenIn; R.hiddenIn = m.h ? hideById(Fl[m.f], m.hs) : null; if (mode === 'host' && R.hiddenIn && !was) withP(R, onHideStart); }
       R.online = true; R.active = !R.expelled && !m.ex; R.posLevel = level;
       relay();
@@ -5883,6 +5965,10 @@ function onNet(m, c) {
       });
       break;
     case 'rm': removeItem(m.id); break;
+    case 'mail': if (mode === 'host') mailTeacher(m.ty); break;
+    case 'wlanoff': if (mode === 'host') wlanOff(); break;
+    case 'wlan': if (mode === 'guest') wlanSet(!!m.on); break;
+    case 'mglob': case 'mgstart': case 'mgin': case 'mgst': case 'mgend': mgNet(m); relay(); break;
     case 'chalk': if (mode === 'host') { const T = teachers.find(o => o.type === m.ty); if (T) T.stunT = 1; } break;
     case 'plane': if (!ESC.repaired) repairDone(); relay(); break;
     case 'prop': showProp(m.id); relay(); break;
@@ -6013,6 +6099,7 @@ function catchPlayer(T, force) {
   if (ROBOT && ROBOT.driver === ME) { ROBOT.driver = null; ME.drive = false; }
   if (ME.ctrl === 'remote') { remoteCaught(ME, T); return; }
   if (ME.boardOpen) closeBoard(ME);
+  if (ME.pcSeat != null) pcLeave(ME, true);
   if (planOpen) closePlan();
   if (peek) stopPeek();
   if (hidden) pullOut();
@@ -6051,6 +6138,7 @@ addEventListener('keydown', e => {
   }
   if (state !== 'play') return;
   if (e.code === 'KeyM') { showMap = !showMap; return; }
+  if (e.code === 'Escape') { const pp = local().find(P => P.pcSeat != null && P.kb && P.kb.mouse) || local().find(P => P.pcSeat != null); if (pp) { pcBack(pp); return; } }
   if (e.code === 'Escape') { const bo = local().find(P => P.boardOpen); if (bo) { closeBoard(bo); return; } }
   if (e.code === 'Escape') { const cv = local().find(P => P.camView != null); if (cv) { exitCams(cv); return; } const so = local().find(P => P.shopOpen); if (so) { closeShop(so); return; } }
   if (e.code === 'KeyP' || e.code === 'Escape') { openPause(); return; }
@@ -6060,6 +6148,7 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 function handleKey(P, code) {
   const b = P.kb, has = arr => (arr || []).includes(code);
+  if (P.pcSeat != null) { pcKey(P, code); return; }
   if (P.expelled || P.codeOpen) return;
   if (P.shopOpen) { const n = b.items.findIndex(a => a.includes(code)); if (n >= 0 && n < SHOP.length) buyItem(P, n); else if (has(b.use) || has(b.back)) closeShop(P); return; }
   if (P.camView != null) {   // Überwachungskameras: ◀ ▶ wechseln, [E] / zurück beendet
@@ -6402,6 +6491,919 @@ function nearTask() {
   if (MAUS.pc && MAUS.pc.f === cur.f && hasOpenTask(ME, 'maus') && Math.hypot(MAUS.pc.x - px, MAUS.pc.z - pz) < 1.6) return 'maus';
   return null;
 }
+/* ---------- Schul-PCs im PC-Raum: hinsetzen, Desktop, WLAN, Outlook, Inventor, Virenjagd ---------- */
+let PCS = [];
+const WLAN = { on: true, room: null };
+const MAILCD = {};
+const PC_SPOT = [64.38, 23.2];   // der Tisch mit den 2 Schul-PCs (EG, PC-Raum, an der Spitze neben der schrägen Wand)
+function setupPcs() {
+  const S = ((Fl[0] && Fl[0].pcSeats) || []).slice().sort((a, b) => Math.hypot(a.x - PC_SPOT[0], a.z - PC_SPOT[1]) - Math.hypot(b.x - PC_SPOT[0], b.z - PC_SPOT[1]));
+  PCS = S.slice(0, 2).sort((a, b) => a.x - b.x).map((s, i) => Object.assign({}, s, { i, f: 0, yaw: Math.atan2(-(s.mx - s.x), -(s.mz - s.z)), st: { scr: 'lock', app: null, conn: false } }));
+  WLAN.on = true; WLAN.room = Fl[0].rooms.find(r => r.name === 'PC-Werkstatt') || null;
+  for (const k in MAILCD) delete MAILCD[k];
+  for (const s of PCS) {
+    // leuchtender Bildschirm, damit man die beiden benutzbaren PCs erkennt
+    const dx = s.x - s.mx, dz = s.z - s.mz, n = Math.hypot(dx, dz) || 1;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(.44, .25), new THREE.MeshBasicMaterial({ map: PC_TEX.t }));
+    m.position.set(s.mx + dx / n * .035, 1.02, s.mz + dz / n * .035); m.rotation.y = Math.atan2(dx, dz);
+    Fl[0].group.add(m); s.screen = m;
+  }
+  MG = null; MGLOB.clear();
+}
+const PC_TEX = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 146; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(80, 30, 10, 128, 73, 170); gr.addColorStop(0, '#3b6fb5'); gr.addColorStop(1, '#0a1f45');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 146); g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '300 34px Segoe UI, sans-serif'; g.fillText('08:15', 14, 112);
+  g.font = '12px Segoe UI, sans-serif'; g.fillText('Nach oben ziehen ▲', 14, 132); g.fillStyle = 'rgba(255,255,255,.12)'; g.font = '900 40px sans-serif'; g.fillText('HTL', 160, 60);
+  const t = new THREE.CanvasTexture(c); return { c, t };
+})();
+function findPcSeat() {
+  if (!PCS.length || cur.f !== 0) return -1;
+  let best = -1, bd = 1.15;
+  for (const s of PCS) { const d = Math.hypot(s.x - px, s.z - pz); if (d < bd && !players.some(Q => Q !== ME && Q.pcSeat === s.i && Q.active)) { bd = d; best = s.i; } }
+  return best;
+}
+function pcSit(P, i) {
+  const s = PCS[i]; if (!s) return;
+  withP(P, () => { px = s.x; pz = s.z; yaw = s.yaw; pitch = -.18; });
+  P.pcSeat = i; P.codeOpen = true; P.crouch = false; P.hold = null;
+  if (P.kb && P.kb.mouse && document.pointerLockElement) document.exitPointerLock();
+  const U = pcEl(P); U.el.style.display = 'flex'; P.view.classList.add('pcon');
+  document.body.classList.add('pcopen');
+  click(); pcRender(P);
+}
+function pcLeave(P, quiet) {
+  if (P.pcSeat == null) return;
+  const s = PCS[P.pcSeat], U = P.pcUI;
+  if (U && U.app === 'game') mgCloseApp(P);
+  if (U) { U.el.style.display = 'none'; U.fly = null; }
+  if (P.view) P.view.classList.remove('pcon');
+  P.pcSeat = null; P.codeOpen = false;
+  if (s) withP(P, () => { const dx = s.x - s.mx, dz = s.z - s.mz, n = Math.hypot(dx, dz) || 1; const nx2 = s.x + dx / n * .45, nz2 = s.z + dz / n * .45; if (!blockedAt(cur, nx2, nz2, R)) { px = nx2; pz = nz2; } pitch = 0; });
+  if (!local().some(Q => Q.pcSeat != null)) document.body.classList.remove('pcopen');
+  if (!quiet && P.kb && P.kb.mouse) withP(P, () => toast('Klick ins Bild, um dich wieder umzusehen.'));
+}
+function pcCloseAll() { for (const P of players) { if (P.pcSeat != null && P.ctrl === 'local') pcLeave(P, true); P.pcSeat = null; } MG = null; MGLOB.clear(); }
+// Oberfläche (pro Spieler-Ansicht)
+function pcEl(P) {
+  let U = P.pcUI;
+  if (U && P.view && P.view.contains(U.el)) return U;
+  const el = document.createElement('div'); el.className = 'pcui'; el.style.display = 'none';
+  const back = P.kb && !P.kb.mouse ? '#' : 'Esc';
+  el.innerHTML = `<div class="bezel"><div class="scr"></div></div><div class="standup" data-a="standup">⬅ Aufstehen [${back}]</div><div class="warn"></div>`;
+  P.view.appendChild(el);
+  const cv = document.createElement('canvas'); cv.width = MGW; cv.height = MGH;
+  U = P.pcUI = { el, scr: el.querySelector('.scr'), bezel: el.querySelector('.bezel'), warn: el.querySelector('.warn'), cv, g: cv.getContext('2d'), fly: null, fi: 0, msg: '', comp: null, sel: 0, folder: 'in', ptr: null, mgSel: 0 };
+  el.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (!a || !el.contains(a)) return;
+    e.stopPropagation(); pcAct(P, a.dataset.a, a.dataset.v);
+  });
+  // Sperrbildschirm hochziehen (Maus & Finger)
+  let drag = null;
+  el.addEventListener('pointerdown', e => {
+    const lk = e.target.closest('.lock'); if (!lk) return;
+    drag = { y: e.clientY, h: lk.offsetHeight, lk }; lk.style.transition = 'none'; try { el.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  el.addEventListener('pointermove', e => { if (drag) drag.lk.style.transform = `translateY(${Math.min(0, e.clientY - drag.y)}px)`; });
+  const up = e => {
+    if (!drag) return; const d = drag; drag = null; d.lk.style.transition = '';
+    if (d.y - e.clientY > d.h * .18) pcUnlock(P); else d.lk.style.transform = '';
+  };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  // Minigame: Finger / Maus gedrückt halten = dorthin fliegen
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * MGW, y: (e.clientY - r.top) / r.height * MGH }; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); const p = pos(e); if (mgCardTap(P, p.x, p.y)) return; if (p.x > MGW - 86 && p.y > MGH - 60) { U.dashTap = true; return; } U.ptr = p; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointermove', e => { if (U.ptr) U.ptr = pos(e); });
+  cv.addEventListener('pointerup', () => { U.ptr = null; }); cv.addEventListener('pointercancel', () => { U.ptr = null; });
+  cv.addEventListener('contextmenu', e => { e.preventDefault(); U.dashTap = true; });
+  return U;
+}
+const pcSt = P => (PCS[P.pcSeat] || { st: { scr: 'lock', app: null, conn: false } }).st;
+function pcUnlock(P) { const st = pcSt(P); if (st.scr !== 'lock') return; st.scr = 'desk'; click(); pcRender(P); }
+const pcClock = () => { const d = new Date(); return [d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }), d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' }), d.toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })]; };
+const PC_APPS = { outlook: ['📧', 'Outlook'], game: ['🦠', 'Virenjagd'], inventor: ['🟧', 'Inventor'] };
+const WIFI_NETS = [
+  ['HTL_Schüler', 'Gesichert'], ['HTL_Lehrer', 'Gesichert 🔒'], ['HTL_Gast', 'Offen'], ['Direktor-Hotspot', 'Gesichert 🔒'], ['DIRECT-Drucker-2OG', 'Kein Internet'],
+];
+function pcRender(P) {
+  const U = P.pcUI; if (!U) return; const st = pcSt(P), [tm, dt2, long] = pcClock();
+  U.warn.style.display = 'none';
+  let h = '';
+  if (st.scr === 'bsod') h = `<div class="bsod"><b>:(</b>Auf deinem PC ist ein Problem aufgetreten. Er muss neu gestartet werden. Wir sammeln nur einige Fehlerinformationen und starten dann neu.<br><br><span class="pct">${Math.round(U.bsodP || 0)}</span> % abgeschlossen<br><br><small>Stoppcode: INVENTOR_HAT_ALLES_KAPUTT_GEMACHT</small></div>`;
+  else if (st.scr === 'boot') h = `<div class="boot"><i></i></div>`;
+  else {
+    const conn = st.conn && WLAN.on;
+    h = `<div class="wall"></div><div class="icons">${Object.entries(PC_APPS).map(([k, [ic, n]]) => `<div class="ico" data-a="open" data-v="${k}"><i>${ic}</i>${n}</div>`).join('')}</div>`;
+    h += `<div class="tb"><div class="tbb" data-a="start">⊞</div><div class="srch">🔍 Suche</div>${Object.entries(PC_APPS).map(([k, [ic]]) => `<div class="tbb ${st.app === k ? 'on' : ''}" data-a="open" data-v="${k}">${ic}</div>`).join('')}
+      <div class="tray"><div class="tbb">⌃</div><div class="tbb wifi ${conn ? '' : 'off'}" data-a="wifi">${conn ? '📶' : '🌐'}${conn ? '' : '<small style="font-size:.5em">✕</small>'}</div><div class="tbb">🔊</div><div class="clk"><span class="ct">${tm}</span><br><span class="cd">${dt2}</span></div></div></div>`;
+    if (st.app) h += pcWindow(P, st);
+    if (U.fly === 'wifi') h += pcWifi(P, st);
+    if (U.fly === 'start') h += `<div class="start"><h4 style="margin:0 0 .5em">Angeheftet</h4>${Object.entries(PC_APPS).map(([k, [ic, n]]) => `<div class="net" data-a="open" data-v="${k}"><span style="font-size:1.6em">${ic}</span>${n}</div>`).join('')}
+      <hr style="border-color:rgba(255,255,255,.1)"><div class="net" data-a="lockpc">🔒 Sperren</div><div class="net" data-a="standup">⏻ Aufstehen</div></div>`;
+    if (st.scr === 'lock') h += `<div class="lock"><div class="lt"><b>${tm}</b><span>${long}</span></div><div class="lh">▲ Nach oben ziehen zum Entsperren ${P.kb && !P.kb.mouse ? '(↑ / Enter)' : '(oder W / E)'}</div><div class="lw">${conn ? '📶' : '🌐'} 🔋</div></div>`;
+  }
+  U.scr.innerHTML = h;
+  if (st.app === 'game' && st.scr === 'desk') { const box = U.scr.querySelector('.mg'); if (box) { box.prepend(U.cv); mgLobbyHtml(P, box); } }
+  if (st.app === 'inventor' && U.inv) pcInvDraw(P);
+  pcFocus(P);
+}
+function pcWindow(P, st) {
+  const U = P.pcUI, [ic, n] = PC_APPS[st.app];
+  let body = '';
+  if (st.app === 'outlook') body = pcOutlook(P, st);
+  else if (st.app === 'game') body = `<div class="mg"></div>`;
+  else if (st.app === 'inventor') body = `<div style="flex:1;position:relative;background:#2b2b2b"></div>`;
+  return `<div class="win"><div class="wt">${ic}&nbsp; ${n}${st.app === 'outlook' ? ' – Posteingang – schueler@htl.at' : ''}<div class="x" data-a="close">✕</div></div><div class="wb">${body}</div></div>`;
+}
+function pcWifi(P, st) {
+  const U = P.pcUI;
+  let h = `<div class="fly"><h4>WLAN ${WLAN.on ? '' : '– ⚠️ HTL_Schüler ist deaktiviert'}</h4>`;
+  WIFI_NETS.forEach(([n, sub], i) => {
+    if (i === 0 && !WLAN.on) { h += `<div class="net"><span>📵</span><div>${n}<small>Nicht verfügbar – jemand hat das Netz abgedreht</small></div></div>`; return; }
+    const cur2 = i === 0 && st.conn;
+    h += `<div class="net ${cur2 ? 'cur' : ''}" data-a="net" data-v="${i}"><span>${i === 0 && U.connecting ? '⏳' : '📶'}</span><div>${n}<small>${cur2 ? 'Verbunden, gesichert' : i === 0 && U.connecting ? 'Verbindung wird hergestellt …' : sub}</small></div></div>`;
+    if (cur2) h += `<div style="padding:0 .6em .4em 2.6em"><span class="btn grey" data-a="disc">Trennen</span><span class="btn red" data-a="wlanoff">⚠️ HTL_Schüler deaktivieren</span></div>`;
+  });
+  if (U.msg) h += `<div style="margin-top:.5em;color:#ffb3a8">${U.msg}</div>`;
+  return h + '</div>';
+}
+// ---- Outlook ----
+const MAIL_IN = [
+  ['Direktion', 'Handyverbot im Schulhaus', 'Liebe Schülerinnen und Schüler, Handys bleiben ab sofort im Spind. Wer erwischt wird, bekommt einen Eintrag.'],
+  ['Schulwart', 'Wer hat meinen Rasenmäher?!', 'Der Rasenmähroboter ist schon wieder weg. Ich finde euch. Alle.'],
+  ['IT-Abteilung', 'WLAN-Wartung', 'Bitte das HTL_Schüler-WLAN NICHT deaktivieren. Das Reparieren in der PC-Werkstatt dauert ewig.'],
+  ['KÜ-Lehrer', 'Abgabe KÜ', 'Wo ist deine KÜ? Abgabe war gestern. Mit Schriftfeld!'],
+  ['Mensa', 'Speiseplan', 'Heute: Schnitzel mit Reis. Morgen: Reis mit Schnitzel.'],
+  ['Klassenvorstand', 'Elternsprechtag', 'Bitte Zettel unterschreiben lassen. Den echten, nicht den von deinem Sitznachbarn.'],
+  ['Inventor Lizenzserver', 'Ihre Lizenz läuft ab', 'Ihre Lizenz ist seit 1994 abgelaufen. Bitte nicht starten.'],
+  ['Robotik-Labor', 'Roboter vermisst', 'Wer fährt meine Roboter ständig gegen die Wand?'],
+];
+const MAIL_SUBJ = ['DRINGEND: Ihr Auto wird gerade abgeschleppt', 'Sie haben ein Handy gewonnen!!! 🎉', 'Konferenz – bitte SOFORT lesen', 'Ihr Paket konnte nicht zugestellt werden',
+  'Re: Re: Re: Fwd: Kaffeemaschine kaputt', 'Noten-Upload fehlgeschlagen ❗', 'Elternsprechtag – Terminänderung', 'Ihre Kreide-Lieferung ist da', 'Pflichtschulung Datenschutz: JETZT', 'Ihr Kaffee wird kalt'];
+function pcOutlook(P, st) {
+  const U = P.pcUI, ins = MAIL_IN.filter((m, i) => ((levelSeed >> (i % 16)) & 1) || i < 3).slice(0, 6);
+  const fold = [['in', `📥 Posteingang (${ins.length})`], ['sent', `📤 Gesendet (${(U.sent || []).length})`], ['spam', '🗑️ Spam']];
+  let h = `<div class="ol-l"><div class="btn" data-a="compose" style="display:block;text-align:center;margin-bottom:.6em">✉️ Neue E-Mail</div>${fold.map(([k, n]) => `<div class="${U.folder === k && !U.comp ? 'sel' : ''}" data-a="fold" data-v="${k}">${n}</div>`).join('')}</div>`;
+  const list = U.folder === 'sent' ? (U.sent || []).map(m => ['an ' + m[0], m[1], m[2]]) : U.folder === 'spam' ? [['Prinz aus Nigeria', 'Erbschaft für Sie', 'Ich brauche nur Ihre Kontonummer …']] : ins;
+  h += `<div class="ol-m">${list.map((m, i) => `<div class="m ${U.sel === i && !U.comp ? 'sel' : ''}" data-a="mail" data-v="${i}"><b>${m[0]}</b><span>${m[1]}</span></div>`).join('') || '<div class="m"><span>Keine E-Mails</span></div>'}</div>`;
+  if (U.comp) {
+    const C = U.comp, tps = [...new Set(teachers.map(T => T.type))];
+    h += `<div class="ol-r"><h3>Neue E-Mail</h3><div>An:</div><div>${tps.length ? tps.map(ty => `<span class="rc ${C.to === ty ? "on" : ""}" data-a="to" data-v="${ty}">${TT[ty].name}</span>`).join("") : "<i style=\"color:#777\">Keine Lehrer im Haus.</i>"}</div>
+      <div style="margin-top:.5em">Betreff: <span class="rc" data-a="subj">🔀 anderer</span></div><div class="field">${MAIL_SUBJ[C.s % MAIL_SUBJ.length]}</div>
+      <div class="field" style="min-height:3em;color:#555">Sehr geehrte Lehrkraft, bitte lesen Sie diese E-Mail umgehend in Ihrem Lehrerzimmer. Mit freundlichen Grüßen</div>
+      <span class="btn ${C.to ? '' : 'dis'}" data-a="send">➤ Senden</span><span class="btn grey" data-a="fold" data-v="in">Verwerfen</span>
+      ${U.msg ? `<div class="msg ${U.msgOk ? 'ok' : ''}">${U.msg}</div>` : ''}</div>`;
+  } else {
+    const m = list[U.sel] || list[0];
+    h += `<div class="ol-r">${m ? `<h3>${m[1]}</h3><div class="who">${m[0]}</div><div>${m[2]}</div>` : ''}${U.msg ? `<div class="msg ${U.msgOk ? 'ok' : ''}">${U.msg}</div>` : ''}</div>`;
+  }
+  return h;
+}
+function pcSend(P) {
+  const U = P.pcUI, C = U.comp, st = pcSt(P); if (!C || !C.to) return;
+  U.msgOk = false;
+  if (!WLAN.on || !st.conn) { U.msg = '⚠️ Keine Internetverbindung. Verbinde dich unten rechts über das WLAN-Symbol mit HTL_Schüler.'; pcRender(P); return; }
+  if ((MAILCD[C.to] || 0) > elapsed) { U.msg = `⏳ ${TT[C.to].name} ist gerade noch mit der letzten E-Mail beschäftigt.`; pcRender(P); return; }
+  MAILCD[C.to] = elapsed + 40;
+  if (mode === 'guest') netSend({ t: 'mail', ty: C.to }); else mailTeacher(C.to);
+  (U.sent = U.sent || []).unshift([TT[C.to].name, MAIL_SUBJ[C.s % MAIL_SUBJ.length], 'Gesendet.']);
+  U.msg = `✅ Gesendet! ${TT[C.to].name} läuft jetzt in sein Lehrerzimmer, um die E-Mail zu löschen.`; U.msgOk = true;
+  tones([880, 1320], .08, 'sine', .08); U.comp = { to: null, s: (C.s + 1) % MAIL_SUBJ.length }; pcRender(P);
+}
+// ---- Inventor: Fehlermeldungen, Absturz, Neustart ----
+const INV_ERR = ['Lizenz konnte nicht überprüft werden.', 'Grafiktreiber wird nicht unterstützt (Version 0.0.1).', 'Nicht genügend Arbeitsspeicher. Bitte 512 GB RAM einbauen.',
+  'Inventor.exe reagiert nicht.', 'Fehler 0x8007045D: Unbekannter Fehler beim bekannten Fehler.', 'Die Bauteildatei "Schraube_final_FINAL2.ipt" ist beschädigt.',
+  'Skizze ist überbestimmt. Und unterbestimmt. Gleichzeitig.', 'Content Center nicht erreichbar.', 'Abhängigkeit "Geduld.dll" fehlt.', 'Der Vorgang wurde vom Benutzer nicht abgebrochen, aber trotzdem abgebrochen.',
+  'Projektdatei nicht gefunden: C:\\Users\\Schüler\\Desktop\\Neuer Ordner (37)', 'Zu viele Fehlermeldungen. Weitere Fehlermeldungen werden angezeigt.'];
+function pcInvStart(P) { const U = P.pcUI; U.inv = { t: 0, errs: [], next: 2.4 }; }
+function pcInvDraw(P) {
+  const U = P.pcUI, I = U.inv, w = U.scr.querySelector('.win .wb > div'); if (!w || !I) return;
+  if (I.t < 2.4) w.innerHTML = `<div class="splash"><b>INVENTOR</b><span>Professional 2027 · wird geladen …</span><div class="bar"><i style="width:${Math.min(100, I.t / 2.4 * 100)}%"></i></div></div>`;
+  else w.innerHTML = '<div class="splash"><b style="opacity:.3">INVENTOR</b><span>Keine Rückmeldung</span></div>';
+}
+function pcInvTick(P, dt) {
+  const U = P.pcUI, I = U && U.inv, st = pcSt(P); if (!I) return;
+  I.t += dt;
+  if (st.scr === 'desk') {
+    if (I.t < 2.4) { pcInvDraw(P); return; }
+    if (!I.hung) { I.hung = true; pcInvDraw(P); }
+    if (I.t >= I.next && I.t < 7.5) {
+      I.next = I.t + Math.max(.05, .35 - (I.t - 2.4) * .07);
+      const d = document.createElement('div'); d.className = 'err';
+      d.style.left = (rnd() * 62) + '%'; d.style.top = (rnd() * 62) + '%';
+      d.innerHTML = `<div class="et"><b>Autodesk Inventor</b>✕</div><div class="eb"><i>⛔</i><div>${INV_ERR[(rnd() * INV_ERR.length) | 0]}</div></div><div class="ef"><span>OK</span></div>`;
+      U.scr.appendChild(d);
+      tones([330 + rnd() * 80, 220], .09, 'square', .045);
+    }
+    if (I.t > 5) U.bezel.style.transform = `translate(${(rnd() - .5) * 8}px, ${(rnd() - .5) * 6}px)`;
+    if (I.t >= 7.5) { st.scr = 'bsod'; st.app = null; st.conn = false; U.bsodP = 0; U.bezel.style.transform = ''; noiseHit(.5, 0, 'lowpass', 300, .8); pcRender(P); }
+  } else if (st.scr === 'bsod') {
+    U.bsodP = Math.min(100, (I.t - 7.5) * 22); const e = U.scr.querySelector('.pct'); if (e) e.textContent = Math.round(U.bsodP);
+    if (U.bsodP >= 100) { st.scr = 'boot'; I.bootT = I.t; pcRender(P); }
+  } else if (st.scr === 'boot') {
+    if (I.t - I.bootT > 2.6) { st.scr = 'lock'; U.inv = null; U.fly = null; pcRender(P); tones([523, 784], .2, 'sine', .07); }
+  }
+}
+// ---- Aktionen & Tastatur ----
+function pcAct(P, a, v) {
+  const U = P.pcUI, st = pcSt(P); if (!U) return;
+  if (st.scr === 'bsod' || st.scr === 'boot') { if (a === 'standup') pcLeave(P); return; }
+  if (a !== 'standup' && st.app === 'inventor' && U.inv && a !== 'close') return;   // hängt …
+  U.msg = a === 'net' || a === 'send' || a === 'to' || a === 'subj' ? U.msg : '';
+  switch (a) {
+    case 'standup': pcLeave(P); return;
+    case 'open':
+      U.fly = null;
+      if (st.app === 'game' && v !== 'game') mgCloseApp(P);
+      st.app = v; U.comp = null; U.sel = 0; U.folder = 'in';
+      if (v === 'inventor') pcInvStart(P);
+      if (v === 'game') mgOpenApp(P);
+      click(); break;
+    case 'close': if (st.app === 'inventor' && U.inv && U.inv.t > 2.4) return; if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; click(); break;
+    case 'start': U.fly = U.fly === 'start' ? null : 'start'; break;
+    case 'wifi': U.fly = U.fly === 'wifi' ? null : 'wifi'; U.msg = ''; break;
+    case 'lockpc': if (st.app === 'game') mgCloseApp(P); st.scr = 'lock'; st.app = null; U.fly = null; break;
+    case 'net': {
+      const i = +v; U.msg = '';
+      if (i === 0) {
+        if (!WLAN.on || st.conn || U.connecting) break;
+        U.connecting = true; setTimeout(() => { U.connecting = false; if (P.pcSeat != null && WLAN.on) { pcSt(P).conn = true; tones([660, 990], .08, 'sine', .06); } pcRender(P); }, 1300);
+      } else U.msg = ['', '❌ Der Netzwerksicherheitsschlüssel ist falsch.', '🌐 Anmeldung erforderlich … die Anmeldeseite lädt nicht.', '⛔ Zugriff verweigert. Das ist das WLAN vom Direktor!', '🖨️ Verbunden mit einem Drucker. Kein Internet.'][i];
+      break;
+    }
+    case 'disc': st.conn = false; break;
+    case 'wlanoff': if (!WLAN.on) break; U.fly = null; st.conn = false; if (mode === 'guest') { netSend({ t: 'wlanoff' }); wlanSet(false); } else wlanOff(); break;
+    case 'compose': U.comp = { to: null, s: (rnd() * MAIL_SUBJ.length) | 0 }; break;
+    case 'fold': U.comp = null; U.folder = v; U.sel = 0; break;
+    case 'mail': U.comp = null; U.sel = +v; break;
+    case 'to': if (U.comp) U.comp.to = v; U.msg = ''; break;
+    case 'subj': if (U.comp) U.comp.s++; break;
+    case 'send': pcSend(P); return;
+    case 'mgstart': mgStartReq(P); return;
+    case 'mgclose': st.app = null; mgCloseApp(P); break;
+  }
+  pcRender(P);
+}
+function pcFocusList(P) {
+  const U = P.pcUI, top = U.scr.querySelector('.fly, .start') || U.scr.querySelector('.mglob') || U.scr.querySelector('.win') || U.scr;
+  return [...top.querySelectorAll('[data-a]')];
+}
+function pcFocus(P) {
+  const U = P.pcUI; if (!U || (P.kb && P.kb.mouse && !U.kbNav)) return;
+  const L = pcFocusList(P); U.scr.querySelectorAll('.pcfocus').forEach(e => e.classList.remove('pcfocus'));
+  if (!L.length) return; U.fi = ((U.fi % L.length) + L.length) % L.length; L[U.fi].classList.add('pcfocus');
+}
+function pcBack(P) {
+  const U = P.pcUI, st = pcSt(P); if (!U) { pcLeave(P); return; }
+  if (U.fly) { U.fly = null; pcRender(P); }
+  else if (st.app && st.scr === 'desk' && !(st.app === 'inventor' && U.inv && U.inv.t > 2.4)) { if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; pcRender(P); }
+  else pcLeave(P);
+}
+function pcKey(P, code) {
+  const b = P.kb, has = arr => (arr || []).includes(code), U = P.pcUI, st = pcSt(P); if (!U) return;
+  if (has(b.drop)) { pcBack(P); return; }
+  if (st.scr === 'lock') { if (has(b.fwd) || has(b.use)) pcUnlock(P); return; }
+  if (st.scr !== 'desk') return;
+  if (st.app === 'game' && MG && MG.ph !== 'lobby' && MG.ph !== 'end' && mgMine(P) && !U.scr.querySelector('.fly, .start')) { mgKey(P, code); return; }
+  const prev = has(b.fwd) || has(b.left) || has(b.turnL), next = has(b.back) || has(b.right) || has(b.turnR);
+  if (prev || next) { U.kbNav = true; U.fi += next ? 1 : -1; pcFocus(P); return; }
+  if (has(b.use) || has(b.jump)) { U.kbNav = true; const L = pcFocusList(P), e = L[U.fi]; if (e) pcAct(P, e.dataset.a, e.dataset.v); }
+}
+// Uhr, Inventor & Minigame pro Bild
+let pcClockT = 0;
+function pcFrame(dt) {
+  pcClockT -= dt;
+  const tick = pcClockT <= 0; if (tick) pcClockT = 1;
+  if (MG && MG.sim) mgStep(MG, dt);
+  for (const P of local()) {
+    const U = P.pcUI; if (!U || P.pcSeat == null) continue;
+    if (tick) { const [tm, d2] = pcClock(), a = U.scr.querySelector('.ct'), b2 = U.scr.querySelector('.cd'), c = U.scr.querySelector('.lt b'); if (a) a.textContent = tm; if (b2) b2.textContent = d2; if (c) c.textContent = tm; }
+    pcInvTick(P, dt);
+    if (pcSt(P).app === 'game' && pcSt(P).scr === 'desk') mgView(P);
+  }
+}
+// ---- WLAN: Lehrer drehen durch und reparieren es in der PC-Werkstatt ----
+function wlanSet(on) {
+  if (WLAN.on === on) return;
+  WLAN.on = on;
+  if (!on) for (const s of PCS) s.st.conn = false;
+  toastAll(on ? '📶 Das HTL_Schüler-WLAN geht wieder – ein Lehrer hat es in der PC-Werkstatt repariert.' : '📵 Das HTL_Schüler-WLAN ist weg! Die Lehrer drehen völlig durch …');
+  if (!on) tones([880, 660, 440, 330], .12, 'sawtooth', .06);
+  for (const P of local()) if (P.pcSeat != null) pcRender(P);
+}
+function wlanOff() {
+  if (!WLAN.on) return;
+  wlanSet(false);
+  if (mode === 'host') netSend({ t: 'wlan', on: 0 });
+  for (const T of teachers) {
+    T.ev = { kind: 'panic', t: 7 + rnd() * 5, rt: 0, k: -1 }; T.state = 'rush'; T.path = null; T.via = null; T.goal = null; T.atTask = false; T.wait = 0; T.lost = 0;
+  }
+}
+function wlanFixed(T) {
+  if (WLAN.on) return;
+  wlanSet(true);
+  if (mode === 'host') netSend({ t: 'wlan', on: 1 });
+  for (const Q of teachers) if (Q.ev && (Q.ev.kind === 'panic' || Q.ev.kind === 'net')) evEnd(Q);
+}
+function wlanCell(T) {
+  const F = Fl[0], r = WLAN.room; if (!r) return -1;
+  const ok = k => dist[0][k] >= 0 && !blockedAt(F, cx(k), cz(k), .45);
+  if (tWide(T) === true) { for (const [k, d] of r.doors) { const o = nb(k, d); if (o >= 0 && F.room[o] !== r.id && ok(o)) return o; } return -1; }
+  const cs = r.cells.filter(k => F.type[k] === ROOM && ok(k)); return cs.length ? cs[teachers.indexOf(T) % cs.length] : -1;
+}
+// ---- E-Mail: der Lehrer läuft in sein Lehrerzimmer und löscht sie ----
+function mailTeacher(ty) {
+  const T = teachers.find(o => o.type === ty); if (!T || (T.ev && T.ev.kind !== 'mail')) return;
+  MAILCD[ty] = Math.max(MAILCD[ty] || 0, elapsed + 40);
+  let f = T.f, k = -1;
+  const tr = TROOM[ty];
+  if (tWide(T) === true || !tr) { const o = (T.tasks || []).find(q => q.kind === 'kue') || (T.tasks || [])[0]; if (o) { f = o.f; k = o.cells[0]; } }
+  else {
+    f = tr.f; const F = Fl[f]; k = cellAt(tr.x, tr.z);
+    if (blockedAt(F, cx(k), cz(k), .45)) for (let d = 0; d < 4; d++) { const n = nb(k, d); if (n >= 0 && F.room[n] === F.room[k] && !blockedAt(F, cx(n), cz(n), .45)) { k = n; break; } }
+  }
+  if (k < 0) return;
+  T.ev = { kind: 'mail', f, k, work: 0 }; T.state = 'patrol'; T.path = null; T.via = null; T.goal = null; T.atTask = false; T.wait = 0; T.alarm = null;
+}
+function evEnd(T) { T.ev = null; T.state = 'patrol'; T.path = null; T.goal = null; T.via = null; T.atTask = false; T.wait = .5; T.task = null; T.ignoreT = 2; T.lost = 0; }
+function evGo(T, f, k, sp, dt) {
+  if (k < 0) return true;
+  if (T.f !== f) {
+    if (T.via == null) { T.via = transitCell(T, f); T.evStuck = 0; }
+    if (T.via < 0) { T.evStuck = (T.evStuck || 0) + dt; if (T.evStuck > 6) { T.via = null; const e = arrivalCell(T, f, k); moveToFloor(T, f); T.x = cx(e); T.z = cz(e); T.path = null; } return false; }
+    if (moveTeacher(T, cx(T.via), cz(T.via), sp, dt)) { const v = T.via; T.via = null; changeFloor(T, f, v); }
+    return false;
+  }
+  return moveTeacher(T, cx(k), cz(k), sp, dt);
+}
+const PANIC_SAY = ['DAS INTERNET IST WEG!', 'Mein WebUntis lädt nicht!!', 'Wer hat das WLAN abgedreht?!', 'Ich kann keine Noten eintragen!', 'HILFE! Kein Netz!', 'Wo ist das WLAN hin?!'];
+function evTeacher(T, dt, t) {
+  const tt = TT[T.type], E = T.ev; T.moving = 0;
+  if (T.stunT > 0) { T.stunT -= dt; animateTeacher(T, dt, t); return; }
+  const near = T.f === cur.f && Math.hypot(T.x - px, T.z - pz) < 22;
+  if (E.kind === 'panic') {
+    T.state = 'rush'; E.t -= dt; E.rt -= dt;
+    const F = Fl[T.f];
+    if (E.k < 0 || E.rt <= 0) {
+      for (let i = 0; i < 20; i++) {
+        const k = cellAt(T.x + (rnd() - .5) * 26, T.z + (rnd() - .5) * 26);
+        if (k < 0 || k >= N || dist[T.f][k] < 0 || isWC(F, k) || F.type[k] === STAIR || F.type[k] === ELEV || F.type[k] === NONE) continue;
+        E.k = k; break;
+      }
+      E.rt = 1.6 + rnd() * 2;
+    }
+    if (E.k >= 0 && moveTeacher(T, cx(E.k), cz(E.k), tt.chase * 1.05 * T.speedMul, dt)) E.rt = 0;
+    if (near && (E.sayT = (E.sayT || rnd() * 2) - dt) <= 0) { E.sayT = 3 + rnd() * 3; const l = PANIC_SAY[(rnd() * PANIC_SAY.length) | 0]; say(T, l, l); }
+    if (E.t <= 0) {
+      if (T.type === 'wart') { evEnd(T); if (near) say(T, 'Ich schau beim Sicherungskasten …', 'Ich schau beim Sicherungskasten …'); }
+      else { T.ev = { kind: 'net', k: wlanCell(T), work: 0 }; T.path = null; T.via = null; }
+    }
+  } else if (E.kind === 'net') {
+    if (E.work > 0) {
+      T.state = 'work'; T.atTask = true; E.work -= dt; T.dir += Math.sin(t * 2 + T.phase) * dt * .3;
+      if (E.work <= 0) { if (near) say(T, 'So. Internet geht wieder.', 'So. Internet geht wieder.'); wlanFixed(T); }
+    } else {
+      T.state = 'rush';
+      if (evGo(T, 0, E.k, Math.max(tt.patrol * 2.6, 3.4) * T.speedMul, dt) && T.f === 0) { E.work = 5; T.path = null; if (near) say(T, 'Ich repariere das jetzt!', 'Ich repariere das jetzt!'); }
+    }
+  } else if (E.kind === 'mail') {
+    if (E.work > 0) {
+      T.state = 'work'; T.atTask = true; E.work -= dt;
+      if (E.work <= 0) { if (near) say(T, 'So, gelöscht. Spam …', 'So, gelöscht. Spam …'); MAILCD[T.type] = elapsed + 20; evEnd(T); }
+    } else {
+      T.state = 'patrol';
+      if (evGo(T, E.f, E.k, Math.max(tt.patrol * 2.4, 3) * T.speedMul, dt) && T.f === E.f) { E.work = 6 + rnd() * 3; T.path = null; if (near) say(T, 'Was ist das für eine E-Mail?', 'Was ist das für eine E-Mail?'); }
+      else if (near && !E.said) { E.said = true; say(T, 'Oh, eine wichtige E-Mail! Ich muss sofort ins Lehrerzimmer.', 'Oh, eine wichtige E-Mail! Ich muss sofort ins Lehrerzimmer.'); }
+    }
+  }
+  animateTeacher(T, dt, t);
+}
+function evStatus(T) {
+  const E = T.ev;
+  return E.kind === 'panic' ? 'PANIK – DAS WLAN IST WEG!' : E.kind === 'net' ? (E.work > 0 ? 'repariert das WLAN (PC-Werkstatt)' : 'rennt in die PC-Werkstatt (WLAN)') : (E.work > 0 ? 'löscht eine E-Mail' : 'eilt ins Lehrerzimmer (E-Mail)');
+}
+
+/* ===== Virenjagd – Minigame am Schul-PC (allein oder zu zweit, ca. 5 Minuten, jedes Mal anders) ===== */
+const MGW = 640, MGH = 400;
+const MG_EN = {
+  wurm:   { hp: 2, sp: 62, r: 9, col: '#59ff7a', from: 1 },
+  bot:    { hp: 1, sp: 96, r: 5, col: '#ffd84a', from: 1, group: 5 },
+  spam:   { hp: 3, sp: 46, r: 10, col: '#ff8a3d', from: 2, shoot: 2.3 },
+  trojan: { hp: 7, sp: 34, r: 15, col: '#c77dff', from: 2, split: 3 },
+  logger: { hp: 3, sp: 86, r: 8, col: '#c8c8c8', from: 3, stealth: 1 },
+  popup:  { hp: 9, sp: 0, r: 18, col: '#4fc3ff', from: 3, spawn: 3.4 },
+  ransom: { hp: 6, sp: 50, r: 12, col: '#ff4d6d', from: 4, shield: 1 },
+  mini:   { hp: 1, sp: 112, r: 5, col: '#e0a8ff', from: 99 },
+};
+const MG_ENK = Object.keys(MG_EN);
+const MG_MODS = [
+  ['lag', 'Lag-Spitze', 'Alles ist 20 % schneller – auch du.'], ['dark', 'Darknet', 'Du siehst nur, was dein Scanner beleuchtet.'],
+  ['popup', 'Pop-up-Flut', 'Überall gehen Pop-up-Fenster auf.'], ['oc', 'Übertaktet', 'Feuerrate +50 %, aber du bist langsamer.'],
+  ['wrap', 'Spiegelserver', 'Wer am Rand rausfliegt, kommt gegenüber wieder rein.'], ['akku', 'Akku 20 %', 'Weniger Leben – dafür lassen Viren öfter Herzen fallen.'],
+  ['glass', 'Glasfaser', 'Deine Pakete fliegen durch 1 Virus mehr durch.'], ['swarm', 'Botnetz-Woche', 'Doppelt so viele Bots.'],
+  ['giant', 'Riesen-Update', 'Viren sind größer und halten mehr aus – du machst mehr Schaden.'], ['slow', 'Modem 56k', 'Feindliche Schüsse sind langsam, aber es gibt viele.'],
+];
+const MG_PERKS = [
+  ['rate', '⚡', 'Schnellfeuer', 'Feuerrate +30 %'], ['multi', '✳️', 'Doppelpaket', '+1 Schuss pro Salve'], ['pierce', '🗡️', 'Durchschlag', 'Pakete durchbohren +1 Virus'],
+  ['speed', '👟', 'Glasfaserbeine', 'Bewegung +15 %'], ['dmg', '🔧', 'Patch 2.0', 'Schaden +1'], ['hp', '💾', 'Backup', '+1 max. Leben, voll geheilt'],
+  ['orbit', '🛡️', 'Firewall-Ring', '+1 kreisende Firewall-Kugel'], ['chain', '🌩️', 'Blitz-Scan', 'Treffer springen auf weitere Viren über'],
+  ['homing', '🎯', 'Zielsuche', 'Pakete lenken zu Viren'], ['dash', '💨', 'Turbo-Dash', 'Dash öfter – und er löscht Viren'],
+  ['regen', '❤️', 'Selbstheilung', 'Alle 14 s +1 Leben'], ['nova', '💥', 'Quarantäne-Puls', 'Regelmäßig eine Schockwelle um dich'],
+  ['bounce', '🏓', 'Ping-Pong', 'Pakete prallen von Firewalls ab'], ['range', '📡', 'Weitscanner', 'Mehr Reichweite, schnellere Pakete'],
+];
+const MG_BOSS = [['troj', 'MEGA-TROJANER', '#c77dff'], ['ransom', 'RANSOMWARE-KÖNIG', '#ff4d6d'], ['botnet', 'BOTNETZ-KERN', '#ffd84a'], ['worm', 'GIGA-WURM', '#59ff7a']];
+const MG_WAVES = 7;
+const MGLOB = new Set();   // wer gerade das Spiel offen hat (Spieler-Schlüssel)
+let MG = null;
+const mgStore = () => { try { return JSON.parse(localStorage.getItem('htl-virenjagd') || '{}'); } catch (e) { return {}; } };
+const mgSave = o => { try { localStorage.setItem('htl-virenjagd', JSON.stringify(o)); } catch (e) {} };
+const mgMine = P => !!MG && MG.ks.includes(keyOf(P));
+function mgNew(seed, ks, stufe) {
+  const r = seeded(seed), pk = a => a[(r() * a.length) | 0];
+  const mods = [pk(MG_MODS)];
+  if (stufe >= 2 && r() < .35 + stufe * .07) { let m2; do m2 = pk(MG_MODS); while (m2 === mods[0]); mods.push(m2); }
+  const has = id => mods.some(m => m[0] === id);
+  // Firewalls: zufällig, oft symmetrisch
+  const walls = [], sym = r() < .55, nW = 2 + ((r() * 4) | 0);
+  for (let i = 0; i < nW * 3 && walls.length < nW * (sym ? 2 : 1); i++) {
+    const w = 24 + r() * 90, h = 18 + r() * 70, x = 40 + r() * (MGW - 80 - w), y = 50 + r() * (MGH - 90 - h);
+    const cand = [[x, y, w, h]]; if (sym) cand.push([MGW - x - w, y, w, h]);
+    if (cand.some(([a, b, c, d]) => a < MGW / 2 + 70 && a + c > MGW / 2 - 70 && b < MGH / 2 + 60 && b + d > MGH / 2 - 60)) continue;
+    if (cand.some(([a, b, c, d]) => walls.some(([e, f, g, hh]) => a < e + g + 26 && a + c + 26 > e && b < f + hh + 26 && b + d + 26 > f))) continue;
+    walls.push(...cand);
+  }
+  const boss = pk(MG_BOSS);
+  // Gegnermischung pro Welle
+  const waves = [];
+  for (let w = 1; w <= MG_WAVES; w++) {
+    const pool = MG_ENK.filter(k => MG_EN[k].from <= w), mix = [];
+    while (mix.length < Math.min(pool.length, 2 + (w > 3 ? 1 : 0))) { const k = pk(pool); if (!mix.includes(k)) mix.push(k); }
+    if (has('popup') && !mix.includes('popup') && w >= 2) mix.push('popup');
+    waves.push({ mix, dur: 14 + w * 1.8 + r() * 3 });
+  }
+  const M = {
+    seed, r, ks: ks.slice(), stufe, mods, has, walls, boss, waves, ph: 'intro', pt: 4.5, w: 0, t: 0, wt: 0, sp: 0, n: 0,
+    pl: ks.map((k, i) => mgPlayer(k, i, has, stufe)), en: [], bu: [], eb: [], hl: [], fx: [], bz: null, kills: 0, sendT: 0, sim: true, res: null,
+    spd: has('lag') ? 1.2 : 1,
+  };
+  return M;
+}
+function mgPlayer(k, i, has, stufe) {
+  const P = byKey(k), max = has('akku') ? 3 : 5;
+  return { k, name: P ? P.name : 'Spieler', col: P ? hexCol(P.color) : '#6cf', x: MGW / 2 + (i ? 30 : -30), y: MGH / 2, hp: max, max, fire: has('oc') ? .24 : .36, fcd: 0, shots: 1, pierce: has('glass') ? 1 : 0,
+    dmg: has('giant') ? 2 : 1, spd: has('oc') ? 128 : 150, orbit: 0, chain: 0, homing: 0, dashLv: 0, dcd: 0, dashT: 0, regen: 0, rT: 0, nova: 0, nT: 0, bounce: 0, range: 250, bsp: 380,
+    inv: 1, dead: false, perks: [], in: { x: 0, y: 0, d: 0 }, opts: null, pick: 0, picked: false, ang: 0, kills: 0, gone: false };
+}
+function mgLos(M, x1, y1, x2, y2) { const d = Math.hypot(x2 - x1, y2 - y1), n = Math.ceil(d / 10); for (let i = 1; i < n; i++) if (mgWall(M, x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n, 1)) return false; return true; }
+const mgWall = (M, x, y, r) => M.walls.some(([a, b, w, h]) => x + r > a && x - r < a + w && y + r > b && y - r < b + h);
+function mgPush(M, o, r) {
+  for (const [a, b, w, h] of M.walls) {
+    if (!(o.x + r > a && o.x - r < a + w && o.y + r > b && o.y - r < b + h)) continue;
+    const dl = o.x + r - a, dr = a + w - (o.x - r), du = o.y + r - b, dd = b + h - (o.y - r), m = Math.min(dl, dr, du, dd);
+    if (m === dl) o.x = a - r; else if (m === dr) o.x = a + w + r; else if (m === du) o.y = b - r; else o.y = b + h + r;
+  }
+  if (M.has('wrap')) { if (o.x < -r) o.x = MGW + r; if (o.x > MGW + r) o.x = -r; if (o.y < -r) o.y = MGH + r; if (o.y > MGH + r) o.y = -r; }
+  else { o.x = clamp(o.x, r, MGW - r); o.y = clamp(o.y, r, MGH - r); }
+}
+function mgSpawn(M, type, x, y) {
+  const d = MG_EN[type], big = M.has('giant') ? 1.35 : 1, np = M.pl.filter(p => !p.gone).length;
+  if (x == null) {
+    for (let i = 0; i < 12; i++) {
+      const s = (M.r() * 4) | 0; x = s === 0 ? 10 : s === 1 ? MGW - 10 : M.r() * MGW; y = s === 2 ? 10 : s === 3 ? MGH - 10 : M.r() * MGH;
+      if (type === 'popup') { x = 50 + M.r() * (MGW - 100); y = 50 + M.r() * (MGH - 100); }
+      if (!mgWall(M, x, y, d.r) && M.pl.every(p => p.dead || Math.hypot(p.x - x, p.y - y) > 120)) break;
+    }
+  }
+  const hp = Math.ceil(d.hp * big * (1 + M.stufe * .06) * (1 + (np - 1) * .45) * (type === 'bot' && M.has('swarm') ? .6 : 1));
+  M.en.push({ t: type, x, y, hp, max: hp, r: d.r * big, sp: d.sp * (1 + M.stufe * .03), cd: 1 + M.r() * 2, a: M.r() * 6.28, hit: 0, id: ++M.n });
+}
+function mgTarget(M, x, y) { let b = null, bd = 1e9; for (const p of M.pl) if (!p.dead && !p.gone) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; b = p; } } return b; }
+function mgHurt(M, p, n) {
+  if (p.inv > 0 || p.dashT > 0 || p.dead) return;
+  p.hp -= n; p.inv = 1.1; M.fx.push({ k: 'hit', x: p.x, y: p.y, t: .4 });
+  if (p.hp <= 0) { p.hp = 0; p.dead = true; M.fx.push({ k: 'boom', x: p.x, y: p.y, t: .8, c: p.col }); }
+}
+function mgDamage(M, e, n, bx, by) {
+  if (e.t === 'ransom' && bx != null) { const tg = mgTarget(M, e.x, e.y); if (tg) { const fx = tg.x - e.x, fy = tg.y - e.y, hx = bx - e.x, hy = by - e.y; if ((fx * hx + fy * hy) / ((Math.hypot(fx, fy) * Math.hypot(hx, hy)) || 1) > .45) { n *= .25; M.fx.push({ k: 'lock', x: e.x, y: e.y, t: .25 }); } } }
+  e.hp -= n; e.hit = .1;
+}
+function mgKill(M, e, i) {
+  M.en.splice(i, 1); M.kills++;
+  M.fx.push({ k: 'boom', x: e.x, y: e.y, t: .5, c: (MG_EN[e.t] || { col: '#fff' }).col });
+  if (e.t === 'trojan') for (let j = 0; j < 3; j++) mgSpawn(M, 'mini', e.x + (M.r() - .5) * 20, e.y + (M.r() - .5) * 20);
+  if (M.r() < (M.has('akku') ? .07 : .028)) M.hl.push({ x: e.x, y: e.y, t: 9 });
+}
+function mgStep(M, dt) {
+  dt *= M.spd; M.t += dt;
+  // Eingaben der lokalen Spieler
+  for (const p of M.pl) { const Q = byKey(p.k); if (Q && Q.ctrl === 'local') { p.in = mgInput(Q, p); p.gone = Q.pcSeat == null || !Q.pcUI || pcSt(Q).app !== 'game'; } }
+  for (let i = M.fx.length - 1; i >= 0; i--) if ((M.fx[i].t -= dt) <= 0) M.fx.splice(i, 1);
+  if (M.ph === 'intro') { M.pt -= dt; if (M.pt <= 0) mgNextWave(M); }
+  else if (M.ph === 'perk') {
+    M.pt -= dt;
+    const act = M.pl.filter(p => !p.gone);
+    for (const p of act) if (!p.picked && p.in.pick != null) { p.pick = p.in.pick; p.in.pick = null; }
+    for (const p of act) if (!p.picked && (p.in.ok || M.pt <= 0)) { p.in.ok = 0; mgPerk(M, p, p.opts[clamp(p.pick, 0, 2)]); }
+    if (act.every(p => p.picked)) { if (M.w >= MG_WAVES) { M.ph = 'bossIntro'; M.pt = 3; } else mgNextWave(M); }
+  } else if (M.ph === 'bossIntro') { M.pt -= dt; if (M.pt <= 0) mgBossStart(M); }
+  else if (M.ph === 'wave' || M.ph === 'boss') mgPlay(M, dt);
+  if (M.ph !== 'end') {
+    const act = M.pl.filter(p => !p.gone);
+    if (!act.length && M.ks.every(k => { const Q = byKey(k); return !Q || Q.ctrl === 'local'; })) { MG = null; return; }
+    if ((M.ph === 'wave' || M.ph === 'boss') && act.length && act.every(p => p.dead)) mgEnd(M, false);
+  }
+  // Zustand an den Mitspieler schicken
+  if (M.ks.some(k => { const Q = byKey(k); return Q && Q.ctrl === 'remote'; })) { M.sendT -= dt; if (M.sendT <= 0) { M.sendT = .066; netSend({ t: 'mgst', s: mgSnap(M) }); } }
+}
+function mgNextWave(M) {
+  M.w++; M.ph = 'wave'; M.wt = 0; M.sp = .5;
+  for (const p of M.pl) { if (p.dead && !p.gone) { p.dead = false; p.hp = Math.max(2, Math.ceil(p.max / 2)); p.inv = 2; } p.picked = false; p.opts = null; }
+  M.fx.push({ k: 'txt', t: 2, s: `WELLE ${M.w} / ${MG_WAVES}` });
+}
+function mgPerkOpts(M, p) { const pool = MG_PERKS.filter(q => !(q[0] === 'hp' && p.max >= 9)); const o = []; while (o.length < 3) { const q = pool[(M.r() * pool.length) | 0]; if (!o.includes(q)) o.push(q); } return o; }
+function mgPerk(M, p, q) {
+  if (!q) return; p.picked = true; p.perks.push(q[1]);
+  switch (q[0]) {
+    case 'rate': p.fire *= .74; break; case 'multi': p.shots++; break; case 'pierce': p.pierce++; break; case 'speed': p.spd *= 1.15; break;
+    case 'dmg': p.dmg++; break; case 'hp': p.max++; p.hp = p.max; break; case 'orbit': p.orbit++; break; case 'chain': p.chain++; break;
+    case 'homing': p.homing++; break; case 'dash': p.dashLv++; break; case 'regen': p.regen++; break; case 'nova': p.nova++; break;
+    case 'bounce': p.bounce++; break; case 'range': p.range += 70; p.bsp += 90; break;
+  }
+  tones([660, 990], .08, 'triangle', .05);
+}
+function mgBossStart(M) {
+  M.ph = 'boss'; const id = M.boss[0], np = M.pl.filter(p => !p.gone).length, hp = Math.round((130 + M.stufe * 15) * (1 + (np - 1) * .6));
+  for (const p of M.pl) if (p.dead && !p.gone) { p.dead = false; p.hp = Math.max(2, Math.ceil(p.max / 2)); p.inv = 2; }
+  M.bz = { id, x: MGW / 2, y: 70, hp, max: hp, r: id === 'botnet' ? 26 : id === 'worm' ? 16 : 32, t: 0, cd: 2, st: 0, a: 0, seg: [], nodes: [], vx: 0, vy: 0, hide: 0, hit: 0 };
+  if (id === 'botnet') for (let i = 0; i < 4; i++) M.bz.nodes.push({ a: i * Math.PI / 2, hp: Math.round(hp * .15), cd: 1 + i * .5 });
+  if (id === 'worm') for (let i = 0; i < 16; i++) M.bz.seg.push({ x: MGW / 2, y: 70 - i * 2 });
+  M.fx.push({ k: 'txt', t: 2.5, s: '⚠ ' + M.boss[1] + ' ⚠' });
+}
+function mgEnd(M, win) {
+  M.ph = 'end'; M.res = win ? 'win' : 'lose';
+  mgResult(M);
+}
+function mgResult(M) {
+  if (M.done) return; M.done = true;
+  const S = mgStore(); S.runs = (S.runs || 0) + 1;
+  if (M.res === 'win') {
+    S.wins = (S.wins || 0) + 1; tones([523, 659, 784, 1047], .14, 'triangle', .1);
+    for (const P of local()) if (M.ks.includes(keyOf(P)) && hasOpenTask(P, 'pcgame')) completeTask(P, 'pcgame');
+  } else tones([392, 330, 262, 196], .18, 'sawtooth', .07);
+  S.best = Math.max(S.best || 0, M.kills); mgSave(S);
+  for (const P of local()) if (P.pcSeat != null && pcSt(P).app === 'game') pcRender(P);
+}
+function mgPlay(M, dt) {
+  const boss = M.ph === 'boss';
+  if (!boss) {
+    M.wt += dt; const W = M.waves[M.w - 1], np = M.pl.filter(p => !p.gone).length;
+    M.sp -= dt;
+    if (M.wt < W.dur && M.sp <= 0) {
+      M.sp = Math.max(.4, 1.8 - M.w * .15 - M.stufe * .04) / (1 + (np - 1) * .35);
+      const ty = W.mix[(M.r() * W.mix.length) | 0], d = MG_EN[ty];
+      if (!(ty === 'popup' && M.en.filter(e => e.t === 'popup').length >= 2 + (M.has('popup') ? 2 : 0))) {
+        const n = d.group ? Math.min(d.group, 1 + M.w) * (M.has('swarm') ? 2 : 1) : 1;
+        for (let i = 0; i < n; i++) { if (i === 0) mgSpawn(M, ty); else { const e0 = M.en[M.en.length - 1]; mgSpawn(M, ty, e0.x + (M.r() - .5) * 26, e0.y + (M.r() - .5) * 26); } }
+      }
+    }
+    if (M.wt > W.dur + 28 && M.en.length) { for (const e of M.en) M.fx.push({ k: 'boom', x: e.x, y: e.y, t: .5, c: '#9ff' }); M.en.length = 0; M.fx.push({ k: 'txt', t: 1.5, s: 'QUARANTÄNE!' }); }
+    if (M.wt >= W.dur && !M.en.length) {
+      M.ph = 'perk'; M.pt = 14;
+      for (const p of M.pl) { p.opts = mgPerkOpts(M, p); p.pick = 1; p.picked = p.gone; }
+      M.fx.push({ k: 'txt', t: 1.5, s: 'WELLE GESÄUBERT' }); tones([784, 1047], .1, 'triangle', .07);
+    }
+  }
+  // Spieler
+  for (const p of M.pl) {
+    if (p.dead || p.gone) continue;
+    p.inv = Math.max(0, p.inv - dt); p.dcd = Math.max(0, p.dcd - dt);
+    let ix = p.in.x || 0, iy = p.in.y || 0; const l = Math.hypot(ix, iy); if (l > 1) { ix /= l; iy /= l; }
+    const wantD = p.in.d; p.in.d = 0; if (wantD && p.dcd <= 0) { p.dashT = .18; p.dcd = 2.4 * Math.pow(.62, p.dashLv); p.dx = l > .1 ? ix : Math.cos(p.ang); p.dy = l > .1 ? iy : Math.sin(p.ang); noiseHit(.08, 0, 'highpass', 1800, .08); }
+    if (p.dashT > 0) { p.dashT -= dt; p.x += p.dx * 560 * dt; p.y += p.dy * 560 * dt; if (p.dashLv) for (const e of M.en) if (Math.hypot(e.x - p.x, e.y - p.y) < e.r + 12 && !e.dh) { e.dh = .4; mgDamage(M, e, 3); } }
+    else { p.x += ix * p.spd * dt; p.y += iy * p.spd * dt; }
+    mgPush(M, p, 8);
+    if (p.regen) { p.rT += dt; if (p.rT > 14 / p.regen) { p.rT = 0; p.hp = Math.min(p.max, p.hp + 1); } }
+    if (p.nova) { p.nT += dt; if (p.nT > Math.max(2, 5.5 - p.nova)) { p.nT = 0; M.fx.push({ k: 'nova', x: p.x, y: p.y, t: .35 }); for (const e of M.en) if (Math.hypot(e.x - p.x, e.y - p.y) < 85) mgDamage(M, e, 1 + p.nova); if (M.bz && Math.hypot(M.bz.x - p.x, M.bz.y - p.y) < 85 + M.bz.r) mgBossHit(M, 1 + p.nova); } }
+    // automatisch auf das nächste Virus feuern
+    p.fcd -= dt;
+    let tg = null, td = p.range;
+    for (const e of M.en) { const d = Math.hypot(e.x - p.x, e.y - p.y) + (mgLos(M, p.x, p.y, e.x, e.y) ? 0 : 400); if (d < td && !(e.t === 'logger' && d > 150)) { td = d; tg = e; } }
+    if (M.bz && !M.bz.hide) { const bt = mgBossTarget(M); if (bt) { const d = Math.hypot(bt.x - p.x, bt.y - p.y); if (d < td + 60) { td = d; tg = bt; } } }
+    if (tg) p.ang = Math.atan2(tg.y - p.y, tg.x - p.x); else if (l > .1) p.ang = Math.atan2(iy, ix);
+    if (tg && p.fcd <= 0) {
+      p.fcd = p.fire;
+      for (let s = 0; s < p.shots; s++) { const a = p.ang + (s - (p.shots - 1) / 2) * .13; M.bu.push({ x: p.x, y: p.y, vx: Math.cos(a) * p.bsp, vy: Math.sin(a) * p.bsp, l: p.range / p.bsp + .1, p: p.pierce, b: p.bounce, d: p.dmg, o: p, hit: [] }); }
+      noiseHit(.025, 0, 'highpass', 4000, .02);
+    }
+    // Firewall-Ring
+    if (p.orbit) for (let o = 0; o < p.orbit; o++) {
+      const a = M.t * 3.2 + o * Math.PI * 2 / p.orbit, ox = p.x + Math.cos(a) * 34, oy = p.y + Math.sin(a) * 34;
+      for (const e of M.en) if (Math.hypot(e.x - ox, e.y - oy) < e.r + 6 && !(e.oh > 0)) { e.oh = .4; mgDamage(M, e, 1); }
+    }
+  }
+  // Herzen
+  for (let i = M.hl.length - 1; i >= 0; i--) { const h = M.hl[i]; h.t -= dt; const p = M.pl.find(p => !p.dead && !p.gone && Math.hypot(p.x - h.x, p.y - h.y) < 14 && p.hp < p.max); if (p) { p.hp++; M.hl.splice(i, 1); tones([880], .06, 'sine', .05); } else if (h.t <= 0) M.hl.splice(i, 1); }
+  // Pakete
+  for (let i = M.bu.length - 1; i >= 0; i--) {
+    const b = M.bu[i]; b.l -= dt;
+    if (b.o.homing) { let tg = null, td = 160; for (const e of M.en) { const d = Math.hypot(e.x - b.x, e.y - b.y); if (d < td && !b.hit.includes(e.id)) { td = d; tg = e; } } if (tg) { const a0 = Math.atan2(b.vy, b.vx), a1 = Math.atan2(tg.y - b.y, tg.x - b.x), sp = Math.hypot(b.vx, b.vy); const a = a0 + clamp(angDiff(a0, a1), -3 * b.o.homing * dt, 3 * b.o.homing * dt); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; } }
+    const nx2 = b.x + b.vx * dt, ny2 = b.y + b.vy * dt;
+    if (mgWall(M, nx2, ny2, 2)) { if (b.b > 0) { b.b--; if (mgWall(M, nx2, b.y, 2)) b.vx *= -1; else b.vy *= -1; } else { M.bu.splice(i, 1); continue; } }
+    else { b.x = nx2; b.y = ny2; }
+    if (b.l <= 0 || b.x < -10 || b.x > MGW + 10 || b.y < -10 || b.y > MGH + 10) { M.bu.splice(i, 1); continue; }
+    let gone = false;
+    for (let j = M.en.length - 1; j >= 0; j--) {
+      const e = M.en[j]; if (b.hit.includes(e.id) || Math.hypot(e.x - b.x, e.y - b.y) > e.r + 3) continue;
+      b.hit.push(e.id); mgDamage(M, e, b.d, b.x - b.vx * .05, b.y - b.vy * .05);
+      if (b.o.chain) { let c = e; for (let n = 0; n < b.o.chain; n++) { let nn = null, nd = 95; for (const e2 of M.en) if (e2 !== c && e2.hp > 0) { const d = Math.hypot(e2.x - c.x, e2.y - c.y); if (d < nd) { nd = d; nn = e2; } } if (!nn) break; mgDamage(M, nn, 1); M.fx.push({ k: 'zap', x: c.x, y: c.y, x2: nn.x, y2: nn.y, t: .15 }); c = nn; } }
+      if (b.p-- <= 0) { gone = true; break; }
+    }
+    if (!gone && M.bz && !M.bz.hide) gone = mgBossBullet(M, b);
+    if (gone) M.bu.splice(i, 1);
+  }
+  for (let j = M.en.length - 1; j >= 0; j--) if (M.en[j].hp <= 0) mgKill(M, M.en[j], j);
+  // Viren
+  for (const e of M.en) {
+    e.hit = Math.max(0, e.hit - dt); e.oh = (e.oh || 0) - dt; e.dh = (e.dh || 0) - dt;
+    const tg = mgTarget(M, e.x, e.y); if (!tg) continue;
+    const dx = tg.x - e.x, dy = tg.y - e.y, d = Math.hypot(dx, dy) || 1, D = MG_EN[e.t];
+    let vx = dx / d, vy = dy / d, sp = e.sp;
+    const los = mgLos(M, e.x, e.y, tg.x, tg.y), over = !boss && M.wt > M.waves[M.w - 1].dur + 8;
+    if (over) sp *= 1.6;
+    if (e.t === 'spam' && !over) { if (!los) { vx += -vy * .6; vy += vx * .6; } else if (d < 130) { vx = -vx; vy = -vy; } else if (d < 180) sp = 0; e.cd -= dt; if (e.cd <= 0) { e.cd = D.shoot * (M.has('slow') ? .6 : 1); const bs = M.has('slow') ? 95 : 150; M.eb.push({ x: e.x, y: e.y, vx: dx / d * bs, vy: dy / d * bs, l: 4, k: 'mail' }); } }
+    else if (e.t === 'popup') { sp = 0; e.life = (e.life || 0) + dt; if (e.life > 22) { e.hp = 0; M.fx.push({ k: 'boom', x: e.x, y: e.y, t: .5, c: '#4fc3ff' }); } e.cd -= dt; if (e.cd <= 0) { e.cd = D.spawn; if (M.en.length < 60) mgSpawn(M, 'mini', e.x + (M.r() - .5) * 30, e.y + e.r + 6); } }
+    else if (e.t === 'bot' || e.t === 'logger') { e.a += dt * 6; vx += Math.cos(e.a) * .5; vy += Math.sin(e.a) * .5; }
+    else if (e.t === 'wurm') { e.a += dt * 4; vx += -vy * Math.sin(e.a) * .6; vy += vx * Math.sin(e.a) * .6; }
+    e.x += vx * sp * dt; e.y += vy * sp * dt; mgPush(M, e, e.r * .8);
+    for (const p of M.pl) if (!p.dead && !p.gone && Math.hypot(p.x - e.x, p.y - e.y) < e.r + 7) mgHurt(M, p, 1);
+  }
+  // feindliche Schüsse
+  for (let i = M.eb.length - 1; i >= 0; i--) {
+    const b = M.eb[i]; b.l -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
+    if (b.l <= 0 || mgWall(M, b.x, b.y, 2) || b.x < -10 || b.x > MGW + 10 || b.y < -10 || b.y > MGH + 10) { M.eb.splice(i, 1); continue; }
+    const p = M.pl.find(p => !p.dead && !p.gone && Math.hypot(p.x - b.x, p.y - b.y) < 9);
+    if (p) { mgHurt(M, p, 1); M.eb.splice(i, 1); }
+  }
+  for (let i = M.fx.length - 1; i >= 0; i--) if (M.fx[i].k === 'zone') { const z = M.fx[i]; if (z.t < 4) for (const p of M.pl) if (!p.dead && !p.gone && Math.abs(p.x - z.x) < 45 && Math.abs(p.y - z.y) < 45) mgHurt(M, p, 1); }
+  if (boss) mgBoss(M, dt);
+}
+function mgBossTarget(M) { const B = M.bz; if (!B) return null; if (B.id === 'botnet' && B.nodes.some(n => n.hp > 0)) { const n = B.nodes.find(n => n.hp > 0), a = n.a + .3; return { x: B.x + Math.cos(a) * 90, y: B.y + Math.sin(a) * 90 }; } return B; }
+function mgBossHit(M, n) { const B = M.bz; if (!B || B.hide) return; if (B.id === 'botnet' && B.nodes.some(q => q.hp > 0)) return; B.hp -= n; B.hit = .08; if (B.hp <= 0) { B.hp = 0; M.fx.push({ k: 'boom', x: B.x, y: B.y, t: 1.4, c: M.boss[2], big: 1 }); M.bz = null; M.en.length = 0; M.eb.length = 0; mgEnd(M, true); } }
+function mgBossBullet(M, b) {
+  const B = M.bz;
+  if (B.id === 'botnet') for (const n of B.nodes) if (n.hp > 0) { const nx2 = B.x + Math.cos(n.a) * 90, ny2 = B.y + Math.sin(n.a) * 90; if (Math.hypot(nx2 - b.x, ny2 - b.y) < 16) { n.hp -= b.d; n.hit = .08; if (n.hp <= 0) M.fx.push({ k: 'boom', x: nx2, y: ny2, t: .6, c: '#ffd84a' }); return true; } }
+  if (B.id === 'worm') for (let i = 1; i < B.seg.length; i += 2) { const s = B.seg[i]; if (Math.hypot(s.x - b.x, s.y - b.y) < 11) return true; }   // Panzer
+  if (Math.hypot(B.x - b.x, B.y - b.y) < B.r + 3) { if (B.id === 'botnet' && B.nodes.some(q => q.hp > 0)) { M.fx.push({ k: 'lock', x: B.x, y: B.y, t: .2 }); return true; } mgBossHit(M, b.d); return true; }
+  return false;
+}
+function mgBoss(M, dt) {
+  const B = M.bz; if (!B) return; B.t += dt; B.cd -= dt; B.hit = Math.max(0, B.hit - dt);
+  const tg = mgTarget(M, B.x, B.y); if (!tg) return;
+  const dx = tg.x - B.x, dy = tg.y - B.y, d = Math.hypot(dx, dy) || 1, rage = B.hp < B.max / 2 ? 1.35 : 1;
+  const shoot = (a, sp, k) => M.eb.push({ x: B.x, y: B.y, vx: Math.cos(a) * sp * (M.has('slow') ? .65 : 1), vy: Math.sin(a) * sp * (M.has('slow') ? .65 : 1), l: 5, k: k || 'orb' });
+  if (B.id === 'troj') {
+    if (B.st === 0) { B.x += dx / d * 40 * dt; B.y += dy / d * 40 * dt; if (B.cd <= 0) { B.st = 1; B.cd = .7; B.vx = dx / d; B.vy = dy / d; M.fx.push({ k: 'warn', x: B.x, y: B.y, x2: B.x + B.vx * 300, y2: B.y + B.vy * 300, t: .7 }); } }
+    else if (B.st === 1) { if (B.cd <= 0) { B.st = 2; B.cd = .75; } }
+    else { B.x += B.vx * 360 * rage * dt; B.y += B.vy * 360 * rage * dt; if (B.cd <= 0) { B.st = 0; B.cd = 2.6 / rage; for (let i = 0; i < 2; i++) mgSpawn(M, 'mini', B.x, B.y); for (let i = 0; i < 10; i++) shoot(i * Math.PI / 5, 120); } }
+    mgPush(M, B, B.r * .6);
+  } else if (B.id === 'ransom') {
+    B.a += dt * .6 * rage; B.x = MGW / 2 + Math.cos(B.a) * 200; B.y = MGH / 2 + Math.sin(B.a * 1.3) * 120;
+    B.st += dt; if (B.st > .12 / rage) { B.st = 0; shoot(B.t * 2.4, 130, 'lock'); if (rage > 1) shoot(B.t * 2.4 + Math.PI, 130, 'lock'); }
+    if (B.cd <= 0) { B.cd = 5 / rage; M.fx.push({ k: 'zone', x: tg.x, y: tg.y, t: 5.2 }); }
+  } else if (B.id === 'botnet') {
+    B.x = MGW / 2 + Math.sin(B.t * .5) * 60; B.y = MGH / 2 + Math.cos(B.t * .4) * 30;
+    for (const n of B.nodes) { n.a += dt * .7; n.hit = Math.max(0, (n.hit || 0) - dt); if (n.hp <= 0) continue; n.cd -= dt; if (n.cd <= 0) { n.cd = 2.2; const nx2 = B.x + Math.cos(n.a) * 90, ny2 = B.y + Math.sin(n.a) * 90, a = Math.atan2(tg.y - ny2, tg.x - nx2); M.eb.push({ x: nx2, y: ny2, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, l: 4, k: 'orb' }); } }
+    if (!B.nodes.some(n => n.hp > 0) && B.cd <= 0) { B.cd = 1.6 / rage; for (let i = 0; i < 14; i++) shoot(i * Math.PI / 7 + B.t, 120); }
+    if (B.cd <= 0) { B.cd = 4; for (let i = 0; i < 3; i++) mgSpawn(M, 'bot'); }
+  } else if (B.id === 'worm') {
+    if (B.hide > 0) { B.hide -= dt; if (B.hide <= 0) { B.hide = 0; B.x = B.tx; B.y = B.ty; for (let i = 0; i < 12; i++) shoot(i * Math.PI / 6, 140); } }
+    else {
+      B.a = Math.atan2(dy, dx) + Math.sin(B.t * 3) * .7; B.x += Math.cos(B.a) * 115 * rage * dt; B.y += Math.sin(B.a) * 115 * rage * dt; mgPush(M, B, 10);
+      if (B.cd <= 0) { B.cd = 5.5 / rage; B.hide = 1.1; B.tx = clamp(tg.x + (M.r() - .5) * 80, 30, MGW - 30); B.ty = clamp(tg.y + (M.r() - .5) * 80, 30, MGH - 30); M.fx.push({ k: 'warn2', x: B.tx, y: B.ty, t: 1.1 }); }
+    }
+    let px2 = B.x, py2 = B.y; for (const s of B.seg) { const ddx = s.x - px2, ddy = s.y - py2, dd = Math.hypot(ddx, ddy); if (dd > 12) { s.x = px2 + ddx / dd * 12; s.y = py2 + ddy / dd * 12; } px2 = s.x; py2 = s.y; }
+    if (!B.hide) for (const s of B.seg) for (const p of M.pl) if (!p.dead && !p.gone && Math.hypot(p.x - s.x, p.y - s.y) < 13) mgHurt(M, p, 1);
+  }
+  if (!B.hide) for (const p of M.pl) if (!p.dead && !p.gone && Math.hypot(p.x - B.x, p.y - B.y) < B.r + 7) mgHurt(M, p, 1);
+}
+// Eingabe: Tasten des Spielers oder Finger/Maus auf dem Bild
+function mgInput(Q, p) {
+  const b = Q.kb || KB_SINGLE, U = Q.pcUI, k = a => (a || []).some(c => keys[c]);
+  let x = (k(b.right) || k(b.turnR) ? 1 : 0) - (k(b.left) || k(b.turnL) ? 1 : 0), y = (k(b.back) ? 1 : 0) - (k(b.fwd) ? 1 : 0);
+  if (U && U.ptr) { const dx = U.ptr.x - p.x, dy = U.ptr.y - p.y, d = Math.hypot(dx, dy); if (d > 6) { x = dx / d * Math.min(1, d / 30); y = dy / d * Math.min(1, d / 30); } }
+  const o = { x, y, d: p.in.d || 0, pick: p.in.pick, ok: p.in.ok };
+  if (U && U.dashTap) { U.dashTap = false; o.d = 1; }
+  return o;
+}
+function mgKey(P, code) {
+  const b = P.kb, has = a => (a || []).includes(code), M = MG; if (!M) return;
+  const p = M.pl.find(q => q.k === keyOf(P)); if (!p) return;
+  const set = o => { if (M.sim) Object.assign(p.in, o); else netSend({ t: 'mgin', k: keyOf(P), ...o }); if (!M.sim) Object.assign(p.in, o); };
+  if (M.ph === 'perk' && !p.picked) {
+    if (has(b.left) || has(b.turnL)) set({ pick: clamp((p.pick ?? 1) - 1, 0, 2) });
+    else if (has(b.right) || has(b.turnR)) set({ pick: clamp((p.pick ?? 1) + 1, 0, 2) });
+    else if (has(b.use) || has(b.jump)) set({ ok: 1, pick: p.pick });
+    if (!M.sim && (has(b.left) || has(b.turnL) || has(b.right) || has(b.turnR))) p.pick = p.in.pick;
+    return;
+  }
+  if (has(b.jump) || has(b.use) || has(b.run)) set({ d: 1 });
+}
+// Gast-Seite: Eingaben regelmäßig schicken
+function mgGuestInput(P) {
+  const M = MG, p = M.pl.find(q => q.k === keyOf(P)); if (!p) return;
+  const i = mgInput(P, p); p.in.x = i.x; p.in.y = i.y;
+  M.sendT = (M.sendT || 0) - 1 / 60;
+  if (M.sendT <= 0 || i.d) { M.sendT = .066; netSend({ t: 'mgin', k: keyOf(P), x: +i.x.toFixed(2), y: +i.y.toFixed(2), d: i.d ? 1 : 0 }); if (i.d) p.in.d = 0; }
+}
+const r1 = v => Math.round(v);
+function mgSnap(M) {
+  return { ph: M.ph, pt: +M.pt.toFixed(1), w: M.w, t: +M.t.toFixed(2), k: M.kills,
+    p: M.pl.map(p => [r1(p.x), r1(p.y), p.hp, p.max, p.inv > 0 ? 1 : 0, p.dead ? 1 : 0, p.dashT > 0 ? 1 : 0, p.orbit, p.pick, p.picked ? 1 : 0, p.opts ? p.opts.map(o => o[0]).join(',') : '', +p.ang.toFixed(2), p.perks.join('|'), p.gone ? 1 : 0]),
+    e: M.en.map(e => [MG_ENK.indexOf(e.t), r1(e.x), r1(e.y), +(e.hp / e.max).toFixed(2), e.hit > 0 ? 1 : 0, +(e.r).toFixed(1)]),
+    b: M.bu.map(b => [r1(b.x), r1(b.y), M.pl.indexOf(b.o)]), q: M.eb.map(b => [r1(b.x), r1(b.y), b.k === 'mail' ? 1 : b.k === 'lock' ? 2 : 0]), h: M.hl.map(h => [r1(h.x), r1(h.y)]),
+    f: M.fx.map(f => [f.k, r1(f.x || 0), r1(f.y || 0), +f.t.toFixed(2), f.s || f.c || '', r1(f.x2 || 0), r1(f.y2 || 0)]),
+    z: M.bz ? [r1(M.bz.x), r1(M.bz.y), Math.max(0, r1(M.bz.hp)), M.bz.max, M.bz.r, M.bz.hide > 0 ? 1 : 0, M.bz.nodes.map(n => [+n.a.toFixed(2), n.hp > 0 ? 1 : 0]), M.bz.seg.filter((s, i) => i % 2 === 0).map(s => [r1(s.x), r1(s.y)]), M.bz.hit > 0 ? 1 : 0] : null,
+    res: M.res };
+}
+function mgApply(M, s) {
+  M.ph = s.ph; M.pt = s.pt; M.w = s.w; M.t = s.t; M.kills = s.k;
+  s.p.forEach((a, i) => { const p = M.pl[i]; if (!p) return; Object.assign(p, { x: a[0], y: a[1], hp: a[2], max: a[3], inv: a[4], dead: !!a[5], dashT: a[6], orbit: a[7], picked: !!a[9], ang: a[11], gone: !!a[13] }); if (a[9] || p.k !== M.me) p.pick = a[8]; p.opts = a[10] ? a[10].split(',').map(id => MG_PERKS.find(q => q[0] === id)) : null; p.perks = a[12] ? a[12].split('|') : []; });
+  M.en = s.e.map(a => ({ t: MG_ENK[a[0]], x: a[1], y: a[2], hp: a[3], max: 1, hit: a[4], r: a[5] }));
+  M.bu = s.b.map(a => ({ x: a[0], y: a[1], o: M.pl[a[2]] })); M.eb = s.q.map(a => ({ x: a[0], y: a[1], k: ['orb', 'mail', 'lock'][a[2]] })); M.hl = s.h.map(a => ({ x: a[0], y: a[1] }));
+  M.fx = s.f.map(a => ({ k: a[0], x: a[1], y: a[2], t: a[3], s: a[4], c: a[4], x2: a[5], y2: a[6] }));
+  M.bz = s.z ? { id: M.boss[0], x: s.z[0], y: s.z[1], hp: s.z[2], max: s.z[3], r: s.z[4], hide: s.z[5], nodes: s.z[6].map(n => ({ a: n[0], hp: n[1] })), seg: s.z[7].map(q => ({ x: q[0], y: q[1] })), hit: s.z[8] } : null;
+  if (s.res && !M.res) { M.res = s.res; mgResult(M); }
+}
+// ---- Lobby / Start / Netz ----
+function mgOpenApp(P) {
+  const k = keyOf(P); MGLOB.add(k);
+  if (netOn()) netSend({ t: 'mglob', k, on: 1 });
+  setTimeout(mgRefresh, 0);
+}
+function mgCloseApp(P) {
+  const k = keyOf(P); MGLOB.delete(k);
+  if (netOn()) netSend({ t: 'mglob', k, on: 0 });
+  if (MG && MG.ks.includes(k)) {
+    const p = MG.pl.find(q => q.k === k); if (p) p.gone = true;
+    if (MG.sim) { if (MG.ks.every(q => !MGLOB.has(q))) { if (MG.ks.some(q => { const Q = byKey(q); return Q && Q.ctrl === 'remote'; })) netSend({ t: 'mgend' }); MG = null; } }
+    else { netSend({ t: 'mgin', k, gone: 1 }); MG = null; }
+  }
+  setTimeout(mgRefresh, 0);
+}
+function mgPartner(P) {
+  const k = keyOf(P);
+  return players.find(Q => Q !== P && Q.pcSeat != null && Q.active && MGLOB.has(keyOf(Q)) && !(MG && MG.ph !== 'end' && MG.ks.includes(keyOf(Q))));
+}
+function mgStartReq(P) {
+  if (MG && MG.ph !== 'end' && MG.ks.includes(keyOf(P))) return;
+  const Q = mgPartner(P), ks = [keyOf(P)]; if (Q) ks.push(keyOf(Q));
+  const seed = (Math.random() * 2147483647) | 0, st = Math.min(5, Math.floor((mgStore().wins || 0) / 2));
+  MG = mgNew(seed, ks, st); MG.sim = true;
+  if (Q && Q.ctrl === 'remote') netSend({ t: 'mgstart', seed, ks, st });
+  click();
+  for (const L of local()) if (L.pcSeat != null && pcSt(L).app === 'game') pcRender(L);
+}
+function mgNet(m) {
+  const me = local()[0]; if (!me) return;
+  switch (m.t) {
+    case 'mglob': if (m.on) MGLOB.add(m.k); else MGLOB.delete(m.k); if (MG && MG.sim && !m.on && MG.ks.includes(m.k)) { const p = MG.pl.find(q => q.k === m.k); if (p) p.gone = true; } break;
+    case 'mgstart': if (m.ks.includes(keyOf(me))) { MG = mgNew(m.seed, m.ks, m.st); MG.sim = false; MG.me = keyOf(me); } break;
+    case 'mgin': if (MG && MG.sim) { const p = MG.pl.find(q => q.k === m.k); if (!p) break; if (m.gone) { p.gone = true; break; } if (m.x != null) { p.in.x = m.x; p.in.y = m.y; } if (m.d) p.in.d = 1; if (m.pick != null) p.in.pick = m.pick; if (m.ok) p.in.ok = 1; } break;
+    case 'mgst': if (MG && !MG.sim) mgApply(MG, m.s); break;
+    case 'mgend': if (MG && !MG.sim) { MG.ph = 'end'; MG.res = MG.res || 'abbruch'; } break;
+  }
+  for (const L of local()) if (L.pcSeat != null && pcSt(L).app === 'game' && L.pcUI) { const lb = L.pcUI.scr.querySelector('.mglob'); if (lb || m.t === 'mgstart' || m.t === 'mgend') pcRender(L); }
+}
+const mgMode = P => !MG ? 'none' : mgMine(P) ? (MG.ph === 'end' ? 'end' : 'play') : (MG.ph === 'end' ? 'none' : 'watch');
+function mgRefresh() { for (const L of local()) if (L.pcSeat != null && L.pcUI && pcSt(L).app === 'game' && pcSt(L).scr === 'desk' && L.pcUI.scr.querySelector('.mglob')) pcRender(L); }
+function mgLobbyHtml(P, box) {
+  const M = MG, mine = mgMine(P), S = mgStore();
+  P.pcUI.lastMode = mgMode(P);
+  if (M && mine && M.ph !== 'end') return;
+  if (M && !mine && M.ph !== 'end') { box.insertAdjacentHTML('beforeend', `<div class="mglob" style="background:rgba(0,0,0,.35);justify-content:flex-start;padding-top:.6em;pointer-events:none"><p>👀 Du schaust zu – Welle ${M.w}</p></div>`); return; }
+  const Q = mgPartner(P), other = players.find(o => o !== P && o.pcSeat != null && o.active);
+  let h = `<div class="mglob"><h2>🦠 VIRENJAGD</h2><p>Lösche die Viren auf dem Schul-Server! Du schießt automatisch – du musst nur ausweichen.<br>
+    Bewegen: ${P.kb && !P.kb.mouse ? 'Pfeiltasten , .' : 'WASD / Pfeile'} oder Finger/Maus gedrückt halten · Dash: ${P.kb && !P.kb.mouse ? 'Strg rechts / Enter' : 'Leertaste / E'} (oder Rechtsklick)</p>
+    <p style="opacity:.75">7 Wellen · nach jeder Welle ein Upgrade · am Ende ein Boss. Jede Runde: neue Firewalls, neue Viren-Mischung, neue Störung und ein anderer Boss.</p>
+    <p>Bedrohungsstufe <b>${Math.min(5, Math.floor((S.wins || 0) / 2))}</b> · Siege ${S.wins || 0} · Runden ${S.runs || 0}</p>`;
+  if (M && M.ph === 'end' && mine) h += `<p style="font-size:1.6em;margin:.3em 0;color:${M.res === 'win' ? '#7cf9a4' : '#ff7a7a'}">${M.res === 'win' ? '✅ SYSTEM GESÄUBERT!' : M.res === 'abbruch' ? '🔌 Verbindung zum Mitspieler verloren' : '☠️ SYSTEM INFIZIERT'}</p><p>${M.kills} Viren gelöscht · Welle ${M.w}${M.res === 'win' && hasOpenTask(P, 'pcgame') === false && tasksFor(P).includes('pcgame') ? ' · Aufgabe erledigt!' : ''}</p>`;
+  if (other) h += `<div><span class="seat">${Q ? `🟢 ${Q.name} ist bereit – ihr spielt zu zweit!` : `⏳ ${other.name} sitzt am anderen PC – wenn er/sie Virenjagd öffnet, spielt ihr zu zweit.`}</span></div>`;
+  h += `<div style="margin-top:.6em"><span class="btn" data-a="mgstart">▶ ${M && M.ph === 'end' && mine ? 'Nochmal' : Q ? 'Zu zweit starten' : 'Starten'}</span><span class="btn grey" data-a="mgclose">Schließen</span></div></div>`;
+  box.insertAdjacentHTML('beforeend', h);
+}
+function mgView(P) {
+  const U = P.pcUI, M = MG; if (!U) return;
+  if (M && !M.sim && mgMine(P) && M.ph !== 'end') mgGuestInput(P);
+  if (U.lastMode !== mgMode(P)) pcRender(P);
+  mgDraw(U.g, M, P);
+}
+function mgDraw(g, M, P) {
+  g.fillStyle = '#060d16'; g.fillRect(0, 0, MGW, MGH);
+  g.strokeStyle = 'rgba(80,160,255,.07)'; g.lineWidth = 1; g.beginPath();
+  for (let x = 0; x <= MGW; x += 32) { g.moveTo(x, 0); g.lineTo(x, MGH); } for (let y = 0; y <= MGH; y += 32) { g.moveTo(0, y); g.lineTo(MGW, y); } g.stroke();
+  if (!M) return;
+  // Firewalls
+  for (const [a, b, w, h] of M.walls) {
+    g.fillStyle = '#3a1208'; g.fillRect(a, b, w, h); g.strokeStyle = '#ff6a2a'; g.lineWidth = 2; g.strokeRect(a + 1, b + 1, w - 2, h - 2);
+    g.strokeStyle = 'rgba(255,120,60,.35)'; g.lineWidth = 1; g.beginPath(); for (let y = b + 8; y < b + h; y += 8) { g.moveTo(a, y); g.lineTo(a + w, y); } g.stroke();
+  }
+  const now = M.t;
+  for (const f of M.fx) if (f.k === 'zone') { g.fillStyle = f.t > 4 ? `rgba(255,60,90,${.12 + .1 * Math.sin(now * 20)})` : 'rgba(255,40,70,.38)'; g.fillRect(f.x - 45, f.y - 45, 90, 90); g.fillStyle = '#ff8aa0'; g.font = 'bold 12px monospace'; g.fillText('🔒 VERSCHLÜSSELT', f.x - 44, f.y + 4); }
+  for (const h of M.hl) { g.font = '14px sans-serif'; g.fillText('❤️', h.x - 7, h.y + 5); }
+  // Viren
+  for (const e of M.en) {
+    const D = MG_EN[e.t] || MG_EN.mini; let al = 1;
+    if (e.t === 'logger') { const tg = mgTarget(M, e.x, e.y); al = tg ? clamp(1 - (Math.hypot(tg.x - e.x, tg.y - e.y) - 70) / 110, .08, 1) : .2; }
+    g.globalAlpha = al; g.fillStyle = e.hit ? '#fff' : D.col; g.strokeStyle = D.col;
+    if (e.t === 'popup') {
+      g.fillStyle = e.hit ? '#fff' : '#e8f4ff'; g.fillRect(e.x - 26, e.y - 17, 52, 34); g.fillStyle = '#1d74d8'; g.fillRect(e.x - 26, e.y - 17, 52, 8);
+      g.fillStyle = '#d33'; g.font = 'bold 8px sans-serif'; g.fillText('GEWONNEN!!', e.x - 23, e.y + 3); g.fillStyle = '#333'; g.fillText('Hier klicken', e.x - 23, e.y + 12);
+    } else if (e.t === 'trojan') { g.beginPath(); g.moveTo(e.x, e.y - e.r); g.lineTo(e.x + e.r, e.y + e.r * .8); g.lineTo(e.x - e.r, e.y + e.r * .8); g.closePath(); g.fill(); }
+    else if (e.t === 'spam') { g.fillRect(e.x - e.r, e.y - e.r * .7, e.r * 2, e.r * 1.4); g.strokeStyle = '#000'; g.beginPath(); g.moveTo(e.x - e.r, e.y - e.r * .7); g.lineTo(e.x, e.y); g.lineTo(e.x + e.r, e.y - e.r * .7); g.stroke(); }
+    else if (e.t === 'ransom') { g.beginPath(); g.arc(e.x, e.y, e.r, 0, 6.29); g.fill(); const tg = mgTarget(M, e.x, e.y); if (tg) { const a = Math.atan2(tg.y - e.y, tg.x - e.x); g.strokeStyle = '#ffe17a'; g.lineWidth = 4; g.beginPath(); g.arc(e.x, e.y, e.r + 5, a - 1, a + 1); g.stroke(); g.lineWidth = 1; } }
+    else if (e.t === 'bot') { g.fillRect(e.x - e.r, e.y - e.r, e.r * 2, e.r * 2); }
+    else { g.beginPath(); g.arc(e.x, e.y, e.r, 0, 6.29); g.fill(); g.strokeStyle = D.col; for (let i = 0; i < 6; i++) { const a = i * 1.047 + now * 2; g.beginPath(); g.moveTo(e.x + Math.cos(a) * e.r, e.y + Math.sin(a) * e.r); g.lineTo(e.x + Math.cos(a) * (e.r + 4), e.y + Math.sin(a) * (e.r + 4)); g.stroke(); } }
+    g.globalAlpha = 1;
+  }
+  // Boss
+  const B = M.bz;
+  if (B) {
+    const c = M.boss[2];
+    if (B.id === 'worm') { if (!B.hide) for (let i = B.seg.length - 1; i >= 0; i--) { const s = B.seg[i]; g.fillStyle = i % 2 ? '#2a8a3e' : '#3fcf5c'; g.beginPath(); g.arc(s.x, s.y, Math.max(3, 11 - i * .25), 0, 6.29); g.fill(); } }
+    if (B.id === 'botnet') for (const n of B.nodes) if (n.hp > 0) { const nx2 = B.x + Math.cos(n.a) * 90, ny2 = B.y + Math.sin(n.a) * 90; g.strokeStyle = 'rgba(255,216,74,.35)'; g.beginPath(); g.moveTo(B.x, B.y); g.lineTo(nx2, ny2); g.stroke(); g.fillStyle = n.hit ? '#fff' : '#ffd84a'; g.fillRect(nx2 - 10, ny2 - 10, 20, 20); }
+    if (!B.hide) { g.fillStyle = B.hit ? '#fff' : c; g.beginPath(); g.arc(B.x, B.y, B.r, 0, 6.29); g.fill(); g.fillStyle = '#000'; g.font = `bold ${Math.round(B.r * .9)}px sans-serif`; g.textAlign = 'center'; g.fillText(B.id === 'ransom' ? '🔒' : B.id === 'botnet' ? '⚙' : B.id === 'worm' ? '◉' : '☠', B.x, B.y + B.r * .32); g.textAlign = 'left'; }
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(140, 8, 360, 14); g.fillStyle = c; g.fillRect(141, 9, 358 * clamp(B.hp / B.max, 0, 1), 12);
+    g.fillStyle = '#fff'; g.font = 'bold 11px monospace'; g.textAlign = 'center'; g.fillText(M.boss[1], MGW / 2, 19); g.textAlign = 'left';
+  }
+  // Schüsse
+  for (const b of M.bu) { g.fillStyle = b.o ? b.o.col : '#8ff'; g.fillRect(b.x - 2, b.y - 2, 4, 4); }
+  for (const b of M.eb) { g.fillStyle = b.k === 'mail' ? '#ffb070' : b.k === 'lock' ? '#ff5a7a' : '#ffe17a'; g.beginPath(); g.arc(b.x, b.y, b.k === 'mail' ? 4 : 3.5, 0, 6.29); g.fill(); }
+  // Spieler
+  for (const p of M.pl) {
+    if (p.gone) continue;
+    if (p.dead) { g.fillStyle = 'rgba(255,255,255,.3)'; g.font = '12px sans-serif'; g.fillText('💀 ' + p.name, p.x - 20, p.y); continue; }
+    if (p.orbit) for (let o = 0; o < p.orbit; o++) { const a = M.t * 3.2 + o * Math.PI * 2 / p.orbit; g.fillStyle = '#ff9a4d'; g.beginPath(); g.arc(p.x + Math.cos(a) * 34, p.y + Math.sin(a) * 34, 5, 0, 6.29); g.fill(); }
+    if (p.inv > 0 && Math.sin(M.t * 40) > 0) continue;
+    g.save(); g.translate(p.x, p.y); g.rotate(p.ang); g.fillStyle = p.col; g.strokeStyle = '#fff'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(12, 0); g.lineTo(-8, -8); g.lineTo(-4, 0); g.lineTo(-8, 8); g.closePath(); g.fill(); g.stroke(); g.restore();
+    if (p.dashT > 0) { g.strokeStyle = p.col; g.globalAlpha = .4; g.beginPath(); g.arc(p.x, p.y, 14, 0, 6.29); g.stroke(); g.globalAlpha = 1; }
+    if (M.pl.length > 1) { g.fillStyle = 'rgba(255,255,255,.7)'; g.font = '10px sans-serif'; g.fillText(p.name, p.x - 14, p.y - 14); }
+  }
+  // Effekte
+  for (const f of M.fx) {
+    if (f.k === 'boom') { g.strokeStyle = f.c || '#fff'; g.globalAlpha = clamp(f.t * 2, 0, 1); g.beginPath(); g.arc(f.x, f.y, Math.max(2, (f.big ? 90 : 26) * (1 - Math.min(1, f.t / (f.big ? 1.4 : .8))) + 4), 0, 6.29); g.stroke(); g.globalAlpha = 1; }
+    else if (f.k === 'nova') { g.strokeStyle = '#9ff'; g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, Math.max(2, 85 * (1 - f.t / .35)), 0, 6.29); g.stroke(); g.lineWidth = 1; }
+    else if (f.k === 'zap') { g.strokeStyle = '#bff'; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo((f.x + f.x2) / 2 + 6, (f.y + f.y2) / 2 - 6); g.lineTo(f.x2, f.y2); g.stroke(); }
+    else if (f.k === 'warn') { g.strokeStyle = 'rgba(255,60,60,.6)'; g.lineWidth = 8; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x2, f.y2); g.stroke(); g.lineWidth = 1; }
+    else if (f.k === 'warn2') { g.strokeStyle = 'rgba(120,255,120,.7)'; g.beginPath(); g.arc(f.x, f.y, 20 + Math.sin(now * 20) * 4, 0, 6.29); g.stroke(); }
+    else if (f.k === 'lock') { g.font = '12px sans-serif'; g.fillText('🔒', f.x - 6, f.y - 14); }
+  }
+  // Darknet: nur um die Spieler herum sichtbar
+  if (M.has('dark')) {
+    const c = mgDraw.dk || (mgDraw.dk = document.createElement('canvas')); c.width = MGW; c.height = MGH; const d = c.getContext('2d');
+    d.fillStyle = 'rgba(0,0,0,.94)'; d.fillRect(0, 0, MGW, MGH); d.globalCompositeOperation = 'destination-out';
+    for (const p of M.pl) if (!p.dead && !p.gone) { const gr = d.createRadialGradient(p.x, p.y, 30, p.x, p.y, 130); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = gr; d.beginPath(); d.arc(p.x, p.y, 130, 0, 6.29); d.fill(); }
+    d.globalCompositeOperation = 'source-over'; g.drawImage(c, 0, 0);
+  }
+  // HUD
+  const me = M.pl.find(p => p.k === keyOf(P)) || M.pl[0];
+  g.font = 'bold 12px monospace'; g.fillStyle = '#9fd';
+  g.fillText(M.ph === 'boss' || M.ph === 'bossIntro' ? 'BOSS' : `WELLE ${M.w}/${MG_WAVES}`, 10, 18);
+  g.fillText(`🦠 ${M.kills}`, 10, 34);
+  g.textAlign = 'right'; g.fillStyle = '#ffb070'; g.fillText(M.mods.map(m => m[1]).join(' + '), MGW - 10, 18);
+  g.fillStyle = '#9fd'; g.fillText('Stufe ' + M.stufe, MGW - 10, 34); g.textAlign = 'left';
+  if (me) {
+    g.font = '13px sans-serif'; let s = ''; for (let i = 0; i < me.max; i++) s += i < me.hp ? '❤️' : '🖤'; g.fillText(s, 10, MGH - 12);
+    g.font = '13px sans-serif'; g.fillText(me.perks.join(''), 10, MGH - 30);
+    g.fillStyle = me.dcd > 0 ? 'rgba(255,255,255,.12)' : 'rgba(120,255,200,.25)'; g.fillRect(MGW - 84, MGH - 56, 76, 48); g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.fillText('DASH', MGW - 64, MGH - 27);
+  }
+  for (const f of M.fx) if (f.k === 'txt') { g.globalAlpha = clamp(f.t, 0, 1); g.fillStyle = '#fff'; g.font = 'bold 30px monospace'; g.textAlign = 'center'; g.fillText(f.s, MGW / 2, MGH / 2 - 60); g.textAlign = 'left'; g.globalAlpha = 1; }
+  if (M.ph === 'intro' || M.ph === 'bossIntro') {
+    g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, MGW, MGH); g.textAlign = 'center'; g.fillStyle = '#7cf9a4'; g.font = 'bold 26px monospace';
+    if (M.ph === 'intro') { g.fillText('SCAN STARTET IN ' + Math.ceil(M.pt), MGW / 2, 130); g.font = '15px sans-serif'; g.fillStyle = '#ffb070'; M.mods.forEach((m, i) => { g.fillText(`⚠ Störung: ${m[1]} – ${m[2]}`, MGW / 2, 180 + i * 24); }); g.fillStyle = '#9fd'; g.fillText('Am Ende wartet: ???', MGW / 2, 250); }
+    else { g.fillStyle = M.boss[2]; g.fillText('⚠ ' + M.boss[1] + ' ⚠', MGW / 2, MGH / 2); }
+    g.textAlign = 'left';
+  }
+  if (M.ph === 'perk' && me) {
+    g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(0, 0, MGW, MGH); g.textAlign = 'center'; g.fillStyle = '#7cf9a4'; g.font = 'bold 22px monospace'; g.fillText('UPGRADE WÄHLEN  (' + Math.ceil(M.pt) + ')', MGW / 2, 70);
+    if (me.picked) { g.fillStyle = '#9fd'; g.font = '15px sans-serif'; g.fillText('Warte auf den Mitspieler …', MGW / 2, 200); }
+    else if (me.opts) me.opts.forEach((q, i) => {
+      if (!q) return; const x = 70 + i * 175, y = 110, sel = (me.pick ?? 1) === i;
+      g.fillStyle = sel ? 'rgba(124,249,164,.25)' : 'rgba(255,255,255,.07)'; g.fillRect(x, y, 150, 180); g.strokeStyle = sel ? '#7cf9a4' : 'rgba(255,255,255,.2)'; g.lineWidth = 2; g.strokeRect(x, y, 150, 180); g.lineWidth = 1;
+      g.font = '38px sans-serif'; g.fillStyle = '#fff'; g.fillText(q[1], x + 75, y + 60); g.font = 'bold 14px sans-serif'; g.fillText(q[2], x + 75, y + 100);
+      g.font = '12px sans-serif'; g.fillStyle = '#cde'; const words = q[3].split(' '); let line = '', ly = y + 125; for (const w of words) { if ((line + w).length > 20) { g.fillText(line, x + 75, ly); ly += 15; line = ''; } line += w + ' '; } g.fillText(line, x + 75, ly);
+    });
+    g.fillStyle = '#9fd'; g.font = '12px sans-serif'; g.fillText('◀ ▶ wählen · Leertaste/E bestätigen · oder antippen', MGW / 2, 320); g.textAlign = 'left';
+  }
+}
+// Klick/Tippen auf eine Upgrade-Karte
+function mgCardTap(P, x, y) {
+  const M = MG; if (!M || M.ph !== 'perk') return false;
+  const p = M.pl.find(q => q.k === keyOf(P)); if (!p || p.picked) return false;
+  for (let i = 0; i < 3; i++) { const cx0 = 70 + i * 175; if (x > cx0 && x < cx0 + 150 && y > 110 && y < 290) { const o = { pick: i, ok: 1 }; if (M.sim) Object.assign(p.in, o); else { netSend({ t: 'mgin', k: keyOf(P), ...o }); p.pick = i; } return true; } }
+  return false;
+}
+
 function interact() {
   if (nearIt) { pickUp(nearIt); return; }
   if (nearLocker) { setLockerDoor(nearLocker, !nearLocker.open); return; }  if (!nearIt) { const fo = findForge(); if (fo && !ME.radar && ME.parts.length >= 3) { craftRadar(); return; } }
@@ -6433,6 +7435,7 @@ function interact() {
     if (sk === 'map') { const i = FLOORS.indexOf(SEC.mapF); SEC.mapF = FLOORS[(i + 1) % FLOORS.length]; drawSecurity(); click(); toast(`🗺️ Karte zeigt jetzt: ${FLOOR_LONG[SEC.mapF]}`); return; }
     if (sk === 'pc') { if (ME.secOK === levelSeed) enterCams(ME); else openCodepad(ME); return; }
   }
+  { const ps = findPcSeat(); if (ps >= 0 && !nearIt && !nearLocker) { pcSit(ME, ps); return; } }
   { const bd = findBoard(); if (bd && !nearPlan) { openBoard(bd); return; } }
   if (nearPlan) { openPlan(nearPlan); return; }
   if (nearDr) { useDoor(nearDr); return; }
@@ -6703,6 +7706,7 @@ function portrait(type) {
 const clock = new THREE.Clock(), fwd = new THREE.Vector3(), tmpV = new THREE.Vector3();
 function updatePlayer(dt, t, inp) {
   justLanded = false;
+  if (ME.pcSeat != null) { const s = PCS[ME.pcSeat]; if (s) { px = s.x; pz = s.z; } inp = null; }
   graceT = Math.max(0, graceT - dt); stunT = Math.max(0, stunT - dt); boostT = Math.max(0, boostT - dt); if (ME.dropMode > 0) ME.dropMode -= dt;
   if (ME.drive) { updateRobot(dt, inp); sprinting = walking = false; inp = null; }
   // Aufgabe mit Stillhalten (Klassenbuch, Tafel, Heizung)
@@ -6776,11 +7780,11 @@ function postPlayer(t) {
   else if (nearTask() === 'mower') show(`[${useKey}] 🚜 Rasenmähroboter fahren · [${kb && !kb.mouse ? 'K' : 'G'}] tragen`);
   else if (nearTask() === 'robot') show(`[${useKey}] 🤖 Roboter steuern`);
   else if (nearTask() === 'maus') show(`[${useKey}] 🖱️ Maus ausstecken`);
+  else if (findPcSeat() >= 0) show(`[${useKey}] 🖥️ PC benutzen${hasOpenTask(ME, 'pcgame') ? ' – Aufgabe: Virenjagd gewinnen!' : ''}`);
   else if (findSec() && ME.camView == null) show(findSec() === 'pc' ? `[${useKey}] 🖥️ Security-PC ${ME.secOK === levelSeed ? '– Kameras ansehen' : '(Passwort nötig)'}` : `[${useKey}] 🗺️ Karte: anderes Stockwerk zeigen (jetzt ${FLOOR_NAME[SEC.mapF]})`);
   else if ((ME.carry.length || players.some(Q => Q.expelled)) && findShredder()) show(ME.carry.length ? `[${useKey}] 📄 Schulverweis von ${(byKey(ME.carry[0]) || { name: '?' }).name} schreddern` : '🗑️ Schredder – hier kannst du einen Schulverweis vernichten');
   else if (findForge() && !ME.radar) show(ME.parts.length >= 3 ? `[${useKey}] 🔨 Lehrer-Radar schmieden` : `🔨 Schmiede – für das Lehrer-Radar fehlen noch ${3 - ME.parts.length} Teile (${PARTS.filter(p => !ME.parts.includes(p)).map(p => ITEM[p].where).join(', ')})`);
   else if (cur.f === 0 && EXIT_DOORS.some(([i, j, d]) => { const [mx, mz] = edgeMid(j * nx + i, d); return Math.hypot(mx - px, mz - pz) < 1.7; })) show('🔒 Die Eingangstür ist zugesperrt.');
-  else if ((SEALED_DOORS[cur.f] || []).some(([i, j, d]) => { const [mx, mz] = edgeMid(j * nx + i, d); return Math.hypot(mx - px, mz - pz) < 1.6; })) show('🔒 Der Physiksaal ist zugesperrt – die Tür geht nicht auf.');
   else if (nearPlan && !planOpen) show(`[${useKey}] 🗺️ Plan ansehen`);
   else if (!nearDr && findBoard()) show(`[${useKey}] ✏️ An die Tafel schreiben${isGlatzeBoard(findBoard()) && hasOpenTask(ME, 'tafel') ? ' (Aufgabe!)' : ''}`);
   else if (nearDr && !peek) { const pk = kb && !kb.mouse ? 'K' : 'G'; show(nearDr.locked && !nearDr.open && !hasCard ? '🔒 Zugesperrt – Schlüsselkarte aus der Direktion nötig' : nearDr.open ? `[${useKey}] Tür schließen` : `[${useKey}] Tür öffnen · [${pk}] durchs Schlüsselloch schauen`); }
@@ -6813,6 +7817,7 @@ function updateTeachers(dt, t) {
     const P = pickTarget(T); if (!P) continue;
     T.lastTarget = P;
     withP(P, () => {
+      if (T.ev) { evTeacher(T, dt, t); return; }
       // Spezialregeln, auch für Lehrer auf anderen Stockwerken
       const G = T.guarding = guardOf(T);
       if (T.type === 'wart' && T.fetch && T.state !== 'chase') {
@@ -6924,7 +7929,7 @@ function placeCamera(t) {
   // Kopf: tiefster Punkt beim Auftreten (bob = n·π), höchster dazwischen; seitliches Wiegen über zwei Schritte
   const land = ME.land || 0; ME.land = Math.max(0, land - .012);
   const sway = hidden ? 0 : Math.sin(bob) * .022 * bobAmp;
-  const y = cur.f * FH + EYE + stairY + jumpY - land + (ME.mowMode === 'ride' ? .3 : 0) + - (ME.crouchA || 0) * 1.05 + (Math.abs(Math.sin(bob)) - .7) * .045 * bobAmp;
+  const y = cur.f * FH + EYE + stairY + jumpY - land + (ME.mowMode === 'ride' ? .3 : 0) + - (ME.crouchA || 0) * 1.05 - (ME.pcSeat != null ? .48 : 0) + (Math.abs(Math.sin(bob)) - .7) * .045 * bobAmp;
   if (peek) {
     // Blick durchs Schlüsselloch: Kamera sitzt in der Tür, schaut auf die andere Seite
     const dr = peek, nX = dr.vert ? 1 : 0, nZ = dr.vert ? 0 : 1;
@@ -6966,6 +7971,7 @@ function update(dt, t) {
     ambT -= dt; if (ambT <= 0) { ambT = 18 + rnd() * 30; noiseHit(.35, rnd() * 2 - 1, 'lowpass', 120 + rnd() * 200, .6 + rnd()); }
     if (state === 'play') updateTaskWorld(dt);
     if (state === 'play') updatePThrows(dt);
+    if (state === 'play') pcFrame(dt);
     if (state === 'play' && !ESC.ready && allTasksDone()) { ESC.ready = true; toastAll('✅ Alle Aufgaben erledigt! Repariert das Flugzeug im Hangar (EG) und haut damit ab!'); tones([523, 659, 784, 1047], .15, 'triangle', .14); renderShared(); }
     if (pendingWin && state === 'play') { pendingWin = false; win(); return; }
   } else if (mode === 'guest' && (state === 'caught' || state === 'dead')) {
