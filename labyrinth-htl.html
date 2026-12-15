@@ -7073,6 +7073,7 @@ function pcFrSet(P, key, src, web) {
   if (!R) {
     const w = document.createElement('div'); w.className = 'hsw';
     const f = document.createElement('iframe');
+    if (key === 'horror') f.name = 'htl-horror';   // vor dem Einhängen setzen, sonst sieht das Spiel drinnen den Namen nicht
     f.setAttribute('allow', 'fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write');
     if (web) { f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals allow-downloads'); f.style.background = '#fff'; }
     w.appendChild(f); U.bezel.appendChild(w); R = U.fr[key] = { w, f, src: '' };
@@ -7080,10 +7081,19 @@ function pcFrSet(P, key, src, web) {
   if (src && R.src !== src) { R.src = src; R.f.src = src; R.fresh = true; }
   return R;
 }
+// Spiel im Spiel laden: hat ein Lader (Analyse-/Touch-Version) den Spielcode schon geholt, wird er direkt übergeben –
+// sonst würde die als Datei geöffnete Version erneut nach labyrinth-htl.html fragen. Der Name startet drinnen sofort den Einzelspieler.
+function pcHsHtml() { let w = window; for (let i = 0; i < 8; i++) { try { if (w.__htlHtml) return w.__htlHtml; } catch (e) { return null; } if (w === w.parent) return null; w = w.parent; } return null; }
+function pcHsLoad(P) {
+  const R = pcFrSet(P, 'horror'); if (R.src) return;
+  R.src = 'game'; R.f.title = 'HTL Horror Simulator';
+  if (local().length === 1) R.f.addEventListener('load', () => { try { R.f.contentWindow.focus(); } catch (e) {} }, { once: true });
+  const h = pcHsHtml(); if (h) R.f.srcdoc = h; else R.f.src = location.href.split('#')[0];
+}
 function pcHsKill(P, keep) { const U = P.pcUI; if (!U || !U.fr) return; for (const k of Object.keys(U.fr)) if (!keep || !keep.has(k)) { U.fr[k].w.remove(); delete U.fr[k]; } }
 function pcHsSync(P) {
   const U = P.pcUI; if (!U) return; const st = pcSt(P), keep = new Set(); let vis = null;
-  if (st.app === 'horror') { keep.add('horror'); pcFrSet(P, 'horror', location.href.split('#')[0]); vis = 'horror'; }
+  if (st.app === 'horror') { keep.add('horror'); pcHsLoad(P); vis = 'horror'; }
   else if (st.app === 'chrome' && U.ctabs) {
     const on = !!(st.conn && WLAN.on);
     if (on !== U.cOn && U.scr.querySelector('.w-chrome')) { pcRender(P); return; }   // WLAN hat sich geändert
@@ -8592,6 +8602,8 @@ setOutside(true);
   if (HTL_IN && HTL_IN.code) doJoin(HTL_IN.code);
   else if (m) joinMenu(m[1].toUpperCase()); else mainMenu();
 }
+// als HTL Horror Simulator im Schul-PC: gleich loslegen (nach dem Laden, damit Analyse-/Touch-Anpassungen schon greifen)
+if (window.name === 'htl-horror' && !JOIN_ONLY) addEventListener('load', () => setTimeout(() => { if (state !== 'play') { startLocal('single'); play(); } }, 0));
 loop();
 // Testhilfen (Konsole)
 window.__lab = {

@@ -92,6 +92,7 @@
   function start(html) {
     if (!/__lab/.test(html)) { msg.innerHTML = 'Das ist nicht die Spieldatei <b>labyrinth-htl.html</b>.'; return; }
     html = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, hook + '</body>') : html + hook;
+    window.__htlHtml = html;   // fürs Spiel im Spiel (HTL Horror Simulator), damit es nicht erneut nach der Datei fragt
     document.open(); document.write(html); document.close();
   }
   // lokal per Doppelklick (file://) darf die Seite die Spieldatei nicht selbst lesen – dann einmal auswählen
