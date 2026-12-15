@@ -181,6 +181,7 @@
   .pcui .ico { width:6.5em; text-align:center; padding:.4em .2em; border-radius:4px; font-size:1em; }
   .pcui .ico:hover { background:rgba(255,255,255,.12); }
   .pcui .ico i { display:block; font-style:normal; font-size:2.6em; line-height:1.15; }
+  .pcui svg.appic { width:1em; height:1em; vertical-align:-.15em; } .pcui .ico i svg.appic { display:block; margin:0 auto .1em; }
   .pcui .tb { position:absolute; left:0; right:0; bottom:0; height:3.4em; background:rgba(20,24,32,.92); display:flex; align-items:center; gap:.3em; padding:0 .5em; z-index:5; }
   .pcui .tb .tbb { height:2.6em; min-width:2.8em; display:flex; align-items:center; justify-content:center; border-radius:4px; font-size:1.4em; padding:0 .3em; }
   .pcui .tb .tbb:hover, .pcui .tb .tbb.on { background:rgba(255,255,255,.12); }
@@ -6581,7 +6582,9 @@ function pcEl(P) {
 const pcSt = P => (PCS[P.pcSeat] || { st: { scr: 'lock', app: null, conn: false } }).st;
 function pcUnlock(P) { const st = pcSt(P); if (st.scr !== 'lock') return; st.scr = 'desk'; click(); pcRender(P); }
 const pcClock = () => { const d = new Date(); return [d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }), d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' }), d.toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })]; };
-const PC_APPS = { outlook: ['📧', 'Outlook'], game: ['🦠', 'Virenjagd'], inventor: ['🟧', 'Inventor'] };
+const LOGO_OUTLOOK = '<svg class="appic" viewBox="0 0 48 48"><rect x="16" y="6" width="28" height="19" rx="2" fill="#28a8ea"/><rect x="16" y="6" width="14" height="9.5" fill="#0078d4"/><rect x="30" y="15.5" width="14" height="9.5" fill="#50d9ff"/><path d="M16 22h28v18a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z" fill="#1490df"/><path d="M16 23l14 9 14-9v17a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z" fill="#0a64c2"/><path d="M18 42l12-10 12 10z" fill="#1c7fd6"/><rect x="3" y="12.5" width="23" height="23" rx="2.5" fill="#0358a7"/><ellipse cx="14.5" cy="24" rx="5.2" ry="6.4" fill="none" stroke="#fff" stroke-width="3.2"/></svg>';
+const LOGO_INVENTOR = '<svg class="appic" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="4" fill="#f2a71b"/><path d="M8 4h7v40H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#c9780c"/><path d="M15 4h6L15 10z" fill="#e08f12"/><rect x="25" y="13" width="6" height="22" fill="#fff"/></svg>';
+const PC_APPS = { outlook: [LOGO_OUTLOOK, 'Outlook'], game: ['🦠', 'Virenjagd'], inventor: [LOGO_INVENTOR, 'Inventor'] };
 const WIFI_NETS = [
   ['HTL_Schüler', 'Gesichert'], ['HTL_Lehrer', 'Gesichert 🔒'], ['HTL_Gast', 'Offen'], ['Direktor-Hotspot', 'Gesichert 🔒'], ['DIRECT-Drucker-2OG', 'Kein Internet'],
 ];
@@ -6678,7 +6681,7 @@ const INV_ERR = ['Lizenz konnte nicht überprüft werden.', 'Grafiktreiber wird 
 function pcInvStart(P) { const U = P.pcUI; U.inv = { t: 0, errs: [], next: 2.4 }; }
 function pcInvDraw(P) {
   const U = P.pcUI, I = U.inv, w = U.scr.querySelector('.win .wb > div'); if (!w || !I) return;
-  if (I.t < 2.4) w.innerHTML = `<div class="splash"><b>INVENTOR</b><span>Professional 2027 · wird geladen …</span><div class="bar"><i style="width:${Math.min(100, I.t / 2.4 * 100)}%"></i></div></div>`;
+  if (I.t < 2.4) w.innerHTML = `<div class="splash"><div style="font-size:4.5em;line-height:1">${LOGO_INVENTOR}</div><b>INVENTOR</b><span>Professional 2027 · wird geladen …</span><div class="bar"><i style="width:${Math.min(100, I.t / 2.4 * 100)}%"></i></div></div>`;
   else w.innerHTML = '<div class="splash"><b style="opacity:.3">INVENTOR</b><span>Keine Rückmeldung</span></div>';
 }
 function pcInvTick(P, dt) {
@@ -6691,7 +6694,7 @@ function pcInvTick(P, dt) {
       I.next = I.t + Math.max(.05, .35 - (I.t - 2.4) * .07);
       const d = document.createElement('div'); d.className = 'err';
       d.style.left = (rnd() * 62) + '%'; d.style.top = (rnd() * 62) + '%';
-      d.innerHTML = `<div class="et"><b>Autodesk Inventor</b>✕</div><div class="eb"><i>⛔</i><div>${INV_ERR[(rnd() * INV_ERR.length) | 0]}</div></div><div class="ef"><span>OK</span></div>`;
+      d.innerHTML = `<div class="et"><b><span style="font-size:1.1em">${LOGO_INVENTOR}</span> Autodesk Inventor</b>✕</div><div class="eb"><i>⛔</i><div>${INV_ERR[(rnd() * INV_ERR.length) | 0]}</div></div><div class="ef"><span>OK</span></div>`;
       U.scr.appendChild(d);
       tones([330 + rnd() * 80, 220], .09, 'square', .045);
     }
