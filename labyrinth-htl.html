@@ -352,6 +352,7 @@
   .pcui .cntt { display:grid; grid-template-columns:repeat(6, 6.6em); gap:.5em; }
   .pcui .cntt div { text-align:center; font-size:.8em; padding:.6em .2em; border-radius:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .pcui .cntt div:hover { background:#f1f3f4; }
   .pcui .cntt i { display:flex; width:2.8em; height:2.8em; margin:0 auto .5em; border-radius:50%; background:#f1f3f4; align-items:center; justify-content:center; font-style:normal; font-weight:700; font-size:1.2em; }
+  .pcui .cnth { margin-top:auto; margin-bottom:1.2em; font-size:.8em; color:#5f6368; padding:.5em 1em; border-radius:6px; text-align:center; max-width:90%; } .pcui .cnth[data-a]:hover { background:#f1f3f4; } .pcui .cnth.ok { color:#188038; }
   .pcui .coff { flex:1; background:#fff; color:#5f6368; padding:3.5em 12%; font-size:.95em; } .pcui .coff h3 { color:#202124; font-weight:500; font-size:1.5em; margin:.5em 0 .4em; } .pcui .coff small { color:#999; }
   body.split .pcui .cntt { grid-template-columns:repeat(3, 6.6em); } body.split .pcui .cbar > span:nth-last-child(-n+2), body.split .pcui .cinfo > span:nth-child(2) { display:none; }
   .pcui .hsw { position:absolute; z-index:7; display:none; background:#000; } .pcui .hsw iframe { width:100%; height:100%; border:0; display:block; }
@@ -7076,7 +7077,7 @@ function pcFrSet(P, key, src, web) {
     if (web) { f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals allow-downloads'); f.style.background = '#fff'; }
     w.appendChild(f); U.bezel.appendChild(w); R = U.fr[key] = { w, f, src: '' };
   }
-  if (src && R.src !== src) { R.src = src; R.f.src = src; }
+  if (src && R.src !== src) { R.src = src; R.f.src = src; R.fresh = true; }
   return R;
 }
 function pcHsKill(P, keep) { const U = P.pcUI; if (!U || !U.fr) return; for (const k of Object.keys(U.fr)) if (!keep || !keep.has(k)) { U.fr[k].w.remove(); delete U.fr[k]; } }
@@ -7101,6 +7102,25 @@ function pcHsSync(P) {
 const CH_TILES = [['Google', 'https://www.google.com/', 'G', '#4285f4'], ['Wikipedia', 'https://de.wikipedia.org/', 'W', '#202124'], ['Wetter', 'wetter eisenstadt', '⛅', '#f29900'],
   ['Karte', 'https://www.openstreetmap.org/export/embed.html?bbox=16.49%2C47.83%2C16.56%2C47.86&layer=mapnik', '🗺️', '#188038'], ['Internet Archive', 'https://archive.org/', 'A', '#555'], ['HTL Eisenstadt', 'https://www.htleisenstadt.at/', 'H', '#c5221f']];
 const pcChT = U => U.ctabs && U.ctabs[U.cti];
+// Erweiterung "HTL Labyrinth – Chrome im Spiel" (Ordner chrome-erweiterung): hebt in Spiel-Tabs die Einbett-Sperren auf
+const pcChExt = () => document.documentElement.hasAttribute('data-htl-chrome');
+const CH_GUIDE = 'https://brawlynic.github.io/htl-labyrinth/chrome-erweiterung.html';
+// Die Erweiterung meldet Adresse und Titel der Seite in einem Tab (auch nach Klicks auf Links in der Seite)
+addEventListener('message', e => {
+  const d = e.data; if (!d || d.htlChrome !== 1 || typeof d.url !== 'string' || !/^https?:\/\//.test(d.url)) return;
+  for (const P of local()) {
+    const U = P.pcUI; if (!U || !U.fr || !U.ctabs) continue;
+    for (const t of U.ctabs) {
+      const R = U.fr['c' + t.id]; if (!R || R.f.contentWindow !== e.source) continue;
+      t.title = String(d.title || '').slice(0, 200);
+      // erste Meldung nach eigenem Laden (z. B. Weiterleitung) ersetzt den Eintrag, Klicks in der Seite kommen dazu
+      if (d.url !== t.url) { if (R.fresh) t.hist[t.hi] = d.url; else { t.hist = t.hist.slice(0, t.hi + 1); t.hist.push(d.url); t.hi = t.hist.length - 1; } t.url = d.url; R.src = d.url; t.infoX = false; }
+      R.fresh = false;
+      const o = U.scr.querySelector('.omnin'); if (pcSt(P).app === 'chrome' && !(o && document.activeElement === o)) pcRender(P);
+      return;
+    }
+  }
+});
 function pcChNew(U) { U.ctabs = U.ctabs || []; U.cid = (U.cid || 0) + 1; U.ctabs.push({ id: U.cid, url: '', hist: [], hi: -1 }); U.cti = U.ctabs.length - 1; U.cfocus = true; }
 // Eingabe → Adresse (Suchbegriffe → Google; YouTube-Videos → einbettbarer Player; nur http/https)
 function pcChUrl(t) {
@@ -7128,6 +7148,7 @@ function pcChShow(url, real) {
 const pcChOk = url => { try { const x = new URL(url), h = x.hostname; return /(^|\.)(google\.[a-z.]+|wikipedia\.org|wikimedia\.org|wiktionary\.org|openstreetmap\.org|archive\.org|example\.com|bing\.com|htleisenstadt\.at)$/.test(h) || (/(^|\.)youtube\.com$/.test(h) && x.pathname.startsWith('/embed/')); } catch (e) { return false; } };
 function pcChTitle(t) {
   if (!t.url) return 'Neuer Tab';
+  if (t.title) return t.title;
   try {
     const x = new URL(t.url), h = x.hostname.replace(/^www\./, '');
     if (/^google\./.test(h)) return x.searchParams.get('q') ? x.searchParams.get('q') + ' – Google Suche' : 'Google';
@@ -7149,14 +7170,15 @@ function pcChrome(P, st) {
   if (!on) return h + '<div class="coff"><div style="font-size:3em">🦖</div><h3>Keine Internetverbindung</h3>Versuche Folgendes:<ul><li>Mit dem WLAN HTL_Schüler verbinden (unten rechts in der Taskleiste)</li><li>Netzwerkkabel, Modem und Router überprüfen</li></ul><small>ERR_INTERNET_DISCONNECTED</small></div>';
   if (!T || !T.url) return h + `<div class="cntp"><div class="cntl"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div>`
     + `<div class="cnts">${ICO_SEARCH}<input class="omnin" placeholder="Mit Google suchen oder URL eingeben" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>`
-    + `<div class="cntt">${CH_TILES.map(([n, u, l, c]) => `<div data-a="cgo" data-v="${pcEsc(u)}"><i style="color:${c}">${l}</i>${n}</div>`).join('')}</div></div>`;
-  if (!T.infoX && !pcChOk(T.url)) { let host = T.url; try { host = new URL(T.url).hostname; } catch (e) {} h += `<div class="cinfo">ℹ️ <span>Bleibt die Seite weiß? <b>${pcEsc(host)}</b> erlaubt keine Anzeige in anderen Seiten.</span><span class="btn" data-a="creal">↗ Im echten Chrome öffnen</span><span data-a="cinfox">✕</span></div>`; }
+    + `<div class="cntt">${CH_TILES.map(([n, u, l, c]) => `<div data-a="cgo" data-v="${pcEsc(u)}"><i style="color:${c}">${l}</i>${n}</div>`).join('')}</div>`
+    + (pcChExt() ? '<div class="cnth ok">🧩 Erweiterung aktiv – hier funktioniert jede Webseite.</div>' : '<div class="cnth" data-a="chext">🧩 Manche Seiten bleiben weiß? Mit der Erweiterung „HTL Labyrinth – Chrome im Spiel“ funktioniert jede Webseite. <u>Anleitung</u></div>') + '</div>';
+  if (!T.infoX && !pcChExt() && !pcChOk(T.url)) { let host = T.url; try { host = new URL(T.url).hostname; } catch (e) {} h += `<div class="cinfo">ℹ️ <span>Bleibt die Seite weiß? <b>${pcEsc(host)}</b> erlaubt keine Anzeige in anderen Seiten.</span><span class="btn grey" data-a="chext">🧩 Jede Seite freischalten</span><span class="btn" data-a="creal">↗ Im echten Chrome öffnen</span><span data-a="cinfox">✕</span></div>`; }
   return h + '<div class="hsph" style="flex:1;background:#fff"></div>';
 }
 function pcChGo(P, text) {
   const U = P.pcUI, url = pcChUrl(String(text || '')); if (!url || !U.ctabs) return;
-  const T = pcChT(U); T.hist = T.hist.slice(0, T.hi + 1); T.hist.push(url); T.hi = T.hist.length - 1; T.url = url; T.infoX = false;
-  const R = U.fr && U.fr['c' + T.id]; if (R) { R.src = url; R.f.src = url; }
+  const T = pcChT(U); T.hist = T.hist.slice(0, T.hi + 1); T.hist.push(url); T.hi = T.hist.length - 1; T.url = url; T.infoX = false; T.title = '';
+  const R = U.fr && U.fr['c' + T.id]; if (R) { R.src = url; R.f.src = url; R.fresh = true; }
   click(); pcRender(P);
 }
 // ---- Aktionen & Tastatur ----
@@ -7203,8 +7225,9 @@ function pcAct(P, a, v, kb) {
     case 'cgo': pcChGo(P, v); return;
     case 'cback': { const T = pcChT(U); if (T && T.hi >= 0) { T.hi--; T.url = T.hist[T.hi] || ''; T.infoX = false; } break; }
     case 'cfwd': { const T = pcChT(U); if (T && T.hi < T.hist.length - 1) { T.hi++; T.url = T.hist[T.hi]; T.infoX = false; } break; }
-    case 'creload': { const T = pcChT(U), R = T && U.fr && U.fr['c' + T.id]; if (R) R.f.src = T.url; break; }
+    case 'creload': { const T = pcChT(U), R = T && U.fr && U.fr['c' + T.id]; if (R) { R.f.src = T.url; R.fresh = true; } break; }
     case 'creal': { const T = pcChT(U); window.open(T && T.url ? pcChShow(T.url, true) : 'https://www.google.com/', '_blank', 'noopener'); break; }
+    case 'chext': window.open(CH_GUIDE, '_blank', 'noopener'); break;
     case 'cinfox': { const T = pcChT(U); if (T) T.infoX = true; break; }
     case 'ctab': U.cti = +v; break;
     case 'cnew': pcChNew(U); break;

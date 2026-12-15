@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTL Labyrinth – Chrome im Spiel</title>
+<style>
+  html, body { margin:0; background:#05070c; color:#eef2f6; font-family:system-ui, "Segoe UI", Roboto, sans-serif; line-height:1.55; }
+  main { max-width:46em; margin:0 auto; padding:2.5em 1.4em 4em; }
+  h1 { color:#ff9a4d; margin:0 0 .2em; font-size:2em; }
+  .sub { color:#9aa6b4; margin:0 0 2em; }
+  ol { padding-left:1.3em; } li { margin:.9em 0; }
+  code { background:#1b2230; padding:.15em .45em; border-radius:5px; color:#ffd2a8; }
+  a.btn { display:inline-block; background:#ff9a4d; color:#1a1206; font-weight:700; padding:.7em 1.3em; border-radius:10px; text-decoration:none; margin:.3em 0; }
+  .box { background:#111826; border:1px solid #273246; border-radius:12px; padding:1em 1.3em; margin:1.6em 0; }
+  small { color:#9aa6b4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🧩 Chrome im Spiel – jede Webseite</h1>
+  <p class="sub">Für den Google Chrome am Schul-PC im HTL Labyrinth</p>
+
+  <p>Viele Webseiten (YouTube, GitHub, Nachrichtenseiten …) verbieten es, in anderen Seiten angezeigt zu werden – im Spiel
+    bleibt das Fenster dann weiß. Diese kleine Erweiterung hebt das Verbot auf, <b>aber nur in Tabs, in denen das HTL Labyrinth offen ist</b>.
+    Außerdem zeigt die Adressleiste im Spiel dann immer die Seite an, auf der du gerade bist.</p>
+
+  <a class="btn" href="chrome-erweiterung.zip" download>⬇ Erweiterung herunterladen (ZIP)</a>
+
+  <div class="box">
+    <b>Einmal installieren (Chrome oder Edge am Computer):</b>
+    <ol>
+      <li>Die ZIP-Datei herunterladen und <b>entpacken</b> (Rechtsklick → „Alle extrahieren“). Es entsteht ein Ordner <code>chrome-erweiterung</code>.</li>
+      <li>In Chrome oben in die Adressleiste <code>chrome://extensions</code> eintippen (in Edge: <code>edge://extensions</code>).</li>
+      <li>Rechts oben den <b>Entwicklermodus</b> einschalten.</li>
+      <li>Auf <b>„Entpackte Erweiterung laden“</b> klicken und den entpackten Ordner <code>chrome-erweiterung</code> auswählen.</li>
+      <li>Das Spiel neu laden. Im Spiel steht im neuen Tab von Chrome jetzt „Erweiterung aktiv“.</li>
+    </ol>
+    <small>Den Ordner danach nicht löschen – Chrome lädt die Erweiterung jedes Mal aus diesem Ordner.</small>
+  </div>
+
+  <div class="box">
+    <b>Was die Erweiterung macht – und was nicht</b>
+    <ul>
+      <li>Sie entfernt bei Webseiten in Fenstern des Spiels die Kopfzeilen <code>X-Frame-Options</code> und <code>Content-Security-Policy</code>. Nur in Tabs mit dem Spiel; verlässt du das Spiel, ist sie für diesen Tab wieder aus.</li>
+      <li>Sie meldet dem Spiel Adresse und Titel der Seite, die im Spiel-Chrome offen ist – sonst nichts. Es wird nichts gespeichert und nichts verschickt.</li>
+      <li>Auf dem Handy/Tablet gibt es keine Erweiterungen – dort öffnet „↗ Im echten Chrome öffnen“ die Seite in einem echten Tab.</li>
+      <li>Anmelden (Google-Konto usw.) klappt in eingebetteten Seiten oft trotzdem nicht – das blockiert der Browser selbst.</li>
+    </ul>
+  </div>
+  <p><a href="labyrinth-htl.html" style="color:#ff9a4d">← zurück zum Spiel</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "HTL Labyrinth – Chrome im Spiel",
+  "version": "1.0",
+  "description": "Damit der Chrome am Schul-PC im HTL Labyrinth jede Webseite anzeigen kann. Wirkt nur in Tabs, in denen das Spiel offen ist.",
+  "permissions": ["declarativeNetRequest"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "hintergrund.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://brawlynic.github.io/htl-labyrinth/*", "http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["spiel.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["seite.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}
