@@ -335,6 +335,25 @@
   body.split .pcui .start { padding:1em 1.2em 0; } body.split .pcui .sf { margin:1em -1.2em 0; padding:.5em 1.4em; }
   body.split .pcui .ol-l { width:7.5em; } body.split .pcui .ol-m { width:10.5em; }
   .pcui .scr.night::after { content:""; position:absolute; inset:0; background:rgba(255,150,40,.16); pointer-events:none; z-index:50; }
+  .pcui .win.w-chrome .wt { background:#dee3ea; } .pcui .win.w-chrome .wb { flex-direction:column; } .pcui .w-chrome .wn { height:100%; display:flex; align-items:flex-end; padding-left:.4em; }
+  .pcui .ctabs { display:flex; align-items:flex-end; height:100%; gap:2px; min-width:0; overflow:hidden; flex:1; }
+  .pcui .ctab { display:inline-flex; gap:.5em; align-items:center; padding:0 .7em; height:calc(100% - .4em); border-radius:7px 7px 0 0; flex:0 1 13em; min-width:4em; color:#333; white-space:nowrap; overflow:hidden; box-sizing:border-box; }
+  .pcui .ctab.on { background:#fff; } .pcui .ctab:not(.on):hover { background:rgba(255,255,255,.5); } .pcui .ctab .ct2 { flex:1; overflow:hidden; text-overflow:ellipsis; } .pcui .ctab small { opacity:.6; padding:0 .25em; }
+  .pcui .ctabs .eplus { align-self:center; padding:0 .4em; }
+  .pcui .cbar { display:flex; align-items:center; gap:.8em; padding:.35em .8em; background:#fff; border-bottom:1px solid #e3e3e3; font-size:.9em; color:#444; flex:none; }
+  .pcui .cbar > span { padding:.1em .35em; border-radius:4px; } .pcui .cbar > span:hover { background:#eee; }
+  .pcui .omni { flex:1; display:flex; align-items:center; gap:.6em; background:#f1f3f4; border-radius:1.2em; padding:.32em 1em; min-width:0; } .pcui .omni:focus-within { background:#fff; box-shadow:0 0 0 2px #1a73e8; }
+  .pcui .omni input, .pcui .cnts input { flex:1; border:0; outline:0; background:none; font:inherit; color:#222; min-width:0; } .pcui .omni svg.appic, .pcui .cnts svg.appic { color:#666; }
+  .pcui .cinfo { display:flex; gap:.8em; align-items:center; padding:.35em 1em; background:#e8f0fe; color:#1f2937; font-size:.82em; border-bottom:1px solid #d2e3fc; flex:none; }
+  .pcui .cinfo .btn { margin:0; padding:.2em .9em; white-space:nowrap; } .pcui .cinfo > span:last-child { margin-left:auto; opacity:.6; }
+  .pcui .cntp { flex:1; background:#fff; display:flex; flex-direction:column; align-items:center; padding-top:3.2em; color:#202124; min-height:0; }
+  .pcui .cntl { font-size:4.2em; font-weight:500; letter-spacing:-.02em; font-family:"Product Sans", "Segoe UI", Arial, sans-serif; }
+  .pcui .cnts { width:min(34em, 86%); display:flex; gap:.8em; align-items:center; border:1px solid #dfe1e5; border-radius:2em; padding:.65em 1.3em; margin:1.1em 0 1.8em; box-shadow:0 1px 6px rgba(32,33,36,.15); }
+  .pcui .cntt { display:grid; grid-template-columns:repeat(6, 6.6em); gap:.5em; }
+  .pcui .cntt div { text-align:center; font-size:.8em; padding:.6em .2em; border-radius:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .pcui .cntt div:hover { background:#f1f3f4; }
+  .pcui .cntt i { display:flex; width:2.8em; height:2.8em; margin:0 auto .5em; border-radius:50%; background:#f1f3f4; align-items:center; justify-content:center; font-style:normal; font-weight:700; font-size:1.2em; }
+  .pcui .coff { flex:1; background:#fff; color:#5f6368; padding:3.5em 12%; font-size:.95em; } .pcui .coff h3 { color:#202124; font-weight:500; font-size:1.5em; margin:.5em 0 .4em; } .pcui .coff small { color:#999; }
+  body.split .pcui .cntt { grid-template-columns:repeat(3, 6.6em); } body.split .pcui .cbar > span:nth-last-child(-n+2), body.split .pcui .cinfo > span:nth-child(2) { display:none; }
   .pcui .hsw { position:absolute; z-index:7; display:none; background:#000; } .pcui .hsw iframe { width:100%; height:100%; border:0; display:block; }
   .pcui .ssr input { flex:1; background:none; border:0; outline:0; color:#fff; font:inherit; min-width:0; }
   .pcui .start.srch { padding-bottom:1.2em; } .pcui .sres { margin-top:.6em; min-height:13em; }
@@ -6723,11 +6742,17 @@ function pcEl(P) {
   });
   el.addEventListener('input', e => { if (!e.target.classList.contains('sq')) return; U.q = e.target.value; U.fi = 0; const r = U.scr.querySelector('.sres'); if (r) r.innerHTML = pcSearchRes(P); });
   el.addEventListener('keydown', e => {
+    if (e.target.classList && e.target.classList.contains('omnin')) {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); pcChGo(P, e.target.value); } else if (e.key === 'Escape') e.target.blur();
+      return;
+    }
     if (!e.target.classList || !e.target.classList.contains('sq')) return;
     e.stopPropagation();
     if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); pcBack(P); }
     else if (e.key === 'Enter') { e.preventDefault(); const r = U.scr.querySelector('.sres [data-a]'); if (r) pcAct(P, r.dataset.a, r.dataset.v); }
   });
+  el.addEventListener('focusin', e => { if (e.target.classList && e.target.classList.contains('omnin')) e.target.select(); });
   // Rechtsklick auf den Desktop: Kontextmenü
   el.addEventListener('contextmenu', e => {
     e.preventDefault();
@@ -6791,8 +6816,9 @@ const WIN_WALL = (() => {
     + [-72, -36, 0, 36, 72].map((a, i) => pet(a, 1.32, i % 2 ? 'wp2' : 'wp1', .93)).join('') + [-52, -18, 18, 52].map(a => pet(a, 1.02, 'wp3', .72)).join('') + pet(0, .66, 'wp3', .9) + '</g></svg>';
 })();
 const ICO_HORROR = svgI('<rect x="2" y="2" width="20" height="20" rx="4" fill="#120406"/><text x="12" y="14.6" text-anchor="middle" font-size="8" font-weight="900" fill="#e01b24" font-family="Impact,Arial Black,sans-serif">HTL</text><path d="M6.5 15.5v2.6M9.6 15.5v4M14.2 15.5v2M17.4 15.5v3.2" stroke="#e01b24" stroke-width="1.3" stroke-linecap="round"/>');
-const PC_APPS = { explorer: [ICO_EXPL, 'Datei-Explorer'], edge: [ICO_EDGE, 'Microsoft Edge'], outlook: [LOGO_OUTLOOK, 'Outlook'], game: ['🦠', 'Virenjagd'], inventor: [LOGO_INVENTOR, 'Inventor'], horror: [ICO_HORROR, 'HTL Horror Simulator'] };   // horror: nur über die Suche
-const DESK_ICONS = ['bin', 'edge', 'outlook', 'game', 'inventor'], TB_APPS = ['explorer', 'edge', 'outlook', 'game', 'inventor'];
+const ICO_CHROME = svgI('<path d="M12 12L3.34 7A10 10 0 0 1 20.66 7z" fill="#db4437"/><path d="M12 12L20.66 7A10 10 0 0 1 12 22z" fill="#f4c20d"/><path d="M12 12L12 22A10 10 0 0 1 3.34 7z" fill="#0f9d58"/><circle cx="12" cy="12" r="4.7" fill="#fff"/><circle cx="12" cy="12" r="3.7" fill="#1a73e8"/>');
+const PC_APPS = { chrome: [ICO_CHROME, 'Google Chrome'], explorer: [ICO_EXPL, 'Datei-Explorer'], edge: [ICO_EDGE, 'Microsoft Edge'], outlook: [LOGO_OUTLOOK, 'Outlook'], game: ['🦠', 'Virenjagd'], inventor: [LOGO_INVENTOR, 'Inventor'], horror: [ICO_HORROR, 'HTL Horror Simulator'] };   // horror: nur über die Suche
+const DESK_ICONS = ['bin', 'chrome', 'edge', 'outlook', 'game', 'inventor'], TB_APPS = ['explorer', 'chrome', 'edge', 'outlook', 'game', 'inventor'];
 const START_DECO = [['Word', tileI('W', '#185abd')], ['Excel', tileI('X', '#107c41')], ['PowerPoint', tileI('P', '#c43e1c')], ['OneNote', tileI('N', '#7719aa')], ['Teams', tileI('T', '#5059c9')],
   ['Microsoft Store', '🛍️'], ['Einstellungen', '⚙️'], ['Rechner', '🧮'], ['Editor', '📝'], ['Paint', '🎨'], ['Fotos', '🖼️'], ['Uhr', '⏰'], ['Snipping Tool', '✂️']];
 const START_REC = [['Schraube_final_FINAL2.ipt', 'Vor 2 Std.'], ['Hausübung_Mathe_v3_wirklich_final.docx', 'Gestern um 23:58'], ['Stundenplan_3BHEL.pdf', 'Montag'], ['Ausreden_Hausübung.txt', 'Vor 3 Tagen']];
@@ -6847,6 +6873,7 @@ function pcRender(P) {
   U.scr.innerHTML = h;
   if (st.app === 'game' && st.scr === 'desk' && !U.min) { const box = U.scr.querySelector('.mg'); if (box) { box.prepend(U.cv); mgLobbyHtml(P, box); } }
   if (st.app === 'inventor' && U.inv && !U.min) pcInvDraw(P);
+  if (U.cfocus && st.app === 'chrome') { U.cfocus = false; const o = U.scr.querySelector('.omnin'); if (o && !(P.kb && !P.kb.mouse)) o.focus({ preventScroll: true }); }
   const sq = U.scr.querySelector('.sq'); if (sq && !(P.kb && !P.kb.mouse)) { sq.focus({ preventScroll: true }); const n = sq.value.length; sq.setSelectionRange(n, n); }
   pcFocus(P); pcHsSync(P);
 }
@@ -6858,9 +6885,10 @@ function pcWindow(P, st) {
   else if (st.app === 'inventor') { body = `<div style="flex:1;position:relative;background:#2b2b2b"></div>`; title = 'Autodesk Inventor Professional 2027' + (hung ? ' (Keine Rückmeldung)' : ''); }
   else if (st.app === 'edge') { const S = U.web != null && st.conn && WLAN.on ? EDGE_SITES[U.web] : null; body = pcEdge(P, st); tab = [S ? tileI(S[2], S[3]) : ICO_EDGE, S ? S[0] : 'Neuer Tab']; }
   else if (st.app === 'horror') body = '<div class="hsph" style="flex:1;background:#000"></div>';
+  else if (st.app === 'chrome') body = pcChrome(P, st);
   else if (st.app === 'explorer') { body = pcExplorer(P, st); const E = EXF[U.exf || 'home']; tab = [E[1], E[0]]; }
-  const wn = tab ? `<span class="etab"><span class="ni">${tab[0]}</span>${tab[1]}<small>✕</small></span><span class="eplus">+</span>` : title;
-  return `<div class="win w-${st.app} ${U.max ? 'max' : ''} ${hung ? 'hung' : ''}"><div class="wt">${tab ? '' : `<span class="wi">${ic}</span>`}<span class="wn">${wn}</span>`
+  const wn = st.app === 'chrome' ? pcChTabs(U) : tab ? `<span class="etab"><span class="ni">${tab[0]}</span>${tab[1]}<small>✕</small></span><span class="eplus">+</span>` : title;
+  return `<div class="win w-${st.app} ${U.max ? 'max' : ''} ${hung ? 'hung' : ''}"><div class="wt">${tab || st.app === 'chrome' ? '' : `<span class="wi">${ic}</span>`}<span class="wn">${wn}</span>`
     + `<div class="wbtn" data-a="min">${W_MIN}</div><div class="wbtn" data-a="max">${U.max ? W_RES : W_MAX}</div><div class="wbtn x" data-a="close">${W_X}</div></div><div class="wb">${body}</div></div>`;
 }
 function pcQs(P, st) {
@@ -7036,24 +7064,100 @@ function pcSearchRes(P) {
   return `<div class="sh2">Höchste Übereinstimmung</div><div class="sbest" data-a="${b[2]}" data-v="${b[3]}"><i>${b[1]}</i><div><b>${b[0]}</b><small>${b[4]}</small></div><span class="sgo">Öffnen</span></div>`
     + (rest.length ? '<div class="sh2">Weitere Ergebnisse</div>' + rest.slice(0, 5).map(r => `<div class="sli" data-a="${r[2]}" data-v="${r[3]}"><i>${r[1]}</i><div>${r[0]}<small>${r[4]}</small></div></div>`).join('') : '');
 }
-// Das Spiel im Spiel: gleiche Seite (normal / Analyse / Touch) in einem iframe, das neben dem Bildschirm-Inhalt liegt,
-// damit es beim Neuzeichnen der Oberfläche nicht neu geladen wird.
-function pcHsOpen(P) {
-  const U = P.pcUI; if (!U) return; pcHsKill(P);
-  const w = document.createElement('div'); w.className = 'hsw';
-  const f = document.createElement('iframe'); f.src = location.href.split('#')[0]; f.title = 'HTL Horror Simulator';
-  f.setAttribute('allow', 'fullscreen; autoplay; pointer-lock');
-  w.appendChild(f); U.bezel.appendChild(w); U.hs = w;
+// Eingebettete Seiten (Horror Simulator & Chrome-Tabs): je ein iframe neben dem Bildschirm-Inhalt,
+// damit es beim Neuzeichnen der Oberfläche nicht neu geladen wird. Versteckte Tabs laufen weiter (wie im echten Browser).
+function pcFrSet(P, key, src, web) {
+  const U = P.pcUI; U.fr = U.fr || {};
+  let R = U.fr[key];
+  if (!R) {
+    const w = document.createElement('div'); w.className = 'hsw';
+    const f = document.createElement('iframe');
+    f.setAttribute('allow', 'fullscreen; autoplay; encrypted-media; picture-in-picture; clipboard-write');
+    if (web) { f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-modals allow-downloads'); f.style.background = '#fff'; }
+    w.appendChild(f); U.bezel.appendChild(w); R = U.fr[key] = { w, f, src: '' };
+  }
+  if (src && R.src !== src) { R.src = src; R.f.src = src; }
+  return R;
 }
-function pcHsKill(P) { const U = P.pcUI; if (U && U.hs) { U.hs.remove(); U.hs = null; } }
+function pcHsKill(P, keep) { const U = P.pcUI; if (!U || !U.fr) return; for (const k of Object.keys(U.fr)) if (!keep || !keep.has(k)) { U.fr[k].w.remove(); delete U.fr[k]; } }
 function pcHsSync(P) {
-  const U = P.pcUI; if (!U) return; const st = pcSt(P);
-  if (st.app !== 'horror') { pcHsKill(P); return; }
-  if (!U.hs) pcHsOpen(P);
-  const ph = st.scr === 'desk' && !U.min && U.scr.querySelector('.hsph');
-  if (!ph) { U.hs.style.display = 'none'; return; }
-  const a = ph.getBoundingClientRect(), b = U.bezel.getBoundingClientRect(), s = U.hs.style;
-  s.display = 'block'; s.left = (a.left - b.left - U.bezel.clientLeft) + 'px'; s.top = (a.top - b.top - U.bezel.clientTop) + 'px'; s.width = a.width + 'px'; s.height = a.height + 'px';
+  const U = P.pcUI; if (!U) return; const st = pcSt(P), keep = new Set(); let vis = null;
+  if (st.app === 'horror') { keep.add('horror'); pcFrSet(P, 'horror', location.href.split('#')[0]); vis = 'horror'; }
+  else if (st.app === 'chrome' && U.ctabs) {
+    const on = !!(st.conn && WLAN.on);
+    if (on !== U.cOn && U.scr.querySelector('.w-chrome')) { pcRender(P); return; }   // WLAN hat sich geändert
+    if (on) for (const t of U.ctabs) if (t.url) { keep.add('c' + t.id); pcFrSet(P, 'c' + t.id, t.url, true); }
+    const T = pcChT(U); if (on && T && T.url) vis = 'c' + T.id;
+  }
+  pcHsKill(P, keep);
+  const ph = vis && st.scr === 'desk' && !U.min && U.scr.querySelector('.hsph');
+  for (const [k, R] of Object.entries(U.fr || {})) {
+    if (k !== vis || !ph) { R.w.style.display = 'none'; continue; }
+    const a = ph.getBoundingClientRect(), b = U.bezel.getBoundingClientRect(), s = R.w.style;
+    s.display = 'block'; s.left = (a.left - b.left - U.bezel.clientLeft) + 'px'; s.top = (a.top - b.top - U.bezel.clientTop) + 'px'; s.width = a.width + 'px'; s.height = a.height + 'px';
+  }
+}
+// ---- Google Chrome: echte Webseiten im Fenster ----
+const CH_TILES = [['Google', 'https://www.google.com/', 'G', '#4285f4'], ['Wikipedia', 'https://de.wikipedia.org/', 'W', '#202124'], ['Wetter', 'wetter eisenstadt', '⛅', '#f29900'],
+  ['Karte', 'https://www.openstreetmap.org/export/embed.html?bbox=16.49%2C47.83%2C16.56%2C47.86&layer=mapnik', '🗺️', '#188038'], ['Internet Archive', 'https://archive.org/', 'A', '#555'], ['HTL Eisenstadt', 'https://www.htleisenstadt.at/', 'H', '#c5221f']];
+const pcChT = U => U.ctabs && U.ctabs[U.cti];
+function pcChNew(U) { U.ctabs = U.ctabs || []; U.cid = (U.cid || 0) + 1; U.ctabs.push({ id: U.cid, url: '', hist: [], hi: -1 }); U.cti = U.ctabs.length - 1; U.cfocus = true; }
+// Eingabe → Adresse (Suchbegriffe → Google; YouTube-Videos → einbettbarer Player; nur http/https)
+function pcChUrl(t) {
+  t = t.trim(); if (!t) return '';
+  const search = 'https://www.google.com/search?igu=1&q=' + encodeURIComponent(t);
+  let u;
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(t)) u = t;
+  else if (!/\s/.test(t) && (/^[^\s/]+\.[a-z]{2,}(?::\d+)?(?:[/?#]|$)/i.test(t) || /^localhost(?::\d+)?(?:[/?#]|$)/i.test(t))) u = 'https://' + t;
+  else return search;
+  let x; try { x = new URL(u); } catch (e) { return search; }
+  if (x.protocol !== 'https:' && x.protocol !== 'http:') return '';
+  const h = x.hostname.replace(/^(www|m)\./, '');
+  if (h === 'youtube.com' && x.pathname === '/watch' && x.searchParams.get('v')) return 'https://www.youtube.com/embed/' + encodeURIComponent(x.searchParams.get('v')) + '?autoplay=1';
+  if (h === 'youtu.be' && x.pathname.length > 1) return 'https://www.youtube.com/embed/' + encodeURIComponent(x.pathname.slice(1)) + '?autoplay=1';
+  if (/^google\.[a-z.]+$/.test(h) && (x.pathname === '/' || x.pathname === '/search' || x.pathname === '/webhp')) { if (x.pathname === '/') x.pathname = '/webhp'; x.searchParams.set('igu', '1'); }
+  return x.href;
+}
+// Anzeige ohne den Einbett-Trick (igu=1); real = Adresse für den echten Browser
+function pcChShow(url, real) {
+  let x; try { x = new URL(url); } catch (e) { return url; }
+  if (/(^|\.)google\.[a-z.]+$/.test(x.hostname)) { x.searchParams.delete('igu'); if (x.pathname === '/webhp') x.pathname = '/'; }
+  if (real) return x.href;
+  return x.href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+}
+const pcChOk = url => { try { const x = new URL(url), h = x.hostname; return /(^|\.)(google\.[a-z.]+|wikipedia\.org|wikimedia\.org|wiktionary\.org|openstreetmap\.org|archive\.org|example\.com|bing\.com|htleisenstadt\.at)$/.test(h) || (/(^|\.)youtube\.com$/.test(h) && x.pathname.startsWith('/embed/')); } catch (e) { return false; } };
+function pcChTitle(t) {
+  if (!t.url) return 'Neuer Tab';
+  try {
+    const x = new URL(t.url), h = x.hostname.replace(/^www\./, '');
+    if (/^google\./.test(h)) return x.searchParams.get('q') ? x.searchParams.get('q') + ' – Google Suche' : 'Google';
+    if (x.pathname.startsWith('/embed/') && /youtube/.test(h)) return 'YouTube';
+    return h;
+  } catch (e) { return t.url; }
+}
+function pcChFav(t) {
+  if (!t.url) return ICO_CHROME;
+  try { const h = new URL(t.url).hostname; return `<img src="https://www.google.com/s2/favicons?sz=32&domain=${encodeURIComponent(h)}" width="16" height="16" alt="" style="flex:none">`; } catch (e) { return '🌐'; }
+}
+function pcChTabs(U) {
+  return `<span class="ctabs">${(U.ctabs || []).map((t, i) => `<span class="ctab ${i === U.cti ? 'on' : ''}" data-a="ctab" data-v="${i}">${pcChFav(t)}<span class="ct2">${pcEsc(pcChTitle(t))}</span><small data-a="ctabx" data-v="${i}">✕</small></span>`).join('')}<span class="eplus" data-a="cnew">+</span></span>`;
+}
+function pcChrome(P, st) {
+  const U = P.pcUI, T = pcChT(U), on = st.conn && WLAN.on;
+  U.cOn = !!on;
+  let h = `<div class="cbar"><span data-a="cback">←</span><span data-a="cfwd">→</span><span data-a="creload">↻</span><div class="omni">${T && T.url ? '🔒' : ICO_SEARCH}<input class="omnin" value="${pcEsc(T && T.url ? pcChShow(T.url) : '')}" placeholder="Mit Google suchen oder URL eingeben" autocomplete="off" spellcheck="false" enterkeyhint="go"></div><span data-a="creal" title="Im echten Browser öffnen">↗</span><span>☆</span><span>⋮</span></div>`;
+  if (!on) return h + '<div class="coff"><div style="font-size:3em">🦖</div><h3>Keine Internetverbindung</h3>Versuche Folgendes:<ul><li>Mit dem WLAN HTL_Schüler verbinden (unten rechts in der Taskleiste)</li><li>Netzwerkkabel, Modem und Router überprüfen</li></ul><small>ERR_INTERNET_DISCONNECTED</small></div>';
+  if (!T || !T.url) return h + `<div class="cntp"><div class="cntl"><span style="color:#4285f4">G</span><span style="color:#ea4335">o</span><span style="color:#fbbc05">o</span><span style="color:#4285f4">g</span><span style="color:#34a853">l</span><span style="color:#ea4335">e</span></div>`
+    + `<div class="cnts">${ICO_SEARCH}<input class="omnin" placeholder="Mit Google suchen oder URL eingeben" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>`
+    + `<div class="cntt">${CH_TILES.map(([n, u, l, c]) => `<div data-a="cgo" data-v="${pcEsc(u)}"><i style="color:${c}">${l}</i>${n}</div>`).join('')}</div></div>`;
+  if (!T.infoX && !pcChOk(T.url)) { let host = T.url; try { host = new URL(T.url).hostname; } catch (e) {} h += `<div class="cinfo">ℹ️ <span>Bleibt die Seite weiß? <b>${pcEsc(host)}</b> erlaubt keine Anzeige in anderen Seiten.</span><span class="btn" data-a="creal">↗ Im echten Chrome öffnen</span><span data-a="cinfox">✕</span></div>`; }
+  return h + '<div class="hsph" style="flex:1;background:#fff"></div>';
+}
+function pcChGo(P, text) {
+  const U = P.pcUI, url = pcChUrl(String(text || '')); if (!url || !U.ctabs) return;
+  const T = pcChT(U); T.hist = T.hist.slice(0, T.hi + 1); T.hist.push(url); T.hi = T.hist.length - 1; T.url = url; T.infoX = false;
+  const R = U.fr && U.fr['c' + T.id]; if (R) { R.src = url; R.f.src = url; }
+  click(); pcRender(P);
 }
 // ---- Aktionen & Tastatur ----
 function pcAct(P, a, v, kb) {
@@ -7080,9 +7184,10 @@ function pcAct(P, a, v, kb) {
       if (st.app === v) { U.min = !U.min; click(); break; }
       if (st.app === 'game') mgCloseApp(P);
       if (st.app === 'horror') pcHsKill(P);
-      st.app = v; U.min = false; U.max = v === 'game' || v === 'horror'; U.comp = null; U.sel = 0; U.folder = 'in'; U.web = null; U.exf = U.exfNext || 'home'; U.exfNext = null;
+      st.app = v; U.min = false; U.max = v === 'game' || v === 'horror' || v === 'chrome'; U.comp = null; U.sel = 0; U.folder = 'in'; U.web = null; U.exf = U.exfNext || 'home'; U.exfNext = null;
       if (v === 'inventor') pcInvStart(P);
       if (v === 'game') mgOpenApp(P);
+      if (v === 'chrome') { if (!U.ctabs || !U.ctabs.length) { U.ctabs = []; pcChNew(U); } U.cfocus = true; }
       click(); break;
     case 'ico': {
       U.fly = null;
@@ -7091,10 +7196,19 @@ function pcAct(P, a, v, kb) {
       if (st.app === app) { U.min = false; if (v === 'bin') U.exf = 'bin'; break; }
       U.exfNext = v === 'bin' ? 'bin' : null; pcAct(P, 'open', app); return;
     }
-    case 'close': if (st.app === 'inventor' && U.inv && U.inv.t > 2.4) return; if (st.app === 'horror') pcHsKill(P); if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; U.min = U.max = false; click(); break;
+    case 'close': if (st.app === 'inventor' && U.inv && U.inv.t > 2.4) return; U.ctabs = null; if (st.app === 'horror') pcHsKill(P); if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; U.min = U.max = false; click(); break;
     case 'min': U.min = true; break;
     case 'max': U.max = !U.max; break;
     case 'start': U.fly = U.fly === 'start' ? null : 'start'; U.pwr = false; break;
+    case 'cgo': pcChGo(P, v); return;
+    case 'cback': { const T = pcChT(U); if (T && T.hi >= 0) { T.hi--; T.url = T.hist[T.hi] || ''; T.infoX = false; } break; }
+    case 'cfwd': { const T = pcChT(U); if (T && T.hi < T.hist.length - 1) { T.hi++; T.url = T.hist[T.hi]; T.infoX = false; } break; }
+    case 'creload': { const T = pcChT(U), R = T && U.fr && U.fr['c' + T.id]; if (R) R.f.src = T.url; break; }
+    case 'creal': { const T = pcChT(U); window.open(T && T.url ? pcChShow(T.url, true) : 'https://www.google.com/', '_blank', 'noopener'); break; }
+    case 'cinfox': { const T = pcChT(U); if (T) T.infoX = true; break; }
+    case 'ctab': U.cti = +v; break;
+    case 'cnew': pcChNew(U); break;
+    case 'ctabx': { const i = +v; if (!U.ctabs) break; U.ctabs.splice(i, 1); if (!U.ctabs.length) { st.app = null; U.ctabs = null; U.max = false; break; } if (i < U.cti) U.cti--; U.cti = Math.min(U.cti, U.ctabs.length - 1); break; }
     case 'search': U.fly = U.fly === 'search' ? null : 'search'; U.q = ''; U.fi = 0; U.pwr = false; break;
     case 'qs': U.fly = U.fly === 'qs' || U.fly === 'wifi' ? null : 'qs'; break;
     case 'wifi': U.fly = U.fly === 'wifi' ? null : 'wifi'; U.msg = ''; break;
@@ -7109,7 +7223,7 @@ function pcAct(P, a, v, kb) {
     case 'exf': U.exf = v; break;
     case 'exfile': U.fly = null; pcFile(P, String(v)); if (pcSt(P).app === 'inventor' && U.inv) return; break;
     case 'web': U.web = v === 'home' ? null : +v; click(); break;
-    case 'lockpc': if (st.app === 'game') mgCloseApp(P); pcHsKill(P); st.scr = 'lock'; st.app = null; U.fly = null; U.pwr = false; U.min = U.max = false; break;
+    case 'lockpc': U.ctabs = null; if (st.app === 'game') mgCloseApp(P); pcHsKill(P); st.scr = 'lock'; st.app = null; U.fly = null; U.pwr = false; U.min = U.max = false; break;
     case 'net': {
       const i = +v; U.msg = '';
       if (i === 0) {
