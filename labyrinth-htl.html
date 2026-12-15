@@ -4754,12 +4754,18 @@ const PTASKS = [
   { id: 'vend3',  icon: '🥤', name: 'An 3 verschiedenen Automaten etwas kaufen', short: 'An 3 Automaten kaufen' },
   { id: 'rucksack', icon: '🎒', name: 'Aus einer Klasse einen offenen Rucksack klauen', short: 'Rucksack klauen (Klasse)' },
   { id: 'pcgame', icon: '🦠', name: 'Am Schul-PC im PC-Raum (EG) eine Runde Virenjagd gewinnen', short: 'Virenjagd gewinnen (PC-Raum, EG)' },
+  // Team-Aufgaben: nur im Mehrspielermodus (gemeinsam), allein nicht zu schaffen
+  { id: 'treff',  icon: '📸', coop: true, name: 'Klassenfoto: Alle Spieler gleichzeitig 5 Sekunden lang in der Aula', short: 'Klassenfoto: alle zusammen in die Aula 🤝' },
+  { id: 'virus2', icon: '🦠', coop: true, name: 'An den beiden Schul-PCs im PC-Raum (EG) zu zweit eine Runde Virenjagd gewinnen', short: 'Virenjagd zu zweit gewinnen (PC-Raum, EG) 🤝' },
+  { id: 'ablenk', icon: '🎭', coop: true, name: 'Ablenkungsmanöver: Der Direktor jagt einen von euch, während ein anderer 5 Sekunden in der Direktion ist', short: 'Ablenkung: Direktor jagt einen, ein anderer in die Direktion 🤝' },
+  { id: 'alarm',  icon: '🚨', coop: true, name: 'Die zwei Feuermelder (EG und 1. Stock) höchstens 3 Sekunden nacheinander drücken – dann sind die Lehrer abgelenkt', short: 'Feuermelder EG + 1. St. gleichzeitig drücken 🤝' },
   { id: 'hangar', icon: '🛩️', name: 'Den Rasenmähroboter des Schulwarts bis in den Hangar zum Flugzeug bringen', short: 'Mäher in den Hangar bringen (Keller → EG)' },
 ];
 const TASK_N = 5;
 // Schwierigkeit: schwer = Lehrer-Radar, Rasenmähroboter · mittel = Roboter, Maus · alles andere leicht
 // sehr sehr schwer (nur im Mehrspielermodus, gemeinsam) = Mäher bis in den Hangar
-const TASK_LEVEL = { radar: 'schwer', maeher: 'schwer', robo: 'mittel', maus: 'mittel', pcgame: 'mittel', hangar: 'extrem' };
+const TASK_LEVEL = { radar: 'schwer', maeher: 'schwer', robo: 'mittel', maus: 'mittel', pcgame: 'mittel', hangar: 'extrem', virus2: 'mittel', ablenk: 'schwer', alarm: 'schwer' };
+const isCoop = id => !!(taskDef(id) || {}).coop;
 const taskLevel = id => TASK_LEVEL[id] || 'leicht';
 const taskDef = id => PTASKS.find(t => t.id === id);
 // Mehrspieler (Splitscreen, online): 4 gemeinsame Aufgaben (leicht, mittel, schwer, sehr sehr schwer) – wer eine erledigt,
@@ -4769,7 +4775,11 @@ function sharedTasks() {
   if (!multiTasks()) return [];
   if (sharedTasks.seed === levelSeed && sharedTasks.ids) return sharedTasks.ids;
   const r = seeded((levelSeed | 0) ^ 0x5eed);
-  const one = (lvl, not) => { const a = PTASKS.map(t => t.id).filter(id => taskLevel(id) === lvl && !(not || []).includes(id)); return a[(r() * a.length) | 0]; };
+  // je Stufe meistens (60 %) eine Team-Aufgabe, wenn es eine gibt
+  const one = (lvl, not) => {
+    const a = PTASKS.map(t => t.id).filter(id => taskLevel(id) === lvl && !(not || []).includes(id)), co = a.filter(isCoop), so = a.filter(id => !isCoop(id));
+    const pool = co.length && (r() < .6 || !so.length) ? co : so; return pool[(r() * pool.length) | 0];
+  };
   sharedTasks.seed = levelSeed;
   return (sharedTasks.ids = [one('leicht'), one('mittel'), one('schwer', ['maeher']), one('extrem')]);   // Mäher klauen steckt schon in „Mäher in den Hangar“
 }
@@ -4780,10 +4790,10 @@ function tasksFor(P) {
   if (P.taskSeed === levelSeed && P.taskMode === tm && P.ptasks) return P.ptasks;
   let h = levelSeed | 0; for (const ch of keyOf(P)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
   const r = seeded(h), ids = PTASKS.map(t => t.id);
-  const pickN = (lvl, n) => { const a = ids.filter(id => taskLevel(id) === lvl); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+  const pickN = (lvl, n) => { const a = ids.filter(id => taskLevel(id) === lvl && !isCoop(id)); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
   if (tm === 'm') {
     // eigene mittlere: nicht die gemeinsame; verschiedene Spieler bekommen der Reihe nach verschiedene
-    const sh = sharedTasks(), pool = ids.filter(id => taskLevel(id) === 'mittel' && !sh.includes(id));
+    const sh = sharedTasks(), pool = ids.filter(id => taskLevel(id) === 'mittel' && !sh.includes(id) && !isCoop(id) && !(id === 'pcgame' && sh.includes('virus2')));
     P.ptasks = [...sh, pool[(((levelSeed >>> 3) + (P.idx | 0)) % pool.length + pool.length) % pool.length]];
   } else P.ptasks = [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)];
   P.taskSeed = levelSeed; P.taskMode = tm; if (!P.pdone) P.pdone = [];
@@ -4833,6 +4843,11 @@ function taskEffect(P, id, extra) {
   }
   if (id === 'tafel') huntBy('glatze', P, 60, 'Sooo … wer hat da an meine Tafel geschrieben?!');
   if (id === 'heiz') huntBy('wart', P, 120, 'Wer hat an meiner Heizung gedreht?!');
+  if (id === 'alarm') {   // Feueralarm: die Lehrer sind 25 Sekunden lang abgelenkt
+    for (const T of teachers) { T.ignoreT = Math.max(T.ignoreT || 0, 25); if (T.state === 'chase' || T.state === 'search') { T.state = 'patrol'; T.path = null; T.goal = null; } }
+    for (let i = 0; i < 6; i++) setTimeout(() => tones([988, 784], .18, 'square', .06), i * 450);
+    for (const Q of local()) if (Q.hud) withP(Q, () => toast('🚨 FEUERALARM! Die Lehrer sind 25 Sekunden lang abgelenkt!'));
+  }
 }
 // Alarm: der Lehrer läuft zur Stelle (Roboter / Maus), sucht dort, bleibt dann eine Weile in der Gegend –
 // schneller und mit weiterem Blick (nicht durch Wände). Wer ihm entkommt, ist ihn los.
@@ -5029,6 +5044,7 @@ function setupTaskProps() {
     TPROPS.heiz = { f: -1, x: x + inX * .8, z: z + inZ * .8, wheel };
     break outer;
   }
+  buildMelders();
   ROBOT = null;
   const F0 = Fl[0], rob = F0.rooms.find(r => r.kind === 'robotik' && r.cells.length);
   if (rob) {
@@ -5088,7 +5104,65 @@ function updateRobot(dt, inp) {
   yaw += angDiff(yaw, want) * Math.min(1, dt * 4);
   pitch += (-Math.atan2(EYE - .3, Math.hypot(dx, dz) || 1) - pitch) * Math.min(1, dt * 4);
 }
+/* ---- Team-Aufgaben (Mehrspieler) ---- */
+const COOP = { treffT: 0, ablenkT: 0, fm: [] , fmT: {}, fmBy: {} };
+const inAula = P => { const F = Fl[P.f], k = F ? cellAt(P.px, P.pz) : -1; return k >= 0 && F.type[k] === HALL && F.hall[k] === 'aula' && !(F.mensa && F.mensa.has(k)); };
+const direktionRoom = () => { const RD = TROOM.direktor; return RD ? roomOf(Fl[RD.f], cellAt(RD.x, RD.z)) : null; };
+function updateCoop(dt) {
+  if (mode === 'single' || mode === 'guest' || state !== 'play') return;   // der Host (bzw. Splitscreen) entscheidet
+  const ps = taskPlayers().filter(P => P.active);
+  // Klassenfoto: alle gleichzeitig in der Aula
+  if (ps.length >= 2 && ps.some(P => hasOpenTask(P, 'treff'))) {
+    if (ps.every(inAula)) {
+      if (COOP.treffT === 0) for (const Q of local()) if (Q.hud) withP(Q, () => toast('📸 Alle in der Aula – 5 Sekunden zusammenbleiben …'));
+      COOP.treffT += dt;
+      if (COOP.treffT >= 5) { COOP.treffT = 0; tones([1568, 1568], .05, 'square', .08); completeTask(ps[0], 'treff'); }
+    } else COOP.treffT = 0;
+  }
+  // Ablenkung: Direktor jagt jemanden, ein anderer ist in der Direktion
+  const DR = ps.some(P => hasOpenTask(P, 'ablenk')) ? direktionRoom() : null, D = DR && teachers.find(t => t.type === 'direktor');
+  if (D) {
+    const B = ps.find(P => P !== D.lastTarget && P.f === TROOM.direktor.f && roomOf(Fl[P.f], cellAt(P.px, P.pz)) === DR);
+    if (B && D.state === 'chase' && D.lastTarget && D.lastTarget !== B && ps.includes(D.lastTarget)) {
+      if (COOP.ablenkT === 0 && B.hud) withP(B, () => toast('🎭 Der Direktor ist abgelenkt – 5 Sekunden in der Direktion bleiben!'));
+      COOP.ablenkT += dt; if (COOP.ablenkT >= 5) { COOP.ablenkT = 0; completeTask(B, 'ablenk'); }
+    } else COOP.ablenkT = Math.max(0, COOP.ablenkT - dt * .5);
+  }
+}
+// Feuermelder: einer im EG, einer im 1. Stock – beide höchstens 3 Sekunden nacheinander drücken
+function buildMelders() {
+  COOP.fm = []; COOP.fmT = {}; COOP.fmBy = {};
+  for (const f of [0, 1]) {
+    const F = Fl[f]; if (!F) continue;
+    const cand = [];
+    for (let k = 0; k < N; k++) if (F.type[k] === COR) for (let d = 0; d < 4; d++) {
+      if (getE(F, k, d) !== WALL) continue;
+      const [mx, mz] = edgeMid(k, d), inX = -DI[d], inZ = -DJ[d], x = mx + inX * (TW / 2 + .04), z = mz + inZ * (TW / 2 + .04);
+      if (blockedAt(F, x + inX * .7, z + inZ * .7, .35)) continue;
+      cand.push([x, z, inX, inZ]);
+    }
+    if (!cand.length) continue;
+    const [x, z, inX, inZ] = cand[(seeded((levelSeed | 0) ^ (f + 1) * 977)() * cand.length) | 0];
+    const g = new THREE.Group(); g.position.set(x, 1.4, z); g.rotation.y = Math.atan2(inX, inZ); F.group.add(g);
+    mesh(BOX, new THREE.MeshStandardMaterial({ color: 0xd01818, roughness: .45 }), 0, 0, .04, .26, .3, .08, g);
+    mesh(BOX, new THREE.MeshStandardMaterial({ color: 0xf4f4f0, roughness: .3 }), 0, .02, .085, .16, .16, .01, g);
+    const lamp = mesh(SPH, new THREE.MeshBasicMaterial({ color: 0x551010 }), 0, .2, .06, .05, .05, .05, g);
+    COOP.fm.push({ f, x: x + inX * .55, z: z + inZ * .55, lamp });
+  }
+}
+function nearMelder() { if (hidden || !hasOpenTask(ME, 'alarm')) return null; return COOP.fm.find(m => m.f === cur.f && Math.hypot(m.x - px, m.z - pz) < 1.5) || null; }
+function pressMelder(P, m) {
+  tones([880, 660], .08, 'square', .07); m.lamp.material.color.setHex(0xff2020); setTimeout(() => m.lamp.material.color.setHex(0x551010), 3000);
+  if (P.hud) withP(P, () => toast('🚨 Feuermelder gedrückt! Jetzt muss ein anderer innerhalb von 3 Sekunden den zweiten drücken.'));
+  if (mode === 'guest') netSend({ t: 'fm', f: m.f }); else fmPressed(P, m.f);
+}
+function fmPressed(S, f) {
+  const now = performance.now() / 1000, o = f === 0 ? 1 : 0;
+  COOP.fmT[f] = now; COOP.fmBy[f] = keyOf(S);
+  if (COOP.fmT[o] && now - COOP.fmT[o] <= 3 && COOP.fmBy[o] !== keyOf(S) && hasOpenTask(S, 'alarm')) completeTask(S, 'alarm');
+}
 function updateTaskWorld(dt) {
+  updateCoop(dt);
   for (const P of local()) if (P.radar && hasOpenTask(P, 'radar')) completeTask(P, 'radar');
   // Roboter steht nach einem Crash nach ein paar Sekunden wieder bereit
   if (ROBOT && ROBOT.crashT > 0) { ROBOT.crashT -= dt; if (ROBOT.crashT <= 0) { ROBOT.x = ROBOT.x0; ROBOT.z = ROBOT.z0; ROBOT.dir = 0; ROBOT.obj.rotation.set(0, 0, 0); ROBOT.obj.position.set(ROBOT.x, 0, ROBOT.z); } }
@@ -5117,6 +5191,10 @@ function taskSpots(P, id) {
   if (id === 'hangar') return MOWER.holder === P && ESC.plane ? one(ESC.plane) : one(taskSpot('maeher'));
   if (id === 'buch' || id === 'tafel' || id === 'heiz') return one(TPROPS[id]);
   if (id === 'pcgame') return PCS.slice(0, 1).map(s => ({ f: 0, x: s.x, z: s.z }));
+  if (id === 'virus2') return PCS.map(s => ({ f: 0, x: s.x, z: s.z }));
+  if (id === 'alarm') return COOP.fm.map(m => ({ f: m.f, x: m.x, z: m.z }));
+  if (id === 'ablenk') return one(TPROPS.buch);
+  if (id === 'treff') { const F = Fl[0]; for (let k = 0; k < N; k++) if (F.type[k] === HALL && F.hall[k] === 'aula' && !(F.mensa && F.mensa.has(k))) return [{ f: 0, x: cx(k), z: cz(k) }]; return []; }
   if (id === 'hack') { const S = Fl[-1] && Fl[-1].sec; return S ? [{ f: -1, x: S.pcPt[0], z: S.pcPt[1] }] : []; }
   if (id === 'radar') {
     if ((P.parts || []).length >= 3) return (Fl[0].forges || []).slice(0, 1).map(o => ({ f: 0, x: o.x, z: o.z }));
@@ -6194,6 +6272,7 @@ function onNet(m, c) {
     case 'plane': if (!ESC.repaired) repairDone(); relay(); break;
     case 'prop': showProp(m.id); relay(); break;
     case 'escape': if (mode === 'host') startEscape(); else startCutscene(); break;
+    case 'fm': if (mode === 'host' && S) fmPressed(S, m.f); break;
     case 'task': if (mode === 'host' && S) {
       if (!S.pdone) S.pdone = [];
       if (!S.pdone.includes(m.id)) { S.pdone.push(m.id); taskEffect(S, m.id, m.x); renderShared(); if (isShared(m.id)) for (const Q of local()) if (Q.hud) withP(Q, () => { renderTasks(); toast(`👥 ${S.name} hat eine gemeinsame Aufgabe erledigt: ${taskDef(m.id).name}`); }); }
@@ -6711,6 +6790,7 @@ function nearTask() {
   if (ROBOT && ROBOT.f === cur.f && ROBOT.crashT <= 0 && !ROBOT.driver && hasOpenTask(ME, 'robo') && Math.hypot(ROBOT.x - px, ROBOT.z - pz) < 1.8) return 'robot';
   for (const id of ['buch', 'heiz']) { const tp = TPROPS[id]; if (tp && tp.f === cur.f && hasOpenTask(ME, id) && Math.hypot(tp.x - px, tp.z - pz) < 1.7) return id; }
   if (MAUS.pc && MAUS.pc.f === cur.f && hasOpenTask(ME, 'maus') && Math.hypot(MAUS.pc.x - px, MAUS.pc.z - pz) < 1.6) return 'maus';
+  if (nearMelder()) return 'fm';
   return null;
 }
 /* ---------- Schul-PCs im PC-Raum: hinsetzen, Desktop, WLAN, Outlook, Inventor, Virenjagd ---------- */
@@ -7640,6 +7720,7 @@ function mgResult(M) {
   if (M.res === 'win') {
     S.wins = (S.wins || 0) + 1; tones([523, 659, 784, 1047], .14, 'triangle', .1);
     for (const P of local()) if (M.ks.includes(keyOf(P)) && hasOpenTask(P, 'pcgame')) completeTask(P, 'pcgame');
+    if (M.ks.length >= 2) for (const P of local()) if (M.ks.includes(keyOf(P)) && hasOpenTask(P, 'virus2')) completeTask(P, 'virus2');
   } else tones([392, 330, 262, 196], .18, 'sawtooth', .07);
   S.best = Math.max(S.best || 0, M.kills); mgSave(S);
   for (const P of local()) if (P.pcSeat != null && pcSt(P).app === 'game') pcRender(P);
@@ -8012,6 +8093,7 @@ function interact() {
     const tg = nearTask();
     if (tg === 'mower') { takeMower(ME, 'ride'); toast('🚜 Du fährst den Rasenmähroboter! [E] abstellen · Stiegen gehen nur zu Fuß (oder tragen).'); return; }
     if (HOLDS[tg]) { ME.hold = { id: tg, t: 0, dur: HOLDS[tg][0], label: HOLDS[tg][1] }; toast(`${HOLDS[tg][1]} … nicht bewegen!`); return; }
+    if (tg === 'fm') { pressMelder(ME, nearMelder()); return; }
     if (tg === 'robot') { ME.drive = true; ROBOT.driver = ME; toast('🤖 Steuere den Roboter mit W/S und ←/→ – fahr ihn gegen eine Wand! [E] aufhören'); return; }
     if (tg === 'maus') {
       const i = MAUS.pc.mice.findIndex(m => m.on);
@@ -8371,6 +8453,7 @@ function postPlayer(t) {
   else if (nearTask() === 'mower') show(`[${useKey}] 🚜 Rasenmähroboter fahren · [${kb && !kb.mouse ? 'K' : 'G'}] tragen`);
   else if (nearTask() === 'robot') show(`[${useKey}] 🤖 Roboter steuern`);
   else if (nearTask() === 'maus') show(`[${useKey}] 🖱️ Maus ausstecken`);
+  else if (nearTask() === 'fm') show(`[${useKey}] 🚨 Feuermelder drücken`);
   else if (findPcSeat() >= 0) show(`[${useKey}] 🖥️ PC benutzen${hasOpenTask(ME, 'pcgame') ? ' – Aufgabe: Virenjagd gewinnen!' : ''}`);
   else if (findSec() && ME.camView == null) show(findSec() === 'pc' ? `[${useKey}] 🖥️ Security-PC ${ME.secOK === levelSeed ? '– Kameras ansehen' : '(Passwort nötig)'}` : `[${useKey}] 🗺️ Karte: anderes Stockwerk zeigen (jetzt ${FLOOR_NAME[SEC.mapF]})`);
   else if ((ME.carry.length || players.some(Q => Q.expelled)) && findShredder()) show(ME.carry.length ? `[${useKey}] 📄 Schulverweis von ${(byKey(ME.carry[0]) || { name: '?' }).name} schreddern` : '🗑️ Schredder – hier kannst du einen Schulverweis vernichten');
