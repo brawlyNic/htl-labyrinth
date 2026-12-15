@@ -168,45 +168,6 @@
   @keyframes pcwarn { from { opacity:.55; } to { opacity:1; } }
   .pcui [data-a] { cursor:pointer; }
   .pcui .pcfocus { outline:2px solid #ffd36b !important; outline-offset:1px; }
-  .pcui .wall { position:absolute; inset:0; background:radial-gradient(ellipse at 30% 20%, #2f6db3 0%, #123d7a 45%, #081c3d 100%); }
-  .pcui .wall::after { content:"HTL"; position:absolute; right:6%; bottom:14%; font-size:9em; font-weight:900; color:rgba(255,255,255,.06); letter-spacing:.05em; }
-  .pcui .lock { position:absolute; inset:0; z-index:10; transition:transform .35s ease; background:radial-gradient(ellipse at 70% 30%, #3b4f7a, #101a30 70%); }
-  .pcui .lock .lt { position:absolute; left:6%; bottom:16%; }
-  .pcui .lock .lt b { display:block; font-size:6em; font-weight:300; line-height:1; }
-  .pcui .lock .lt span { font-size:1.7em; }
-  .pcui .lock .lh { position:absolute; left:0; right:0; bottom:4%; text-align:center; font-size:1.2em; opacity:.85; animation:pcbob 1.4s infinite; }
-  @keyframes pcbob { 50% { transform:translateY(-6px); } }
-  .pcui .lock .lw { position:absolute; right:3%; bottom:4%; font-size:1.4em; }
-  .pcui .icons { position:absolute; left:1.2%; top:2%; display:flex; flex-direction:column; gap:1.2em; }
-  .pcui .ico { width:6.5em; text-align:center; padding:.4em .2em; border-radius:4px; font-size:1em; }
-  .pcui .ico:hover { background:rgba(255,255,255,.12); }
-  .pcui .ico i { display:block; font-style:normal; font-size:2.6em; line-height:1.15; }
-  .pcui svg.appic { width:1em; height:1em; vertical-align:-.15em; } .pcui .ico i svg.appic { display:block; margin:0 auto .1em; }
-  .pcui .tb { position:absolute; left:0; right:0; bottom:0; height:3.4em; background:rgba(20,24,32,.92); display:flex; align-items:center; gap:.3em; padding:0 .5em; z-index:5; }
-  .pcui .tb .tbb { height:2.6em; min-width:2.8em; display:flex; align-items:center; justify-content:center; border-radius:4px; font-size:1.4em; padding:0 .3em; }
-  .pcui .tb .tbb:hover, .pcui .tb .tbb.on { background:rgba(255,255,255,.12); }
-  .pcui .tb .tbb.on { box-shadow:inset 0 -3px 0 #6cb6ff; }
-  .pcui .tb .srch { background:rgba(255,255,255,.08); border-radius:4px; padding:.4em 1em; margin:0 .6em; color:#aab; width:14em; font-size:1em; }
-  .pcui .tb .tray { margin-left:auto; display:flex; align-items:center; gap:.2em; }
-  .pcui .tb .clk { text-align:right; font-size:1em; line-height:1.25; padding:0 .5em; }
-  .pcui .tb .wifi.off { opacity:.5; }
-  .pcui .fly { position:absolute; right:.6em; bottom:4em; width:24em; background:rgba(32,36,46,.97); border:1px solid rgba(255,255,255,.15); border-radius:8px; padding:.8em; z-index:8;
-    box-shadow:0 10px 30px rgba(0,0,0,.6); }
-  .pcui .fly h4 { margin:0 0 .5em; font-weight:600; font-size:1.1em; }
-  .pcui .net { display:flex; align-items:center; gap:.7em; padding:.55em .6em; border-radius:5px; }
-  .pcui .net:hover { background:rgba(255,255,255,.08); }
-  .pcui .net small { display:block; opacity:.7; }
-  .pcui .net.cur { background:rgba(80,150,255,.18); }
-  .pcui .btn { display:inline-block; background:#2f6fd6; color:#fff; border-radius:4px; padding:.45em 1em; margin:.3em .3em 0 0; font-size:1em; }
-  .pcui .btn.red { background:#c0392b; } .pcui .btn.grey { background:#555b66; } .pcui .btn.dis { opacity:.45; }
-  .pcui .start { position:absolute; left:.6em; bottom:4em; width:20em; background:rgba(32,36,46,.97); border:1px solid rgba(255,255,255,.15); border-radius:8px; padding:.8em; z-index:8; }
-  .pcui .start .net { gap:.6em; }
-  .pcui .win { position:absolute; left:4%; top:4%; right:4%; bottom:calc(3.4em + 3%); background:#f3f3f3; color:#222; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.6); z-index:6;
-    display:flex; flex-direction:column; overflow:hidden; }
-  .pcui .win .wt { height:2.2em; display:flex; align-items:center; padding-left:.8em; background:#e6e6e6; font-size:1em; flex:none; }
-  .pcui .win .wt .x { margin-left:auto; width:3em; height:100%; display:flex; align-items:center; justify-content:center; }
-  .pcui .win .wt .x:hover { background:#e81123; color:#fff; }
-  .pcui .win .wb { flex:1; position:relative; overflow:hidden; display:flex; }
   .pcui .ol-l { width:12em; background:#e9eef6; padding:.6em; font-size:.95em; flex:none; }
   .pcui .ol-l div { padding:.35em .5em; border-radius:4px; }
   .pcui .ol-l .sel { background:#cfe0fa; font-weight:600; }
@@ -247,6 +208,189 @@
   .pcui .standup { top:auto; bottom:10px; }
   .pcui .tb { overflow:hidden; } .pcui .tb .clk { white-space:nowrap; }
   body.split .pcui .tb .srch, body.split .pcui .tb .tray > .tbb:first-child { display:none; }
+  /* Windows 11 */
+  .pcui .scr { font-family:"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  .pcui .wall { position:absolute; inset:0; background:#0b2350; overflow:hidden; }
+  .pcui .wall > svg { width:100%; height:100%; display:block; }
+  .pcui .wall.blur > svg { filter:blur(18px) brightness(.75); transform:scale(1.12); }
+  .pcui .lock { position:absolute; inset:0; z-index:10; transition:transform .35s ease; overflow:hidden; }
+  .pcui .lock .lt { position:absolute; left:0; right:0; top:10%; text-align:center; text-shadow:0 1px 10px rgba(0,0,0,.3); }
+  .pcui .lock .lt b { display:block; font-size:7.5em; font-weight:600; line-height:1.05; letter-spacing:-.02em; }
+  .pcui .lock .lt span { font-size:1.5em; font-weight:500; }
+  .pcui .lock .lh { position:absolute; left:0; right:0; bottom:6%; text-align:center; font-size:1em; opacity:.75; animation:pcbob 1.6s infinite; }
+  @keyframes pcbob { 50% { transform:translateY(-6px); } }
+  .pcui .lock .lw { position:absolute; right:2.5%; bottom:3%; font-size:1.4em; }
+  .pcui .login { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.6em; }
+  .pcui .av { width:8.5em; height:8.5em; border-radius:50%; background:#d9dee5; display:flex; align-items:center; justify-content:center; flex:none; }
+  .pcui .av svg { width:60%; height:60%; stroke:#7d8896; stroke-width:1.3; }
+  .pcui .login .nm { font-size:2em; font-weight:600; margin-top:.2em; }
+  .pcui .login .pin { background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.22); border-radius:5px; padding:.45em 2.6em; font-size:1em; margin-top:.5em; }
+  .pcui .login .pin:hover { background:rgba(255,255,255,.26); }
+  .pcui .login .hint { opacity:.65; font-size:.85em; }
+  .pcui .lgicons { position:absolute; right:2.2%; bottom:3%; z-index:3; display:flex; gap:1.3em; font-size:1.35em; opacity:.9; }
+  .pcui .lguser { position:absolute; left:2%; bottom:3%; z-index:3; display:flex; gap:.6em; align-items:center; font-size:.9em; }
+  .pcui .lguser .av { width:2.4em; height:2.4em; }
+  .pcui .spin { width:2.2em; height:2.2em; border:.18em solid #fff; border-top-color:transparent; border-radius:50%; animation:pcspin 1s linear infinite; margin:.8em 0 .2em; }
+  .pcui .icons { position:absolute; left:.5%; top:1%; display:flex; flex-direction:column; gap:.3em; z-index:1; }
+  .pcui .ico { width:5.8em; text-align:center; padding:.35em .15em .4em; border-radius:3px; border:1px solid transparent; font-size:.9em; text-shadow:0 1px 3px rgba(0,0,0,.85); line-height:1.2; }
+  .pcui .ico:hover { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.12); }
+  .pcui .ico.sel { background:rgba(110,160,255,.3); border-color:rgba(160,200,255,.5); }
+  .pcui .ico i { display:block; font-style:normal; font-size:2.9em; line-height:1.1; }
+  .pcui svg.appic { width:1em; height:1em; vertical-align:-.15em; flex:none; }
+  .pcui .ico i svg.appic { display:block; margin:0 auto .12em; filter:drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  .pcui .tb { position:absolute; left:0; right:0; bottom:0; height:3.3em; background:rgba(28,30,36,.86); backdrop-filter:blur(24px) saturate(1.6); -webkit-backdrop-filter:blur(24px) saturate(1.6);
+    border-top:1px solid rgba(255,255,255,.07); display:flex; align-items:center; padding:0 .4em; z-index:5; overflow:hidden; }
+  .pcui .tb .tbc { position:absolute; left:50%; transform:translateX(-50%); display:flex; gap:.12em; align-items:center; height:100%; }
+  .pcui .tbb { position:relative; height:2.6em; min-width:2.6em; display:flex; align-items:center; justify-content:center; gap:.45em; border-radius:5px; padding:0 .45em; }
+  .pcui .tb .tbc .tbb { font-size:1.5em; height:1.75em; min-width:1.75em; padding:0 .2em; border-radius:4px; }
+  .pcui .tbb:hover, .pcui .tbb.on, .pcui .tbb.run:hover { background:rgba(255,255,255,.09); }
+  .pcui .tb .tbc .tbb.on::after, .pcui .tb .tbc .tbb.run::after { content:""; position:absolute; bottom:.06em; left:50%; width:.28em; height:.1em; margin-left:-.14em; border-radius:.1em; background:#9aa0a6; }
+  .pcui .tb .tbc .tbb.on::after { width:.65em; margin-left:-.33em; background:#4cc2ff; }
+  .pcui .tb .tbc .tbb.st::after { display:none; }
+  .pcui .tb .wx { display:flex; align-items:center; gap:.45em; font-size:.82em; padding:0 .6em; line-height:1.15; }
+  .pcui .tb .wx > span:first-child { font-size:1.7em; } .pcui .tb .wx small { opacity:.7; }
+  .pcui .tb .tray { margin-left:auto; display:flex; align-items:center; gap:.1em; height:100%; }
+  .pcui .tb .tray .tbb svg { width:1.15em; height:1.15em; }
+  .pcui .tb .clk { flex-direction:column; align-items:flex-end; gap:0; line-height:1.3; font-size:.82em; white-space:nowrap; }
+  .pcui .tb .tbb.sm { min-width:1.9em; padding:0 .3em; }
+  .pcui .fly, .pcui .start, .pcui .ctx, .pcui .note { position:absolute; background:rgba(42,44,50,.92); backdrop-filter:blur(30px) saturate(1.5); -webkit-backdrop-filter:blur(30px) saturate(1.5);
+    border:1px solid rgba(255,255,255,.1); border-radius:8px; box-shadow:0 16px 40px rgba(0,0,0,.55); z-index:8; color:#fff; }
+  .pcui .fly { right:.7em; bottom:3.9em; width:23em; padding:1em 1em 0; }
+  .pcui .qg { display:grid; grid-template-columns:repeat(3,1fr); gap:.9em .6em; }
+  .pcui .qt { text-align:center; font-size:.8em; min-width:0; }
+  .pcui .qt span.l { display:block; margin-top:.4em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pcui .qb { height:3.3em; border-radius:5px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; font-size:1.3em; overflow:hidden; }
+  .pcui .qt.on .qb { background:#4cc2ff; color:#0b1a26; border-color:#4cc2ff; }
+  .pcui .qb.split > span { flex:1; height:100%; display:flex; align-items:center; justify-content:center; }
+  .pcui .qb.split > span + span { border-left:1px solid rgba(0,0,0,.18); flex:.65; }
+  .pcui .qt:not(.on) .qb.split > span + span { border-left-color:rgba(255,255,255,.1); }
+  .pcui .qsl { display:flex; align-items:center; gap:.9em; margin-top:1.2em; font-size:1.1em; }
+  .pcui .sl { flex:1; height:.22em; background:rgba(255,255,255,.3); border-radius:.2em; position:relative; }
+  .pcui .sl i { position:absolute; left:0; top:0; bottom:0; background:#4cc2ff; border-radius:.2em; }
+  .pcui .sl i::after { content:""; position:absolute; right:-.5em; top:-.42em; width:1.05em; height:1.05em; border-radius:50%; background:#4cc2ff; border:.25em solid #45484f; box-sizing:border-box; }
+  .pcui .qf { margin:1.1em -1em 0; padding:.75em 1.1em; background:rgba(0,0,0,.2); border-top:1px solid rgba(255,255,255,.06); display:flex; justify-content:space-between; align-items:center; font-size:.85em; border-radius:0 0 8px 8px; }
+  .pcui .wh { display:flex; align-items:center; gap:.5em; margin-bottom:.6em; } .pcui .wh b { flex:1; font-weight:600; font-size:1.05em; }
+  .pcui .wh .tbb { height:2em; min-width:2em; }
+  .pcui .tog { width:2.5em; height:1.3em; border-radius:1em; border:1px solid rgba(255,255,255,.65); position:relative; flex:none; box-sizing:border-box; }
+  .pcui .tog i { position:absolute; left:.22em; top:.2em; width:.75em; height:.75em; border-radius:50%; background:#fff; }
+  .pcui .tog.on { background:#4cc2ff; border-color:#4cc2ff; } .pcui .tog.on i { left:auto; right:.22em; background:#0b1a26; }
+  .pcui .net { display:flex; align-items:center; gap:.8em; padding:.55em .6em; border-radius:5px; }
+  .pcui .net:hover { background:rgba(255,255,255,.06); }
+  .pcui .net small { display:block; opacity:.65; font-size:.85em; }
+  .pcui .net.cur, .pcui .net.open { background:rgba(255,255,255,.08); }
+  .pcui .net > span { font-size:1.2em; display:flex; }
+  .pcui .nx { padding:.2em .6em .8em 2.9em; background:rgba(255,255,255,.08); margin-top:-.25em; border-radius:0 0 5px 5px; }
+  .pcui .pw { font-size:.85em; opacity:.9; margin:.2em 0 .3em; } .pcui .pwf { margin-top:.35em; padding:.35em .6em; border-radius:4px; background:rgba(0,0,0,.3); border-bottom:2px solid #4cc2ff; letter-spacing:.2em; }
+  .pcui .wnone { padding:.5em .6em; opacity:.75; font-size:.9em; } .pcui .wmsg { margin:.5em .2em 0; color:#ff9b8e; font-size:.88em; }
+  .pcui .cb { display:block; font-size:.85em; opacity:.85; margin-bottom:.1em; }
+  .pcui .btn { display:inline-block; background:#4cc2ff; color:#0b1a26; border-radius:4px; padding:.38em 1.1em; margin:.35em .35em 0 0; font-size:.92em; font-weight:500; }
+  .pcui .btn.grey { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.12); }
+  .pcui .btn.red { background:#c42b1c; color:#fff; } .pcui .btn.dis { opacity:.45; }
+  .pcui .win .btn { background:#0f6cbd; color:#fff; } .pcui .win .btn.grey { background:#fff; color:#222; border:1px solid #ccc; }
+  .pcui .win .mglob .btn.grey { background:rgba(255,255,255,.1); color:#fff; border-color:rgba(255,255,255,.15); }
+  .pcui .start { left:50%; transform:translateX(-50%); bottom:3.9em; width:min(38em, 94%); padding:1.4em 2em 0; }
+  .pcui .ssr { display:flex; align-items:center; gap:.7em; padding:.55em 1em; border-radius:1.4em; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.08); border-bottom:2px solid #4cc2ff; color:#aaa; font-size:.88em; }
+  .pcui .sh { display:flex; justify-content:space-between; align-items:center; margin:1.2em .4em .6em; font-size:.92em; }
+  .pcui .pill { font-size:.8em; padding:.25em .8em; border-radius:4px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.06); }
+  .pcui .sg { display:grid; grid-template-columns:repeat(6, 1fr); gap:.2em; }
+  .pcui .sg > div { text-align:center; padding:.6em .1em; border-radius:5px; font-size:.78em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pcui .sg > div:hover, .pcui .sr > div:hover { background:rgba(255,255,255,.07); }
+  .pcui .sg i { display:block; font-style:normal; font-size:2.3em; margin-bottom:.3em; line-height:1; }
+  .pcui .sr { display:grid; grid-template-columns:1fr 1fr; gap:.2em .6em; }
+  .pcui .sr > div { display:flex; gap:.7em; align-items:center; padding:.5em .6em; border-radius:5px; font-size:.8em; min-width:0; }
+  .pcui .sr > div > div { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pcui .sr i { font-style:normal; font-size:2em; line-height:1; flex:none; } .pcui .sr small { display:block; opacity:.6; }
+  .pcui .sf { margin:1.3em -2em 0; padding:.55em 2.4em; background:rgba(0,0,0,.2); border-top:1px solid rgba(255,255,255,.06); display:flex; align-items:center; justify-content:space-between; position:relative; border-radius:0 0 8px 8px; }
+  .pcui .su { display:flex; align-items:center; gap:.7em; font-size:.88em; } .pcui .su .av { width:2.3em; height:2.3em; }
+  .pcui .pwr { position:absolute; right:1.4em; bottom:3.3em; background:rgba(46,48,54,.98); border:1px solid rgba(255,255,255,.1); border-radius:8px; padding:.3em; box-shadow:0 8px 24px rgba(0,0,0,.5); min-width:11em; z-index:2; }
+  .pcui .pwr div { display:flex; gap:.7em; align-items:center; padding:.5em .8em; border-radius:4px; font-size:.88em; } .pcui .pwr div:hover { background:rgba(255,255,255,.08); }
+  .pcui .fly.cal { width:19em; padding-bottom:1em; } .pcui .fly.cal .ch { font-weight:600; margin:.1em .2em .7em; }
+  .pcui .cg { display:grid; grid-template-columns:repeat(7, 1fr); gap:.15em; text-align:center; font-size:.85em; }
+  .pcui .cg span { padding:.45em 0; border-radius:50%; } .pcui .cg .d { opacity:.6; font-size:.8em; } .pcui .cg .t { background:#4cc2ff; color:#0b1a26; font-weight:600; } .pcui .cg .o { opacity:.3; }
+  .pcui .ctx { width:15.5em; padding:.3em; font-size:.86em; }
+  .pcui .ctx div { display:flex; justify-content:space-between; padding:.45em .9em; border-radius:4px; } .pcui .ctx div:hover { background:rgba(255,255,255,.08); }
+  .pcui .ctx hr { border:0; border-top:1px solid rgba(255,255,255,.1); margin:.25em 0; }
+  .pcui .note { right:.7em; bottom:3.9em; width:22em; padding:.9em 1.1em; z-index:9; font-size:.88em; animation:pcnote .3s ease; }
+  .pcui .note .na { display:flex; gap:.5em; align-items:center; font-size:.85em; opacity:.8; margin-bottom:.5em; } .pcui .note b { display:block; margin-bottom:.15em; }
+  @keyframes pcnote { from { transform:translateX(110%); } to { transform:none; } }
+  .pcui .win { position:absolute; left:4%; top:3.5%; right:4%; bottom:calc(3.3em + 4%); background:#f3f3f3; color:#1b1b1b; border-radius:8px; border:1px solid rgba(0,0,0,.35);
+    box-shadow:0 14px 44px rgba(0,0,0,.55); z-index:6; display:flex; flex-direction:column; overflow:hidden; }
+  .pcui .win.max { left:0; top:0; right:0; bottom:3.3em; border-radius:0; border:0; }
+  .pcui .win .wt { height:2.3em; display:flex; align-items:center; background:#eef1f5; font-size:.85em; flex:none; }
+  .pcui .wt .wi { padding:0 .6em 0 .9em; font-size:1.15em; display:flex; } .pcui .wt .wn { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pcui .wbtn { width:3.4em; height:100%; display:flex; align-items:center; justify-content:center; font-size:1.05em; flex:none; }
+  .pcui .wbtn:hover { background:rgba(0,0,0,.07); } .pcui .wbtn.x:hover { background:#c42b1c !important; color:#fff; }
+  .pcui .win .wb { flex:1; position:relative; overflow:hidden; display:flex; min-height:0; }
+  .pcui .win.hung .wb::after { content:""; position:absolute; inset:0; background:rgba(255,255,255,.45); z-index:8; }
+  .pcui .win.w-game .wt, .pcui .win.w-inventor .wt { background:#202020; color:#e8e8e8; }
+  .pcui .win.w-outlook .wt { background:#0f6cbd; color:#fff; }
+  .pcui .win.w-game .wbtn:hover, .pcui .win.w-inventor .wbtn:hover, .pcui .win.w-outlook .wbtn:hover { background:rgba(255,255,255,.12); }
+  .pcui .win.w-outlook .wb { flex-direction:column; }
+  .pcui .olbar { display:flex; align-items:center; gap:1.2em; background:#0f6cbd; color:#fff; padding:0 1em .55em; font-size:.85em; flex:none; }
+  .pcui .ols { flex:1; max-width:26em; margin:0 auto; background:rgba(255,255,255,.92); color:#555; border-radius:4px; padding:.32em .8em; display:flex; gap:.5em; align-items:center; }
+  .pcui .olrow { flex:1; display:flex; min-height:0; }
+  body.split .pcui .tb .wx, body.split .pcui .tb .tray .sm, body.split .pcui .tbc .tv { display:none; }
+  body.split .pcui .tb .tbc { position:static; transform:none; margin-right:auto; }
+  body.split .pcui .sg { grid-template-columns:repeat(5, 1fr); } body.split .pcui .start .rec, body.split .pcui .start .sr { display:none; }
+  body.split .pcui .start { padding:1em 1.2em 0; } body.split .pcui .sf { margin:1em -1.2em 0; padding:.5em 1.4em; }
+  body.split .pcui .ol-l { width:7.5em; } body.split .pcui .ol-m { width:10.5em; }
+  .pcui .scr.night { filter:sepia(.38) saturate(1.25) brightness(.93); }
+  .pcui .ni { display:inline-flex; align-items:center; }
+  .pcui .av svg.appic { width:60%; height:60%; stroke:#7d8896; stroke-width:1.3; }
+  .pcui .lgicons svg.appic, .pcui .lock .lw svg.appic { width:1em; height:1em; }
+  .pcui .note .ni { font-size:1.3em; }
+  .pcui .olrib { display:flex; gap:1.3em; align-items:center; padding:.35em .9em; background:#fff; border-bottom:1px solid #e1e1e1; font-size:.85em; color:#333; flex:none; white-space:nowrap; overflow:hidden; }
+  .pcui .olrib .btn { margin:0; }
+  .pcui .olh { font-weight:600; font-size:.9em; padding:.2em .5em .5em; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pcui .ol-l { background:#f5f5f5; }
+  .pcui .ol-l .sel { background:#dce7f6; }
+  .pcui .ol-m .m.sel { background:#cfe4fa; box-shadow:inset 3px 0 0 #0f6cbd; }
+  .pcui .ols svg.appic { color:#666; }
+  .pcui .etab { display:inline-flex; gap:.55em; align-items:center; background:#fff; padding:0 .9em; border-radius:7px 7px 0 0; margin-top:.4em; height:calc(100% - .4em); box-sizing:border-box; min-width:13em; max-width:60%; color:#1b1b1b; }
+  .pcui .etab small { margin-left:auto; padding-left:1.4em; opacity:.6; }
+  .pcui .eplus { margin-left:.7em; opacity:.7; font-size:1.2em; }
+  .pcui .win.w-edge .wt, .pcui .win.w-explorer .wt { background:#e3e7ec; }
+  .pcui .win.w-edge .wb, .pcui .win.w-explorer .wb { flex-direction:column; }
+  .pcui .edbar { display:flex; align-items:center; gap:1em; padding:.35em .9em; background:#fff; border-bottom:1px solid #e3e3e3; font-size:.9em; color:#444; flex:none; }
+  .pcui .edurl { flex:1; background:#f1f3f4; border-radius:1em; padding:.32em 1em; color:#333; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pcui .edpg { flex:1; background:#f7f7f7; overflow:hidden; display:flex; flex-direction:column; align-items:center; padding:2em 1.5em; text-align:center; min-height:0; }
+  .pcui .edpg.ntp { background:linear-gradient(160deg, #1d5bb0, #0d2552 60%, #2a1350); color:#fff; padding-top:2.6em; }
+  .pcui .ntc { font-size:3.2em; font-weight:300; }
+  .pcui .eds { width:min(30em, 90%); background:#fff; color:#666; border-radius:1.4em; padding:.6em 1.2em; text-align:left; margin:1em 0 1.6em; box-shadow:0 2px 10px rgba(0,0,0,.25); display:flex; align-items:center; }
+  .pcui .edt { display:grid; grid-template-columns:repeat(6, 5.6em); gap:.8em; }
+  .pcui .edt div { font-size:.82em; padding:.4em .1em; border-radius:6px; } .pcui .edt div:hover { background:rgba(255,255,255,.12); }
+  .pcui .edt i { display:flex; width:2.6em; height:2.6em; margin:0 auto .45em; border-radius:8px; background:#fff; align-items:center; justify-content:center; font-style:normal; font-size:1.3em; font-weight:800; }
+  .pcui .edpg h3 { font-weight:600; font-size:1.35em; margin:.5em 0 .3em; color:#222; } .pcui .edpg p, .pcui .edpg li { color:#555; font-size:.95em; max-width:34em; margin:.3em auto; }
+  .pcui .edpg ul { text-align:left; } .pcui .edpg > small { color:#888; margin-top:1em; } .pcui .edpg .sm { color:#888; font-size:.85em; }
+  .pcui .edblk { background:#fff; border-top:.35em solid #c42b1c; border-radius:6px; padding:1.4em 2em; max-width:34em; box-shadow:0 2px 12px rgba(0,0,0,.12); }
+  .pcui .exnav { display:flex; align-items:center; gap:1em; padding:.35em .8em; font-size:.88em; color:#444; flex:none; background:#fff; }
+  .pcui .exad { flex:1; background:#f6f6f6; border:1px solid #e2e2e2; border-radius:4px; padding:.28em .7em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pcui .exsr { width:13em; background:#f6f6f6; border:1px solid #e2e2e2; border-radius:4px; padding:.28em .7em; color:#888; white-space:nowrap; overflow:hidden; display:flex; gap:.4em; align-items:center; }
+  .pcui .excmd { display:flex; gap:1.3em; align-items:center; padding:.45em 1em; border-top:1px solid #e8e8e8; border-bottom:1px solid #e8e8e8; font-size:.85em; color:#333; background:#f9f9f9; flex:none; white-space:nowrap; overflow:hidden; }
+  .pcui .exrow { flex:1; display:flex; min-height:0; background:#fff; }
+  .pcui .exl { width:11.5em; padding:.5em .4em; font-size:.85em; border-right:1px solid #eee; flex:none; background:#f9f9f9; overflow:hidden; }
+  .pcui .exl div { padding:.32em .6em; border-radius:4px; white-space:nowrap; } .pcui .exl div:hover { background:#eef1f5; } .pcui .exl .sel { background:#e1e7ef; }
+  .pcui .exl hr { border:0; border-top:1px solid #e5e5e5; margin:.35em 0; }
+  .pcui .exm { flex:1; overflow:hidden; font-size:.85em; min-width:0; }
+  .pcui .exm table { width:100%; border-collapse:collapse; } .pcui .exm th { text-align:left; font-weight:400; color:#666; padding:.45em .8em; border-bottom:1px solid #eee; }
+  .pcui .exm td { padding:.42em .8em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:22em; } .pcui .exm tr[data-a]:hover td { background:#eaf2fc; }
+  .pcui .exm td:first-child .ni { font-size:1.25em; vertical-align:-.2em; margin-right:.3em; }
+  .pcui .exst { padding:.25em 1em; font-size:.78em; color:#555; background:#f9f9f9; border-top:1px solid #eee; flex:none; }
+  .pcui .drv { display:flex; gap:.9em; align-items:center; padding:.9em 1.2em; } .pcui .drv > span { font-size:2em; } .pcui .drv small { color:#666; }
+  .pcui .drv .bar { height:.5em; background:#e6e6e6; width:16em; margin:.3em 0; } .pcui .drv .bar i { display:block; height:100%; background:#0f6cbd; } .pcui .drv .bar i.full { background:#c42b1c; }
+  .pcui .err { background:#fff; color:#1b1b1b; border:1px solid rgba(0,0,0,.28); border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.45); font-size:.9em; overflow:hidden; }
+  .pcui .err .et { background:#fff; padding:.5em .8em; font-size:.85em; align-items:center; } .pcui .err .et b { font-weight:400; display:flex; gap:.5em; align-items:center; }
+  .pcui .err .eb { padding:.5em 1.1em 1.1em; } .pcui .err .ef { background:#f3f3f3; border-top:1px solid #e5e5e5; padding:.7em 1em; }
+  .pcui .err .ef span { background:#0f6cbd; color:#fff; border:0; border-radius:4px; padding:.3em 2em; }
+  .pcui .bsod { background:#000; padding:10% 12%; font-size:1.25em; }
+  .pcui .bsod .bt { font-size:1.7em; font-weight:300; margin-bottom:1em; max-width:24em; line-height:1.3; }
+  .pcui .bsod small { opacity:.75; }
+  .pcui .boot .bl { display:flex; flex-direction:column; align-items:center; gap:2.4em; } .pcui .boot .bl svg.appic { width:3em; height:3em; }
+  .pcui .boot i { width:1em; height:1em; }
+  .pcui .splash { background:#1e1f22; }
+  body.split .pcui .edt { grid-template-columns:repeat(3, 5.6em); } body.split .pcui .exl, body.split .pcui .exsr, body.split .pcui .excmd { display:none; }
+  body.split .pcui .exm td:nth-child(2), body.split .pcui .exm th:nth-child(2) { display:none; }
+  body.split .pcui .olrib span:not(.btn) { display:none; } body.split .pcui .wx { display:none; }
   body.split .pcui .ol-l { width:7.5em; } body.split .pcui .ol-m { width:10.5em; }
 </style>
 </head>
@@ -6556,8 +6700,21 @@ function pcEl(P) {
   const cv = document.createElement('canvas'); cv.width = MGW; cv.height = MGH;
   U = P.pcUI = { el, scr: el.querySelector('.scr'), bezel: el.querySelector('.bezel'), warn: el.querySelector('.warn'), cv, g: cv.getContext('2d'), fly: null, fi: 0, msg: '', comp: null, sel: 0, folder: 'in', ptr: null, mgSel: 0 };
   el.addEventListener('click', e => {
-    const a = e.target.closest('[data-a]'); if (!a || !el.contains(a)) return;
-    e.stopPropagation(); pcAct(P, a.dataset.a, a.dataset.v);
+    const a = e.target.closest('[data-a]');
+    if (!a || !el.contains(a)) {
+      if (U.fly && !e.target.closest('.fly, .start, .ctx')) { U.fly = null; U.pwr = false; pcRender(P); }
+      else if (U.isel && !e.target.closest('.ico')) { U.isel = null; pcRender(P); }
+      return;
+    }
+    e.stopPropagation();
+    if (U.fly && !a.closest('.fly, .start, .ctx') && !['start', 'qs', 'cal', 'wifi'].includes(a.dataset.a)) { U.fly = null; U.pwr = false; }
+    pcAct(P, a.dataset.a, a.dataset.v);
+  });
+  // Rechtsklick auf den Desktop: Kontextmenü
+  el.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    if (pcSt(P).scr !== 'desk' || e.target.closest('.ico, .win, .tb, .fly, .start, .ctx, .note, canvas') || !e.target.closest('.scr')) return;
+    const r = U.scr.getBoundingClientRect(); U.ctx = [(e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100]; U.fly = 'ctx'; U.isel = null; pcRender(P);
   });
   // Sperrbildschirm hochziehen (Maus & Finger)
   let drag = null;
@@ -6580,55 +6737,185 @@ function pcEl(P) {
   return U;
 }
 const pcSt = P => (PCS[P.pcSeat] || { st: { scr: 'lock', app: null, conn: false } }).st;
-function pcUnlock(P) { const st = pcSt(P); if (st.scr !== 'lock') return; st.scr = 'desk'; click(); pcRender(P); }
+function pcUnlock(P) { const st = pcSt(P); if (st.scr !== 'lock') return; st.scr = 'login'; click(); pcRender(P); }
 const pcClock = () => { const d = new Date(); return [d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }), d.toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' }), d.toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })]; };
+// ---- Windows-11-Optik: Symbole & Hintergrund ----
+const svgI = (b, vb = '0 0 24 24') => `<svg class="appic" viewBox="${vb}">${b}</svg>`;
+const tileI = (l, c) => svgI(`<rect x="2" y="2" width="20" height="20" rx="4" fill="${c}"/><rect x="2" y="2" width="20" height="9" rx="4" fill="#fff" opacity=".12"/><text x="12" y="16.8" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Segoe UI,Arial,sans-serif">${l}</text>`);
 const LOGO_OUTLOOK = '<svg class="appic" viewBox="0 0 48 48"><rect x="16" y="6" width="28" height="19" rx="2" fill="#28a8ea"/><rect x="16" y="6" width="14" height="9.5" fill="#0078d4"/><rect x="30" y="15.5" width="14" height="9.5" fill="#50d9ff"/><path d="M16 22h28v18a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z" fill="#1490df"/><path d="M16 23l14 9 14-9v17a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z" fill="#0a64c2"/><path d="M18 42l12-10 12 10z" fill="#1c7fd6"/><rect x="3" y="12.5" width="23" height="23" rx="2.5" fill="#0358a7"/><ellipse cx="14.5" cy="24" rx="5.2" ry="6.4" fill="none" stroke="#fff" stroke-width="3.2"/></svg>';
 const LOGO_INVENTOR = '<svg class="appic" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" rx="4" fill="#f2a71b"/><path d="M8 4h7v40H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="#c9780c"/><path d="M15 4h6L15 10z" fill="#e08f12"/><rect x="25" y="13" width="6" height="22" fill="#fff"/></svg>';
-const PC_APPS = { outlook: [LOGO_OUTLOOK, 'Outlook'], game: ['🦠', 'Virenjagd'], inventor: [LOGO_INVENTOR, 'Inventor'] };
+const ICO_WIN = svgI('<defs><linearGradient id="wlg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6fd0ff"/><stop offset="1" stop-color="#0a6fd6"/></linearGradient></defs><path fill="url(#wlg)" d="M3 3h8.4v8.4H3zM12.6 3H21v8.4h-8.4zM3 12.6h8.4V21H3zM12.6 12.6H21V21h-8.4z"/>');
+const ICO_SEARCH = svgI('<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 15l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>');
+const ICO_TASKV = svgI('<rect x="2.5" y="5" width="11" height="13" rx="1.8" fill="#dfe6ee"/><rect x="10.5" y="7.5" width="11" height="13" rx="1.8" fill="#7aa5dc" stroke="#262a31" stroke-width="1.2"/>');
+const ICO_EXPL = svgI('<path d="M2 6.2A2.2 2.2 0 0 1 4.2 4h4.9l2.1 2.2h8.6A2.2 2.2 0 0 1 22 8.4V10H2z" fill="#e3a21a"/><path d="M2 9h20v9.6a2.2 2.2 0 0 1-2.2 2.2H4.2A2.2 2.2 0 0 1 2 18.6z" fill="#ffc83d"/><rect x="2" y="12.3" width="20" height="2.3" fill="#2f86e0"/>');
+const ICO_EDGE = svgI('<defs><linearGradient id="eg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38c6f4"/><stop offset="1" stop-color="#0b55b3"/></linearGradient><linearGradient id="eg2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1b9a4b"/><stop offset="1" stop-color="#86e06a"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#eg1)"/><path d="M2.4 13.6c.9 5 5.6 8.7 10.9 8.4 3.6-.2 6.6-2.2 7.9-5.2-1.6 1.2-3.8 1.9-6.1 1.6-3.4-.5-5-2.8-4.6-5 .4-1.9 2.2-3.1 4.5-3 2.1.1 3.7 1.4 4.1 2.8.3-4.8-3.6-8.6-8.4-8.6-4.6 0-8.4 3.6-8.3 9z" fill="url(#eg2)"/><path d="M12.4 13.3c-.4 2.2 1.2 4.5 4.6 5 .9.1 1.8.1 2.6 0-3.8.1-7.2-2.2-7.2-5z" fill="#0c3f8a" opacity=".35"/>');
+const ICO_BIN = svgI('<path d="M5.8 7.5h12.4l-1.1 12.6a1.6 1.6 0 0 1-1.6 1.4H8.5a1.6 1.6 0 0 1-1.6-1.4z" fill="#e6eef7" stroke="#8ba6c4" stroke-width=".9"/><rect x="4.2" y="4.6" width="15.6" height="2.9" rx="1" fill="#bccde0"/><path d="M10 10.5v8M14 10.5v8" stroke="#8ba6c4" stroke-width=".9"/>');
+const ICO_WIFI = svgI('<path d="M2.6 9.2a13.6 13.6 0 0 1 18.8 0M5.6 12.3a9.3 9.3 0 0 1 12.8 0M8.6 15.4a5 5 0 0 1 6.8 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="18.6" r="1.5" fill="currentColor"/>');
+const ICO_NOWIFI = svgI('<circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 11h16M11 3c-3 3-3 13 0 16M11 3c3 3 3 13 0 16" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="18.5" cy="18.5" r="4.3" fill="#c42b1c"/><path d="M16.6 16.6l3.8 3.8M20.4 16.6l-3.8 3.8" stroke="#fff" stroke-width="1.4"/>');
+const ICO_VOL = svgI('<path d="M3.5 9.3h3.6L11.8 5v14l-4.7-4.3H3.5z" fill="currentColor"/><path d="M15 9a4.2 4.2 0 0 1 0 6M17.6 6.4a7.8 7.8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>');
+const ICO_BELL = svgI('<path d="M12 3.5A5.5 5.5 0 0 0 6.5 9v3.5L5 16h14l-1.5-3.5V9A5.5 5.5 0 0 0 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 18.6a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.5"/>');
+const ICO_PWR = svgI('<path d="M12 3.5v8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>');
+const ICO_UP = svgI('<path d="M6.5 14.5l5.5-5.5 5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>');
+const ICO_USER = svgI('<circle cx="12" cy="8.5" r="4.2" fill="none"/><path d="M3.8 21c.8-4.4 4.2-6.8 8.2-6.8s7.4 2.4 8.2 6.8" fill="none"/>');
+const ICO_BT = svgI('<path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>');
+const W_MIN = '<svg viewBox="0 0 10 10" style="width:.75em;height:.75em"><path d="M0 5.5h10" stroke="currentColor"/></svg>';
+const W_MAX = '<svg viewBox="0 0 10 10" style="width:.75em;height:.75em"><rect x=".5" y=".5" width="9" height="9" rx="1.2" fill="none" stroke="currentColor"/></svg>';
+const W_RES = '<svg viewBox="0 0 10 10" style="width:.75em;height:.75em"><rect x=".5" y="2.5" width="7" height="7" rx="1" fill="none" stroke="currentColor"/><path d="M2.5 2.5V1.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1" fill="none" stroke="currentColor"/></svg>';
+const W_X = '<svg viewBox="0 0 10 10" style="width:.75em;height:.75em"><path d="M.5 .5l9 9M9.5 .5l-9 9" stroke="currentColor"/></svg>';
+const WIN_WALL = (() => {
+  const pet = (a, s, g, o) => `<path d="M0 0C-80-95-86-262 0-342C86-262 80-95 0 0Z" transform="rotate(${a}) scale(${s})" fill="url(#${g})" opacity="${o}"/>`;
+  return `<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="wbg" cx=".5" cy=".64" r=".8"><stop offset="0" stop-color="#2b74dc"/><stop offset=".45" stop-color="#0d3a8f"/><stop offset="1" stop-color="#040d29"/></radialGradient>`
+    + `<radialGradient id="wgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8fd3ff" stop-opacity=".5"/><stop offset="1" stop-color="#8fd3ff" stop-opacity="0"/></radialGradient>`
+    + `<linearGradient id="wp1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0a3db0"/><stop offset="1" stop-color="#5fb6ff"/></linearGradient>`
+    + `<linearGradient id="wp2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#082a7e"/><stop offset="1" stop-color="#3a8cf2"/></linearGradient>`
+    + `<linearGradient id="wp3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1d6ae0"/><stop offset="1" stop-color="#d6f0ff"/></linearGradient></defs>`
+    + `<rect width="1600" height="1000" fill="url(#wbg)"/><ellipse cx="800" cy="560" rx="560" ry="400" fill="url(#wgl)"/><g transform="translate(800 720)">`
+    + [-72, -36, 0, 36, 72].map((a, i) => pet(a, 1.32, i % 2 ? 'wp2' : 'wp1', .93)).join('') + [-52, -18, 18, 52].map(a => pet(a, 1.02, 'wp3', .72)).join('') + pet(0, .66, 'wp3', .9) + '</g></svg>';
+})();
+const PC_APPS = { explorer: [ICO_EXPL, 'Datei-Explorer'], edge: [ICO_EDGE, 'Microsoft Edge'], outlook: [LOGO_OUTLOOK, 'Outlook'], game: ['🦠', 'Virenjagd'], inventor: [LOGO_INVENTOR, 'Inventor'] };
+const DESK_ICONS = ['bin', 'edge', 'outlook', 'game', 'inventor'], TB_APPS = ['explorer', 'edge', 'outlook', 'game', 'inventor'];
+const START_DECO = [['Word', tileI('W', '#185abd')], ['Excel', tileI('X', '#107c41')], ['PowerPoint', tileI('P', '#c43e1c')], ['OneNote', tileI('N', '#7719aa')], ['Teams', tileI('T', '#5059c9')],
+  ['Microsoft Store', '🛍️'], ['Einstellungen', '⚙️'], ['Rechner', '🧮'], ['Editor', '📝'], ['Paint', '🎨'], ['Fotos', '🖼️'], ['Uhr', '⏰'], ['Snipping Tool', '✂️']];
+const START_REC = [['Schraube_final_FINAL2.ipt', 'Vor 2 Std.'], ['Hausübung_Mathe_v3_wirklich_final.docx', 'Gestern um 23:58'], ['Stundenplan_3BHEL.pdf', 'Montag'], ['Ausreden_Hausübung.txt', 'Vor 3 Tagen']];
 const WIFI_NETS = [
   ['HTL_Schüler', 'Gesichert'], ['HTL_Lehrer', 'Gesichert 🔒'], ['HTL_Gast', 'Offen'], ['Direktor-Hotspot', 'Gesichert 🔒'], ['DIRECT-Drucker-2OG', 'Kein Internet'],
 ];
+const EXF = { home: ['Start', '🏠'], desk: ['Desktop', '🖥️'], down: ['Downloads', '⬇️'], docs: ['Dokumente', '📄'], pics: ['Bilder', '🖼️'], pc: ['Dieser PC', '💻'], net: ['Netzwerk', '🌐'], bin: ['Papierkorb', '🗑️'] };
+const EXFILES = {
+  home: [['Schraube_final_FINAL2.ipt', 'Inventor-Bauteil', '48,2 MB'], ['Hausübung_Mathe_v3_wirklich_final.docx', 'Word-Dokument', '24 KB'], ['Stundenplan_3BHEL.pdf', 'PDF-Dokument', '212 KB'], ['Ausreden_Hausübung.txt', 'Textdokument', '1 KB']],
+  desk: [['Outlook.lnk', 'Verknüpfung', '2 KB'], ['Virenjagd.lnk', 'Verknüpfung', '2 KB'], ['Inventor.lnk', 'Verknüpfung', '2 KB']],
+  down: [['Virenjagd_Cheats.exe', 'Anwendung', '3,1 MB'], ['Schraube_final_FINAL2.ipt', 'Inventor-Bauteil', '48,2 MB'], ['Stundenplan_3BHEL.pdf', 'PDF-Dokument', '212 KB'], ['Minecraft_Installer.exe', 'Anwendung', '1,8 MB']],
+  docs: [['Hausübung_Mathe_v3_wirklich_final.docx', 'Word-Dokument', '24 KB'], ['Laborprotokoll_Elektronik.docx', 'Word-Dokument', '310 KB'], ['Ausreden_Hausübung.txt', 'Textdokument', '1 KB'], ['Notenrechner.xlsx', 'Excel-Arbeitsblatt', '16 KB']],
+  pics: [['Klassenfoto_2026.jpg', 'JPG-Datei', '4,2 MB'], ['Screenshot_Virenjagd_Highscore.png', 'PNG-Datei', '880 KB']],
+  bin: [['Notenliste_GEFÄLSCHT.xlsx', 'Excel-Arbeitsblatt', '18 KB'], ['Neuer Ordner (36)', 'Dateiordner', '']],
+};
+const EDGE_SITES = [['YouTube', 'youtube.com', '▶', '#ff0033'], ['Instagram', 'instagram.com', '◎', '#d62976'], ['TikTok', 'tiktok.com', '♪', '#111'], ['Moodle', 'moodle.htl-eisenstadt.at', 'M', '#f98012'], ['WebUntis', 'webuntis.com', 'U', '#e09a00'], ['Wikipedia', 'de.wikipedia.org', 'W', '#444']];
+const fIco = f => {
+  const e = f.includes('.') ? f.split('.').pop().toLowerCase() : '';
+  return { ipt: LOGO_INVENTOR, docx: tileI('W', '#185abd'), xlsx: tileI('X', '#107c41'), pdf: '📕', exe: '🧩', txt: '📝', jpg: '🖼️', png: '🖼️', lnk: (PC_APPS[{ Outlook: 'outlook', Inventor: 'inventor', Virenjagd: 'game' }[f.split('.')[0]]] || ['🔗'])[0] }[e] || '📁';
+};
+function pcNote(P, ic, app, title, text) { const U = P.pcUI; if (!U) return; U.note = { ic, app, title, text, until: Date.now() + 6500 }; tones([988, 1319], .07, 'sine', .05); }
 function pcRender(P) {
-  const U = P.pcUI; if (!U) return; const st = pcSt(P), [tm, dt2, long] = pcClock();
+  const U = P.pcUI; if (!U) return; const st = pcSt(P), [tm, dt2, long] = pcClock(), conn = st.conn && WLAN.on, kbd = P.kb && !P.kb.mouse;
   U.warn.style.display = 'none';
+  U.scr.classList.toggle('night', !!(U.qs && U.qs.night) && st.scr === 'desk');
   let h = '';
-  if (st.scr === 'bsod') h = `<div class="bsod"><b>:(</b>Auf deinem PC ist ein Problem aufgetreten. Er muss neu gestartet werden. Wir sammeln nur einige Fehlerinformationen und starten dann neu.<br><br><span class="pct">${Math.round(U.bsodP || 0)}</span> % abgeschlossen<br><br><small>Stoppcode: INVENTOR_HAT_ALLES_KAPUTT_GEMACHT</small></div>`;
-  else if (st.scr === 'boot') h = `<div class="boot"><i></i></div>`;
-  else {
-    const conn = st.conn && WLAN.on;
-    h = `<div class="wall"></div><div class="icons">${Object.entries(PC_APPS).map(([k, [ic, n]]) => `<div class="ico" data-a="open" data-v="${k}"><i>${ic}</i>${n}</div>`).join('')}</div>`;
-    h += `<div class="tb"><div class="tbb" data-a="start">⊞</div><div class="srch">🔍 Suche</div>${Object.entries(PC_APPS).map(([k, [ic]]) => `<div class="tbb ${st.app === k ? 'on' : ''}" data-a="open" data-v="${k}">${ic}</div>`).join('')}
-      <div class="tray"><div class="tbb">⌃</div><div class="tbb wifi ${conn ? '' : 'off'}" data-a="wifi">${conn ? '📶' : '🌐'}${conn ? '' : '<small style="font-size:.5em">✕</small>'}</div><div class="tbb">🔊</div><div class="clk"><span class="ct">${tm}</span><br><span class="cd">${dt2}</span></div></div></div>`;
-    if (st.app) h += pcWindow(P, st);
-    if (U.fly === 'wifi') h += pcWifi(P, st);
-    if (U.fly === 'start') h += `<div class="start"><h4 style="margin:0 0 .5em">Angeheftet</h4>${Object.entries(PC_APPS).map(([k, [ic, n]]) => `<div class="net" data-a="open" data-v="${k}"><span style="font-size:1.6em">${ic}</span>${n}</div>`).join('')}
-      <hr style="border-color:rgba(255,255,255,.1)"><div class="net" data-a="lockpc">🔒 Sperren</div><div class="net" data-a="standup">⏻ Aufstehen</div></div>`;
-    if (st.scr === 'lock') h += `<div class="lock"><div class="lt"><b>${tm}</b><span>${long}</span></div><div class="lh">▲ Nach oben ziehen zum Entsperren ${P.kb && !P.kb.mouse ? '(↑ / Enter)' : '(oder W / E)'}</div><div class="lw">${conn ? '📶' : '🌐'} 🔋</div></div>`;
+  if (st.scr === 'bsod') h = `<div class="bsod"><div class="bt">Auf deinem Gerät ist ein Problem aufgetreten, es muss neu gestartet werden.</div><span class="pct">${Math.round(U.bsodP || 0)}</span> % abgeschlossen<br><br><small>Stoppcode: INVENTOR_HAT_ALLES_KAPUTT_GEMACHT<br>Fehlerhaftes Element: Inventor.exe</small></div>`;
+  else if (st.scr === 'boot') h = `<div class="boot"><div class="bl">${ICO_WIN}<i></i></div></div>`;
+  else if (st.scr !== 'desk') {
+    h = `<div class="wall blur">${WIN_WALL}</div><div class="login"><div class="av">${ICO_USER}</div><div class="nm">Schüler</div>`
+      + (st.scr === 'welcome' ? '<div class="spin"></div><div>Willkommen</div>' : `<div class="hint">HTL Eisenstadt · Schulkonto</div><div class="pin" data-a="signin">Anmelden</div><div class="hint">${kbd ? 'Enter' : 'E'} drücken oder klicken</div>`) + '</div>';
+    h += `<div class="lguser"><div class="av">${ICO_USER}</div>Schüler</div><div class="lgicons"><span>${conn ? ICO_WIFI : ICO_NOWIFI}</span><span>♿</span><span data-a="standup">${ICO_PWR}</span></div>`;
+    if (st.scr === 'lock') h += `<div class="lock"><div class="wall">${WIN_WALL}</div><div class="lt"><b>${tm}</b><span>${long}</span></div><div class="lh">▲ Nach oben ziehen ${kbd ? '(↑ / Enter)' : '(oder W / E)'}</div><div class="lw">${conn ? ICO_WIFI : ICO_NOWIFI}</div></div>`;
+  } else {
+    const hr = new Date().getHours(), night = hr >= 18 || hr < 7;
+    h = `<div class="wall">${WIN_WALL}</div><div class="icons">${DESK_ICONS.map(k => { const [ic, n] = k === 'bin' ? [ICO_BIN, 'Papierkorb'] : PC_APPS[k]; return `<div class="ico ${U.isel === k ? 'sel' : ''}" data-a="ico" data-v="${k}"><i>${ic}</i>${n}</div>`; }).join('')}</div>`;
+    h += `<div class="tb"><div class="wx"><span>${night ? '🌙' : '⛅'}</span><div>${night ? 2 : 4} °C<br><small>${night ? 'Klar' : 'Bewölkt'}</small></div></div>`
+      + `<div class="tbc"><div class="tbb st ${U.fly === 'start' ? 'on' : ''}" data-a="start">${ICO_WIN}</div><div class="tbb st" data-a="start">${ICO_SEARCH}</div><div class="tbb st tv">${ICO_TASKV}</div>`
+      + TB_APPS.map(k => `<div class="tbb ${st.app === k ? (U.min ? 'run' : 'on') : ''}" data-a="open" data-v="${k}">${PC_APPS[k][0]}</div>`).join('') + '</div>'
+      + `<div class="tray"><div class="tbb sm">${ICO_UP}</div><div class="tbb wifi ${U.fly === 'qs' || U.fly === 'wifi' ? 'on' : ''}" data-a="qs">${conn ? ICO_WIFI : ICO_NOWIFI}${ICO_VOL}</div>`
+      + `<div class="tbb clk ${U.fly === 'cal' ? 'on' : ''}" data-a="cal"><span class="ct">${tm}</span><span class="cd">${dt2}</span></div><div class="tbb sm" data-a="cal">${ICO_BELL}</div></div></div>`;
+    if (st.app && !U.min) h += pcWindow(P, st);
+    if (U.fly === 'qs') h += pcQs(P, st);
+    else if (U.fly === 'wifi') h += pcWifi(P, st);
+    else if (U.fly === 'start') h += pcStart(P);
+    else if (U.fly === 'cal') h += pcCal();
+    else if (U.fly === 'ctx') h += pcCtx(U);
+    const N = U.note;
+    if (N && N.until > Date.now()) h += `<div class="note" data-a="note"><div class="na"><span class="ni">${N.ic}</span>${N.app}<span style="margin-left:auto">✕</span></div><b>${N.title}</b>${N.text}</div>`;
   }
   U.scr.innerHTML = h;
-  if (st.app === 'game' && st.scr === 'desk') { const box = U.scr.querySelector('.mg'); if (box) { box.prepend(U.cv); mgLobbyHtml(P, box); } }
-  if (st.app === 'inventor' && U.inv) pcInvDraw(P);
+  if (st.app === 'game' && st.scr === 'desk' && !U.min) { const box = U.scr.querySelector('.mg'); if (box) { box.prepend(U.cv); mgLobbyHtml(P, box); } }
+  if (st.app === 'inventor' && U.inv && !U.min) pcInvDraw(P);
   pcFocus(P);
 }
 function pcWindow(P, st) {
-  const U = P.pcUI, [ic, n] = PC_APPS[st.app];
-  let body = '';
-  if (st.app === 'outlook') body = pcOutlook(P, st);
+  const U = P.pcUI, [ic, n] = PC_APPS[st.app], hung = st.app === 'inventor' && U.inv && U.inv.hung;
+  let body = '', title = n, tab = null;
+  if (st.app === 'outlook') { body = `<div class="olbar"><span>☰</span><div class="ols">${ICO_SEARCH} Suchen</div><span>📅</span><span>🔔</span><span>⚙️</span></div>` + pcOutlook(P, st); title = `${U.folder === 'sent' ? 'Gesendete Elemente' : U.folder === 'spam' ? 'Junk-E-Mail' : 'Posteingang'} – schueler@htl.at – Outlook`; }
   else if (st.app === 'game') body = `<div class="mg"></div>`;
-  else if (st.app === 'inventor') body = `<div style="flex:1;position:relative;background:#2b2b2b"></div>`;
-  return `<div class="win"><div class="wt">${ic}&nbsp; ${n}${st.app === 'outlook' ? ' – Posteingang – schueler@htl.at' : ''}<div class="x" data-a="close">✕</div></div><div class="wb">${body}</div></div>`;
+  else if (st.app === 'inventor') { body = `<div style="flex:1;position:relative;background:#2b2b2b"></div>`; title = 'Autodesk Inventor Professional 2027' + (hung ? ' (Keine Rückmeldung)' : ''); }
+  else if (st.app === 'edge') { const S = U.web != null && st.conn && WLAN.on ? EDGE_SITES[U.web] : null; body = pcEdge(P, st); tab = [S ? tileI(S[2], S[3]) : ICO_EDGE, S ? S[0] : 'Neuer Tab']; }
+  else if (st.app === 'explorer') { body = pcExplorer(P, st); const E = EXF[U.exf || 'home']; tab = [E[1], E[0]]; }
+  const wn = tab ? `<span class="etab"><span class="ni">${tab[0]}</span>${tab[1]}<small>✕</small></span><span class="eplus">+</span>` : title;
+  return `<div class="win w-${st.app} ${U.max ? 'max' : ''} ${hung ? 'hung' : ''}"><div class="wt">${tab ? '' : `<span class="wi">${ic}</span>`}<span class="wn">${wn}</span>`
+    + `<div class="wbtn" data-a="min">${W_MIN}</div><div class="wbtn" data-a="max">${U.max ? W_RES : W_MAX}</div><div class="wbtn x" data-a="close">${W_X}</div></div><div class="wb">${body}</div></div>`;
+}
+function pcQs(P, st) {
+  const U = P.pcUI, q = U.qs || (U.qs = { bt: true }), conn = st.conn && WLAN.on, wl = !st.wOff && !q.air;
+  const t = (k, ic, l) => `<div class="qt ${q[k] ? 'on' : ''}"><div class="qb" data-a="qt" data-v="${k}">${ic}</div><span class="l">${l}</span></div>`;
+  return `<div class="fly qs"><div class="qg"><div class="qt ${wl ? 'on' : ''}"><div class="qb split"><span data-a="wtog">${wl ? ICO_WIFI : ICO_NOWIFI}</span><span data-a="wifi">›</span></div><span class="l">${conn ? 'HTL_Schüler' : wl ? 'WLAN' : 'WLAN aus'}</span></div>`
+    + t('bt', ICO_BT, 'Bluetooth') + t('air', '✈', 'Flugzeugmodus') + t('eco', '🍃', 'Energiesparen') + t('night', '☾', 'Nachtmodus') + t('acc', '♿', 'Barrierefreiheit')
+    + `</div><div class="qsl"><span>☀</span><div class="sl"><i style="width:70%"></i></div></div><div class="qsl">${ICO_VOL}<div class="sl"><i style="width:45%"></i></div></div>`
+    + `<div class="qf"><span>🔌 Netzbetrieb</span><span data-a="blocked" data-v="Einstellungen">⚙️</span></div></div>`;
 }
 function pcWifi(P, st) {
-  const U = P.pcUI;
-  let h = `<div class="fly"><h4>WLAN ${WLAN.on ? '' : '– ⚠️ HTL_Schüler ist deaktiviert'}</h4>`;
-  WIFI_NETS.forEach(([n, sub], i) => {
-    if (i === 0 && !WLAN.on) { h += `<div class="net"><span>📵</span><div>${n}<small>Nicht verfügbar – jemand hat das Netz abgedreht</small></div></div>`; return; }
+  const U = P.pcUI, air = U.qs && U.qs.air, on = !st.wOff && !air;
+  let h = `<div class="fly qs"><div class="wh"><div class="tbb" data-a="qsback">‹</div><b>WLAN</b><div class="tog ${on ? 'on' : ''}" data-a="wtog"><i></i></div></div>`;
+  if (air) h += '<div class="wnone">✈ Der Flugzeugmodus ist aktiviert.</div>';
+  else if (!on) h += '<div class="wnone">WLAN ist ausgeschaltet.</div>';
+  else WIFI_NETS.forEach(([n, sub], i) => {
+    if (i === 0 && !WLAN.on) { h += `<div class="net"><span>${ICO_NOWIFI}</span><div>${n}<small>⚠️ Nicht verfügbar – jemand hat das Netz abgedreht</small></div></div>`; return; }
     const cur2 = i === 0 && st.conn;
-    h += `<div class="net ${cur2 ? 'cur' : ''}" data-a="net" data-v="${i}"><span>${i === 0 && U.connecting ? '⏳' : '📶'}</span><div>${n}<small>${cur2 ? 'Verbunden, gesichert' : i === 0 && U.connecting ? 'Verbindung wird hergestellt …' : sub}</small></div></div>`;
-    if (cur2) h += `<div style="padding:0 .6em .4em 2.6em"><span class="btn grey" data-a="disc">Trennen</span><span class="btn red" data-a="wlanoff">⚠️ HTL_Schüler deaktivieren</span></div>`;
+    h += `<div class="net ${cur2 ? 'cur' : ''}" data-a="net" data-v="${i}"><span>${i === 0 && U.connecting ? '⏳' : ICO_WIFI}</span><div>${n}<small>${cur2 ? 'Verbunden, gesichert' : i === 0 && U.connecting ? 'Verbindung wird hergestellt …' : sub}</small></div></div>`;
+    if (cur2) h += `<div class="nx"><span class="btn grey" data-a="disc">Trennen</span><span class="btn red" data-a="wlanoff">⚠️ HTL_Schüler deaktivieren</span></div>`;
   });
-  if (U.msg) h += `<div style="margin-top:.5em;color:#ffb3a8">${U.msg}</div>`;
-  return h + '</div>';
+  if (U.msg) h += `<div class="wmsg">${U.msg}</div>`;
+  return h + '<div class="qf"><span>Weitere WLAN-Einstellungen</span><span></span></div></div>';
+}
+function pcStart(P) {
+  const U = P.pcUI;
+  return `<div class="start"><div class="ssr" data-a="start">${ICO_SEARCH} Nach Apps, Einstellungen und Dokumenten suchen</div><div class="sh"><b>Angeheftet</b><span class="pill">Alle Apps ›</span></div>`
+    + `<div class="sg">${TB_APPS.map(k => `<div data-a="open" data-v="${k}"><i>${PC_APPS[k][0]}</i>${PC_APPS[k][1]}</div>`).join('')}${START_DECO.map(([n, ic]) => `<div data-a="blocked" data-v="${n}"><i>${ic}</i>${n}</div>`).join('')}</div>`
+    + `<div class="sh rec"><b>Empfohlen</b><span class="pill">Mehr ›</span></div><div class="sr">${START_REC.map(([f, t]) => `<div data-a="exfile" data-v="${f}"><i>${fIco(f)}</i><div>${f}<small>${t}</small></div></div>`).join('')}</div>`
+    + `<div class="sf"><div class="su"><div class="av">${ICO_USER}</div>Schüler</div><div class="tbb" data-a="pwr">${ICO_PWR}</div>`
+    + (U.pwr ? `<div class="pwr"><div data-a="lockpc">🔒 Sperren</div><div data-a="lockpc">↪️ Abmelden</div><div data-a="standup">🚶 Aufstehen</div></div>` : '') + '</div></div>';
+}
+function pcCal() {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth(), first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), pn = new Date(y, m, 0).getDate();
+  let c = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => `<span class="d">${x}</span>`).join('');
+  for (let i = 0; i < 42; i++) { const k = i - first + 1; c += k < 1 ? `<span class="o">${pn + k}</span>` : k > n ? `<span class="o">${k - n}</span>` : `<span class="${k === d.getDate() ? 't' : ''}">${k}</span>`; }
+  return `<div class="fly cal"><div class="ch">${d.toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' })}</div><div class="ch" style="font-weight:400;opacity:.75">${d.toLocaleDateString('de-AT', { month: 'long', year: 'numeric' })}</div><div class="cg">${c}</div><div class="qf"><span>Keine Benachrichtigungen</span><span>🔕</span></div></div>`;
+}
+function pcCtx(U) {
+  const [x, y] = U.ctx || [30, 30];
+  return `<div class="ctx" style="left:${Math.min(x, 70)}%;top:${Math.min(y, 40)}%">` + [['Ansicht', '›'], ['Sortieren nach', '›'], ['Aktualisieren', ''], 0, ['Neu', '›'], 0, ['Anzeigeeinstellungen', ''], ['Anpassen', ''], 0, ['In Terminal öffnen', ''], ['Weitere Optionen anzeigen', '']]
+    .map(it => it ? `<div data-a="ctxi">${it[0]}<span>${it[1]}</span></div>` : '<hr>').join('') + '</div>';
+}
+function pcEdge(P, st) {
+  const U = P.pcUI, conn = st.conn && WLAN.on, S = U.web != null && conn ? EDGE_SITES[U.web] : null;
+  let h = `<div class="edbar"><span data-a="web" data-v="home">←</span><span>→</span><span data-a="web" data-v="${U.web == null ? 'home' : U.web}">↻</span><div class="edurl">${S ? '🔒 https://' + S[1] : 'Im Web suchen oder Webadresse eingeben'}</div><span>☆</span><span>⋯</span></div>`;
+  if (!conn) return h + `<div class="edpg"><div style="font-size:3em">📡</div><h3>Hmm … keine Verbindung möglich.</h3><p>Du bist anscheinend nicht mit dem Internet verbunden.</p><ul><li>WLAN-Verbindung überprüfen (unten rechts in der Taskleiste)</li><li>Netzwerkkabel, Modem und Router überprüfen</li><li>Erneut mit dem HTL_Schüler-WLAN verbinden</li></ul><small>DNS_PROBE_FINISHED_NO_INTERNET</small></div>`;
+  if (!S) return h + `<div class="edpg ntp"><div class="ntc">${pcClock()[0]}</div><div class="eds">${ICO_SEARCH}&nbsp; Im Web suchen</div><div class="edt">${EDGE_SITES.map((s, i) => `<div data-a="web" data-v="${i}"><i style="color:${s[3]}">${s[2]}</i>${s[0]}</div>`).join('')}</div></div>`;
+  let p;
+  if (U.web <= 2) p = `<div class="edblk"><div style="font-size:2.4em">🛡️</div><h3>Diese Website ist gesperrt</h3><p><b>${S[1]}</b> ist im Schulnetz der HTL Eisenstadt blockiert.<br>Kategorie: ${U.web ? 'Soziale Netzwerke' : 'Video-Streaming'}</p><p class="sm">Wenn du glaubst, dass das ein Fehler ist, wende dich an die IT-Abteilung. (Die IT-Abteilung glaubt das nicht.)</p></div>`;
+  else if (U.web === 3) p = `<div class="edblk" style="border-top-color:#f98012"><h3>Moodle · KÜ-Projekt</h3><p>Abgabe fällig: <b>gestern, 23:59</b><br>Abgabestatus: <b style="color:#c42b1c">Keine Abgabe</b><br>Bewertungsstatus: Nicht bewertet</p><p class="sm">Verbleibende Zeit: Die Abgabe ist 1 Tag überfällig.</p></div>`;
+  else if (U.web === 4) p = `<div class="edblk" style="border-top-color:#e09a00"><h3>WebUntis · Heute</h3><p>1. Mathematik · 2. Physik · 3.–4. KÜ · 5.–6. Werkstätte</p><p class="sm">Entfälle heute: keine. 😐</p></div>`;
+  else p = `<div class="edblk" style="border-top-color:#444;text-align:left"><h3 style="font-family:Georgia,serif;font-weight:400;border-bottom:1px solid #ccc;padding-bottom:.2em">Labyrinth</h3><p>Ein <b>Labyrinth</b> ist ein Bauwerk mit verschlungenen Wegen, in dem man sich leicht verirrt. Bekannte Beispiele sind das Labyrinth des Minotauros, Möbelhäuser und die HTL Eisenstadt bei Nacht.</p></div>`;
+  return h + `<div class="edpg">${p}</div>`;
+}
+function pcExplorer(P, st) {
+  const U = P.pcUI, k = U.exf || 'home', [nm, ic] = EXF[k], conn = st.conn && WLAN.on, files = EXFILES[k] || [];
+  let h = `<div class="exnav"><span>←</span><span>→</span><span>↑</span><span>↻</span><div class="exad">${ic} › ${['desk', 'down', 'docs', 'pics'].includes(k) ? 'Dieser PC › ' : ''}${nm}</div><div class="exsr">${ICO_SEARCH} ${nm} durchsuchen</div></div>`
+    + '<div class="excmd"><span>⊕ Neu ⌄</span><span>✂️</span><span>📋</span><span>✏️</span><span>🗑️</span><span>⇅ Sortieren ⌄</span><span>☰ Anzeigen ⌄</span><span>⋯</span></div><div class="exrow"><div class="exl">'
+    + Object.entries(EXF).map(([key, [n, i]]) => (key === 'pc' ? '<hr>' : '') + `<div class="${key === k ? 'sel' : ''}" data-a="exf" data-v="${key}">${i} ${n}</div>`).join('') + '</div><div class="exm">';
+  if (k === 'pc') h += `<div class="drv"><span>💽</span><div>Lokaler Datenträger (C:)<div class="bar"><i class="full" style="width:97%"></i></div><small>3,8 GB frei von 237 GB</small></div></div>`
+    + `<div class="drv"><span>🗄️</span><div>Schüler-Laufwerk (H:)<div class="bar"><i style="width:${conn ? 42 : 0}%"></i></div><small>${conn ? '58 GB frei von 100 GB' : 'Getrennt – keine Netzwerkverbindung'}</small></div></div><div class="drv"><span>💿</span><div>DVD-Laufwerk (D:)<br><small>Kein Datenträger</small></div></div>`;
+  else if (k === 'net') h += `<div class="drv"><span>🌐</span><div>${conn ? 'PCRAUM-LEHRER-01 · DIRECT-Drucker-2OG<br><small>Zugriff verweigert</small>' : 'Die Netzwerkerkennung ist deaktiviert.<br><small>Netzwerkcomputer und -geräte sind nicht sichtbar.</small>'}</div></div>`;
+  else h += `<table><tr><th>Name</th><th>Typ</th><th>Größe</th></tr>${files.map(f => `<tr data-a="exfile" data-v="${f[0]}"><td><span class="ni">${fIco(f[0])}</span> ${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</table>${files.length ? '' : '<div class="drv"><small>Dieser Ordner ist leer.</small></div>'}`;
+  return h + `</div></div><div class="exst">${k === 'pc' ? 3 : k === 'net' ? 0 : files.length} Elemente</div>`;
+}
+function pcFile(P, f) {
+  const st = pcSt(P), e = f.includes('.') ? f.split('.').pop().toLowerCase() : '';
+  if (e === 'ipt') { pcAct(P, 'open', 'inventor'); return; }
+  if (e === 'lnk') { const k = { Outlook: 'outlook', Inventor: 'inventor', Virenjagd: 'game' }[f.split('.')[0]]; if (k && st.app !== k) pcAct(P, 'open', k); return; }
+  const M = {
+    exe: ['🛡️', 'Windows-Sicherheit', 'Microsoft Defender SmartScreen', `Der Start von „${f}“ wurde verhindert. Netter Versuch.`],
+    docx: [tileI('W', '#185abd'), 'Word', 'Lizenz abgelaufen', 'Melde dich mit deinem Schulkonto an, um Word zu verwenden.'],
+    xlsx: [tileI('X', '#107c41'), 'Excel', 'Lizenz abgelaufen', 'Melde dich mit deinem Schulkonto an, um Excel zu verwenden.'],
+    pdf: ['📕', 'Microsoft Edge', 'Datei wird geöffnet …', 'Edge hat beschlossen, diese PDF lieber nicht zu öffnen.'],
+  }[e] || [fIco(f), 'Datei-Explorer', 'Zugriff verweigert', `Du hast keine Berechtigung, „${f}“ zu öffnen.`];
+  pcNote(P, M[0], M[1], M[2], M[3]);
 }
 // ---- Outlook ----
 const MAIL_IN = [
@@ -6646,7 +6933,7 @@ const MAIL_SUBJ = ['DRINGEND: Ihr Auto wird gerade abgeschleppt', 'Sie haben ein
 function pcOutlook(P, st) {
   const U = P.pcUI, ins = MAIL_IN.filter((m, i) => ((levelSeed >> (i % 16)) & 1) || i < 3).slice(0, 6);
   const fold = [['in', `📥 Posteingang (${ins.length})`], ['sent', `📤 Gesendet (${(U.sent || []).length})`], ['spam', '🗑️ Spam']];
-  let h = `<div class="ol-l"><div class="btn" data-a="compose" style="display:block;text-align:center;margin-bottom:.6em">✉️ Neue E-Mail</div>${fold.map(([k, n]) => `<div class="${U.folder === k && !U.comp ? 'sel' : ''}" data-a="fold" data-v="${k}">${n}</div>`).join('')}</div>`;
+  let h = `<div class="olrib"><span class="btn" data-a="compose">✉️ Neue E-Mail</span><span>🗑️ Löschen</span><span>📁 Archivieren</span><span>↩️ Antworten</span><span>↪️ Weiterleiten</span><span>🏷️ Kategorisieren</span></div><div class="olrow"><div class="ol-l"><div class="olh">schueler@htl.at</div>${fold.map(([k, n]) => `<div class="${U.folder === k && !U.comp ? 'sel' : ''}" data-a="fold" data-v="${k}">${n}</div>`).join('')}</div>`;
   const list = U.folder === 'sent' ? (U.sent || []).map(m => ['an ' + m[0], m[1], m[2]]) : U.folder === 'spam' ? [['Prinz aus Nigeria', 'Erbschaft für Sie', 'Ich brauche nur Ihre Kontonummer …']] : ins;
   h += `<div class="ol-m">${list.map((m, i) => `<div class="m ${U.sel === i && !U.comp ? 'sel' : ''}" data-a="mail" data-v="${i}"><b>${m[0]}</b><span>${m[1]}</span></div>`).join('') || '<div class="m"><span>Keine E-Mails</span></div>'}</div>`;
   if (U.comp) {
@@ -6660,7 +6947,7 @@ function pcOutlook(P, st) {
     const m = list[U.sel] || list[0];
     h += `<div class="ol-r">${m ? `<h3>${m[1]}</h3><div class="who">${m[0]}</div><div>${m[2]}</div>` : ''}${U.msg ? `<div class="msg ${U.msgOk ? 'ok' : ''}">${U.msg}</div>` : ''}</div>`;
   }
-  return h;
+  return h + '</div>';
 }
 function pcSend(P) {
   const U = P.pcUI, C = U.comp, st = pcSt(P); if (!C || !C.to) return;
@@ -6689,7 +6976,7 @@ function pcInvTick(P, dt) {
   I.t += dt;
   if (st.scr === 'desk') {
     if (I.t < 2.4) { pcInvDraw(P); return; }
-    if (!I.hung) { I.hung = true; pcInvDraw(P); }
+    if (!I.hung) { I.hung = true; pcInvDraw(P); const W = U.scr.querySelector('.win'); if (W) { W.classList.add('hung'); const wn = W.querySelector('.wn'); if (wn) wn.textContent += ' (Keine Rückmeldung)'; } }
     if (I.t >= I.next && I.t < 7.5) {
       I.next = I.t + Math.max(.05, .35 - (I.t - 2.4) * .07);
       const d = document.createElement('div'); d.className = 'err';
@@ -6699,7 +6986,7 @@ function pcInvTick(P, dt) {
       tones([330 + rnd() * 80, 220], .09, 'square', .045);
     }
     if (I.t > 5) U.bezel.style.transform = `translate(${(rnd() - .5) * 8}px, ${(rnd() - .5) * 6}px)`;
-    if (I.t >= 7.5) { st.scr = 'bsod'; st.app = null; st.conn = false; U.bsodP = 0; U.bezel.style.transform = ''; noiseHit(.5, 0, 'lowpass', 300, .8); pcRender(P); }
+    if (I.t >= 7.5) { st.scr = 'bsod'; st.app = null; U.max = U.min = false; U.fly = null; st.conn = false; U.bsodP = 0; U.bezel.style.transform = ''; noiseHit(.5, 0, 'lowpass', 300, .8); pcRender(P); }
   } else if (st.scr === 'bsod') {
     U.bsodP = Math.min(100, (I.t - 7.5) * 22); const e = U.scr.querySelector('.pct'); if (e) e.textContent = Math.round(U.bsodP);
     if (U.bsodP >= 100) { st.scr = 'boot'; I.bootT = I.t; pcRender(P); }
@@ -6708,29 +6995,63 @@ function pcInvTick(P, dt) {
   }
 }
 // ---- Aktionen & Tastatur ----
-function pcAct(P, a, v) {
+function pcAct(P, a, v, kb) {
   const U = P.pcUI, st = pcSt(P); if (!U) return;
   if (st.scr === 'bsod' || st.scr === 'boot') { if (a === 'standup') pcLeave(P); return; }
+  if (st.scr !== 'desk') {
+    if (a === 'standup') { pcLeave(P); return; }
+    if (a !== 'signin' || st.scr !== 'login') return;
+    st.scr = 'welcome'; click(); pcRender(P);
+    setTimeout(() => {
+      if (st.scr !== 'welcome') return; st.scr = 'desk';
+      if (P.pcSeat == null || pcSt(P) !== st || !P.pcUI) return;
+      if (!U.updNote) { U.updNote = true; pcNote(P, '🔄', 'Windows Update', 'Neustart erforderlich', 'Dein Gerät wird außerhalb der Nutzungszeit neu gestartet, um Updates zu installieren.'); }
+      tones([523, 659, 784], .12, 'sine', .05); pcRender(P);
+    }, 1500);
+    return;
+  }
   if (a !== 'standup' && st.app === 'inventor' && U.inv && a !== 'close') return;   // hängt …
   U.msg = a === 'net' || a === 'send' || a === 'to' || a === 'subj' ? U.msg : '';
   switch (a) {
     case 'standup': pcLeave(P); return;
     case 'open':
-      U.fly = null;
-      if (st.app === 'game' && v !== 'game') mgCloseApp(P);
-      st.app = v; U.comp = null; U.sel = 0; U.folder = 'in';
+      U.fly = null; U.isel = null;
+      if (st.app === v) { U.min = !U.min; click(); break; }
+      if (st.app === 'game') mgCloseApp(P);
+      st.app = v; U.min = false; U.max = v === 'game'; U.comp = null; U.sel = 0; U.folder = 'in'; U.web = null; U.exf = U.exfNext || 'home'; U.exfNext = null;
       if (v === 'inventor') pcInvStart(P);
       if (v === 'game') mgOpenApp(P);
       click(); break;
-    case 'close': if (st.app === 'inventor' && U.inv && U.inv.t > 2.4) return; if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; click(); break;
-    case 'start': U.fly = U.fly === 'start' ? null : 'start'; break;
+    case 'ico': {
+      U.fly = null;
+      if (U.isel !== v && !kb) { U.isel = v; break; }
+      U.isel = null; const app = v === 'bin' ? 'explorer' : v;
+      if (st.app === app) { U.min = false; if (v === 'bin') U.exf = 'bin'; break; }
+      U.exfNext = v === 'bin' ? 'bin' : null; pcAct(P, 'open', app); return;
+    }
+    case 'close': if (st.app === 'inventor' && U.inv && U.inv.t > 2.4) return; if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; U.min = U.max = false; click(); break;
+    case 'min': U.min = true; break;
+    case 'max': U.max = !U.max; break;
+    case 'start': U.fly = U.fly === 'start' ? null : 'start'; U.pwr = false; break;
+    case 'qs': U.fly = U.fly === 'qs' || U.fly === 'wifi' ? null : 'qs'; break;
     case 'wifi': U.fly = U.fly === 'wifi' ? null : 'wifi'; U.msg = ''; break;
-    case 'lockpc': if (st.app === 'game') mgCloseApp(P); st.scr = 'lock'; st.app = null; U.fly = null; break;
+    case 'qsback': U.fly = 'qs'; break;
+    case 'cal': U.fly = U.fly === 'cal' ? null : 'cal'; break;
+    case 'pwr': U.pwr = !U.pwr; break;
+    case 'wtog': st.wOff = !st.wOff; if (st.wOff) st.conn = false; if (U.qs) U.qs.air = false; break;
+    case 'qt': U.qs = U.qs || {}; U.qs[v] = !U.qs[v]; if (v === 'air' && U.qs.air) st.conn = false; break;
+    case 'ctxi': U.fly = null; break;
+    case 'note': U.note = null; break;
+    case 'blocked': { U.fly = null; const d = START_DECO.find(x => x[0] === v); pcNote(P, d ? d[1] : '⚙️', v, 'Zugriff verweigert', 'Diese App wurde von deinem Systemadministrator blockiert.'); break; }
+    case 'exf': U.exf = v; break;
+    case 'exfile': U.fly = null; pcFile(P, String(v)); if (pcSt(P).app === 'inventor' && U.inv) return; break;
+    case 'web': U.web = v === 'home' ? null : +v; click(); break;
+    case 'lockpc': if (st.app === 'game') mgCloseApp(P); st.scr = 'lock'; st.app = null; U.fly = null; U.pwr = false; U.min = U.max = false; break;
     case 'net': {
       const i = +v; U.msg = '';
       if (i === 0) {
-        if (!WLAN.on || st.conn || U.connecting) break;
-        U.connecting = true; setTimeout(() => { U.connecting = false; if (P.pcSeat != null && WLAN.on) { pcSt(P).conn = true; tones([660, 990], .08, 'sine', .06); } pcRender(P); }, 1300);
+        if (!WLAN.on || st.conn || U.connecting || st.wOff || (U.qs && U.qs.air)) break;
+        U.connecting = true; setTimeout(() => { U.connecting = false; if (P.pcSeat != null && WLAN.on && !pcSt(P).wOff) { pcSt(P).conn = true; tones([660, 990], .08, 'sine', .06); } pcRender(P); }, 1300);
       } else U.msg = ['', '❌ Der Netzwerksicherheitsschlüssel ist falsch.', '🌐 Anmeldung erforderlich … die Anmeldeseite lädt nicht.', '⛔ Zugriff verweigert. Das ist das WLAN vom Direktor!', '🖨️ Verbunden mit einem Drucker. Kein Internet.'][i];
       break;
     }
@@ -6743,12 +7064,12 @@ function pcAct(P, a, v) {
     case 'subj': if (U.comp) U.comp.s++; break;
     case 'send': pcSend(P); return;
     case 'mgstart': mgStartReq(P); return;
-    case 'mgclose': st.app = null; mgCloseApp(P); break;
+    case 'mgclose': st.app = null; U.max = false; mgCloseApp(P); break;
   }
   pcRender(P);
 }
 function pcFocusList(P) {
-  const U = P.pcUI, top = U.scr.querySelector('.fly, .start') || U.scr.querySelector('.mglob') || U.scr.querySelector('.win') || U.scr;
+  const U = P.pcUI, top = U.scr.querySelector('.fly, .start, .ctx') || U.scr.querySelector('.mglob') || U.scr.querySelector('.win') || U.scr;
   return [...top.querySelectorAll('[data-a]')];
 }
 function pcFocus(P) {
@@ -6758,21 +7079,22 @@ function pcFocus(P) {
 }
 function pcBack(P) {
   const U = P.pcUI, st = pcSt(P); if (!U) { pcLeave(P); return; }
-  if (U.fly) { U.fly = null; pcRender(P); }
-  else if (st.app && st.scr === 'desk' && !(st.app === 'inventor' && U.inv && U.inv.t > 2.4)) { if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; pcRender(P); }
+  if (U.fly) { U.fly = null; U.pwr = false; pcRender(P); }
+  else if (st.app && st.scr === 'desk' && !U.min && !(st.app === 'inventor' && U.inv && U.inv.t > 2.4)) { if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; U.max = false; pcRender(P); }
   else pcLeave(P);
 }
 function pcKey(P, code) {
   const b = P.kb, has = arr => (arr || []).includes(code), U = P.pcUI, st = pcSt(P); if (!U) return;
   if (has(b.drop)) { pcBack(P); return; }
   if (st.scr === 'lock') { if (has(b.fwd) || has(b.use)) pcUnlock(P); return; }
+  if (st.scr === 'login') { if (has(b.fwd) || has(b.use) || has(b.jump)) pcAct(P, 'signin'); return; }
   if (st.scr !== 'desk') return;
-  if (st.app === 'game' && MG && MG.ph !== 'lobby' && MG.ph !== 'end' && mgMine(P) && !U.scr.querySelector('.fly, .start')) { mgKey(P, code); return; }
+  if (st.app === 'game' && !U.min && MG && MG.ph !== 'lobby' && MG.ph !== 'end' && mgMine(P) && !U.scr.querySelector('.fly, .start, .ctx')) { mgKey(P, code); return; }
   const prev = has(b.fwd) || has(b.left) || has(b.turnL), next = has(b.back) || has(b.right) || has(b.turnR);
   if (prev || next) { U.kbNav = true; U.fi += next ? 1 : -1; pcFocus(P); return; }
-  if (has(b.use) || has(b.jump)) { U.kbNav = true; const L = pcFocusList(P), e = L[U.fi]; if (e) pcAct(P, e.dataset.a, e.dataset.v); }
+  if (has(b.use) || has(b.jump)) { U.kbNav = true; const L = pcFocusList(P), e = L[U.fi]; if (e) pcAct(P, e.dataset.a, e.dataset.v, true); }
 }
-// Uhr, Inventor & Minigame pro Bild
+// Uhr, Benachrichtigungen, Inventor & Minigame pro Bild
 let pcClockT = 0;
 function pcFrame(dt) {
   pcClockT -= dt;
@@ -6780,9 +7102,12 @@ function pcFrame(dt) {
   if (MG && MG.sim) mgStep(MG, dt);
   for (const P of local()) {
     const U = P.pcUI; if (!U || P.pcSeat == null) continue;
-    if (tick) { const [tm, d2] = pcClock(), a = U.scr.querySelector('.ct'), b2 = U.scr.querySelector('.cd'), c = U.scr.querySelector('.lt b'); if (a) a.textContent = tm; if (b2) b2.textContent = d2; if (c) c.textContent = tm; }
+    if (tick) {
+      const [tm, d2] = pcClock(), a = U.scr.querySelector('.ct'), b2 = U.scr.querySelector('.cd'), c = U.scr.querySelector('.lt b'); if (a) a.textContent = tm; if (b2) b2.textContent = d2; if (c) c.textContent = tm;
+      if (U.note && U.note.until < Date.now()) { U.note = null; const n = U.scr.querySelector('.note'); if (n) n.remove(); }
+    }
     pcInvTick(P, dt);
-    if (pcSt(P).app === 'game' && pcSt(P).scr === 'desk') mgView(P);
+    if (pcSt(P).app === 'game' && pcSt(P).scr === 'desk' && !U.min) mgView(P);
   }
 }
 // ---- WLAN: Lehrer drehen durch und reparieren es in der PC-Werkstatt ----
