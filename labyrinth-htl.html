@@ -334,7 +334,18 @@
   body.split .pcui .sg { grid-template-columns:repeat(5, 1fr); } body.split .pcui .start .rec, body.split .pcui .start .sr { display:none; }
   body.split .pcui .start { padding:1em 1.2em 0; } body.split .pcui .sf { margin:1em -1.2em 0; padding:.5em 1.4em; }
   body.split .pcui .ol-l { width:7.5em; } body.split .pcui .ol-m { width:10.5em; }
-  .pcui .scr.night { filter:sepia(.38) saturate(1.25) brightness(.93); }
+  .pcui .scr.night::after { content:""; position:absolute; inset:0; background:rgba(255,150,40,.16); pointer-events:none; z-index:50; }
+  .pcui .hsw { position:absolute; z-index:7; display:none; background:#000; } .pcui .hsw iframe { width:100%; height:100%; border:0; display:block; }
+  .pcui .ssr input { flex:1; background:none; border:0; outline:0; color:#fff; font:inherit; min-width:0; }
+  .pcui .start.srch { padding-bottom:1.2em; } .pcui .sres { margin-top:.6em; min-height:13em; }
+  .pcui .sh2 { font-size:.85em; font-weight:600; margin:.9em .3em .45em; }
+  .pcui .sbest { display:flex; gap:1em; align-items:center; padding:.9em 1em; border-radius:6px; background:rgba(255,255,255,.07); }
+  .pcui .sbest i, .pcui .sli i { font-style:normal; font-size:2.8em; line-height:1; display:flex; } .pcui .sli i { font-size:1.6em; }
+  .pcui .sbest > div { flex:1; min-width:0; } .pcui .sbest small, .pcui .sli small { display:block; opacity:.6; font-size:.85em; }
+  .pcui .sgo { font-size:.8em; padding:.3em .9em; border-radius:4px; background:rgba(255,255,255,.1); }
+  .pcui .sli { display:flex; gap:.7em; align-items:center; padding:.45em .6em; border-radius:5px; font-size:.88em; } .pcui .sli > div { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pcui .sli:hover, .pcui .sbest:hover { background:rgba(255,255,255,.11); }
+  .pcui .snone { opacity:.7; padding:2.5em 1em; text-align:center; font-size:.9em; }
   .pcui .ni { display:inline-flex; align-items:center; }
   .pcui .av svg.appic { width:60%; height:60%; stroke:#7d8896; stroke-width:1.3; }
   .pcui .lgicons svg.appic, .pcui .lock .lw svg.appic { width:1em; height:1em; }
@@ -6681,7 +6692,7 @@ function pcLeave(P, quiet) {
   if (P.pcSeat == null) return;
   const s = PCS[P.pcSeat], U = P.pcUI;
   if (U && U.app === 'game') mgCloseApp(P);
-  if (U) { U.el.style.display = 'none'; U.fly = null; }
+  if (U) { pcHsKill(P); U.el.style.display = 'none'; U.fly = null; }
   if (P.view) P.view.classList.remove('pcon');
   P.pcSeat = null; P.codeOpen = false;
   if (s) withP(P, () => { const dx = s.x - s.mx, dz = s.z - s.mz, n = Math.hypot(dx, dz) || 1; const nx2 = s.x + dx / n * .45, nz2 = s.z + dz / n * .45; if (!blockedAt(cur, nx2, nz2, R)) { px = nx2; pz = nz2; } pitch = 0; });
@@ -6707,8 +6718,15 @@ function pcEl(P) {
       return;
     }
     e.stopPropagation();
-    if (U.fly && !a.closest('.fly, .start, .ctx') && !['start', 'qs', 'cal', 'wifi'].includes(a.dataset.a)) { U.fly = null; U.pwr = false; }
+    if (U.fly && !a.closest('.fly, .start, .ctx') && !['start', 'search', 'qs', 'cal', 'wifi'].includes(a.dataset.a)) { U.fly = null; U.pwr = false; }
     pcAct(P, a.dataset.a, a.dataset.v);
+  });
+  el.addEventListener('input', e => { if (!e.target.classList.contains('sq')) return; U.q = e.target.value; U.fi = 0; const r = U.scr.querySelector('.sres'); if (r) r.innerHTML = pcSearchRes(P); });
+  el.addEventListener('keydown', e => {
+    if (!e.target.classList || !e.target.classList.contains('sq')) return;
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); e.target.blur(); pcBack(P); }
+    else if (e.key === 'Enter') { e.preventDefault(); const r = U.scr.querySelector('.sres [data-a]'); if (r) pcAct(P, r.dataset.a, r.dataset.v); }
   });
   // Rechtsklick auf den Desktop: Kontextmenü
   el.addEventListener('contextmenu', e => {
@@ -6772,7 +6790,8 @@ const WIN_WALL = (() => {
     + `<rect width="1600" height="1000" fill="url(#wbg)"/><ellipse cx="800" cy="560" rx="560" ry="400" fill="url(#wgl)"/><g transform="translate(800 720)">`
     + [-72, -36, 0, 36, 72].map((a, i) => pet(a, 1.32, i % 2 ? 'wp2' : 'wp1', .93)).join('') + [-52, -18, 18, 52].map(a => pet(a, 1.02, 'wp3', .72)).join('') + pet(0, .66, 'wp3', .9) + '</g></svg>';
 })();
-const PC_APPS = { explorer: [ICO_EXPL, 'Datei-Explorer'], edge: [ICO_EDGE, 'Microsoft Edge'], outlook: [LOGO_OUTLOOK, 'Outlook'], game: ['🦠', 'Virenjagd'], inventor: [LOGO_INVENTOR, 'Inventor'] };
+const ICO_HORROR = svgI('<rect x="2" y="2" width="20" height="20" rx="4" fill="#120406"/><text x="12" y="14.6" text-anchor="middle" font-size="8" font-weight="900" fill="#e01b24" font-family="Impact,Arial Black,sans-serif">HTL</text><path d="M6.5 15.5v2.6M9.6 15.5v4M14.2 15.5v2M17.4 15.5v3.2" stroke="#e01b24" stroke-width="1.3" stroke-linecap="round"/>');
+const PC_APPS = { explorer: [ICO_EXPL, 'Datei-Explorer'], edge: [ICO_EDGE, 'Microsoft Edge'], outlook: [LOGO_OUTLOOK, 'Outlook'], game: ['🦠', 'Virenjagd'], inventor: [LOGO_INVENTOR, 'Inventor'], horror: [ICO_HORROR, 'HTL Horror Simulator'] };   // horror: nur über die Suche
 const DESK_ICONS = ['bin', 'edge', 'outlook', 'game', 'inventor'], TB_APPS = ['explorer', 'edge', 'outlook', 'game', 'inventor'];
 const START_DECO = [['Word', tileI('W', '#185abd')], ['Excel', tileI('X', '#107c41')], ['PowerPoint', tileI('P', '#c43e1c')], ['OneNote', tileI('N', '#7719aa')], ['Teams', tileI('T', '#5059c9')],
   ['Microsoft Store', '🛍️'], ['Einstellungen', '⚙️'], ['Rechner', '🧮'], ['Editor', '📝'], ['Paint', '🎨'], ['Fotos', '🖼️'], ['Uhr', '⏰'], ['Snipping Tool', '✂️']];
@@ -6811,8 +6830,8 @@ function pcRender(P) {
     const hr = new Date().getHours(), night = hr >= 18 || hr < 7;
     h = `<div class="wall">${WIN_WALL}</div><div class="icons">${DESK_ICONS.map(k => { const [ic, n] = k === 'bin' ? [ICO_BIN, 'Papierkorb'] : PC_APPS[k]; return `<div class="ico ${U.isel === k ? 'sel' : ''}" data-a="ico" data-v="${k}"><i>${ic}</i>${n}</div>`; }).join('')}</div>`;
     h += `<div class="tb"><div class="wx"><span>${night ? '🌙' : '⛅'}</span><div>${night ? 2 : 4} °C<br><small>${night ? 'Klar' : 'Bewölkt'}</small></div></div>`
-      + `<div class="tbc"><div class="tbb st ${U.fly === 'start' ? 'on' : ''}" data-a="start">${ICO_WIN}</div><div class="tbb st" data-a="start">${ICO_SEARCH}</div><div class="tbb st tv">${ICO_TASKV}</div>`
-      + TB_APPS.map(k => `<div class="tbb ${st.app === k ? (U.min ? 'run' : 'on') : ''}" data-a="open" data-v="${k}">${PC_APPS[k][0]}</div>`).join('') + '</div>'
+      + `<div class="tbc"><div class="tbb st ${U.fly === 'start' ? 'on' : ''}" data-a="start">${ICO_WIN}</div><div class="tbb st" data-a="search">${ICO_SEARCH}</div><div class="tbb st tv">${ICO_TASKV}</div>`
+      + TB_APPS.concat(st.app && !TB_APPS.includes(st.app) ? [st.app] : []).map(k => `<div class="tbb ${st.app === k ? (U.min ? 'run' : 'on') : ''}" data-a="open" data-v="${k}">${PC_APPS[k][0]}</div>`).join('') + '</div>'
       + `<div class="tray"><div class="tbb sm">${ICO_UP}</div><div class="tbb wifi ${U.fly === 'qs' || U.fly === 'wifi' ? 'on' : ''}" data-a="qs">${conn ? ICO_WIFI : ICO_NOWIFI}${ICO_VOL}</div>`
       + `<div class="tbb clk ${U.fly === 'cal' ? 'on' : ''}" data-a="cal"><span class="ct">${tm}</span><span class="cd">${dt2}</span></div><div class="tbb sm" data-a="cal">${ICO_BELL}</div></div></div>`;
     if (st.app && !U.min) h += pcWindow(P, st);
@@ -6821,13 +6840,15 @@ function pcRender(P) {
     else if (U.fly === 'start') h += pcStart(P);
     else if (U.fly === 'cal') h += pcCal();
     else if (U.fly === 'ctx') h += pcCtx(U);
+    else if (U.fly === 'search') h += pcSearch(P);
     const N = U.note;
     if (N && N.until > Date.now()) h += `<div class="note" data-a="note"><div class="na"><span class="ni">${N.ic}</span>${N.app}<span style="margin-left:auto">✕</span></div><b>${N.title}</b>${N.text}</div>`;
   }
   U.scr.innerHTML = h;
   if (st.app === 'game' && st.scr === 'desk' && !U.min) { const box = U.scr.querySelector('.mg'); if (box) { box.prepend(U.cv); mgLobbyHtml(P, box); } }
   if (st.app === 'inventor' && U.inv && !U.min) pcInvDraw(P);
-  pcFocus(P);
+  const sq = U.scr.querySelector('.sq'); if (sq && !(P.kb && !P.kb.mouse)) { sq.focus({ preventScroll: true }); const n = sq.value.length; sq.setSelectionRange(n, n); }
+  pcFocus(P); pcHsSync(P);
 }
 function pcWindow(P, st) {
   const U = P.pcUI, [ic, n] = PC_APPS[st.app], hung = st.app === 'inventor' && U.inv && U.inv.hung;
@@ -6836,6 +6857,7 @@ function pcWindow(P, st) {
   else if (st.app === 'game') body = `<div class="mg"></div>`;
   else if (st.app === 'inventor') { body = `<div style="flex:1;position:relative;background:#2b2b2b"></div>`; title = 'Autodesk Inventor Professional 2027' + (hung ? ' (Keine Rückmeldung)' : ''); }
   else if (st.app === 'edge') { const S = U.web != null && st.conn && WLAN.on ? EDGE_SITES[U.web] : null; body = pcEdge(P, st); tab = [S ? tileI(S[2], S[3]) : ICO_EDGE, S ? S[0] : 'Neuer Tab']; }
+  else if (st.app === 'horror') body = '<div class="hsph" style="flex:1;background:#000"></div>';
   else if (st.app === 'explorer') { body = pcExplorer(P, st); const E = EXF[U.exf || 'home']; tab = [E[1], E[0]]; }
   const wn = tab ? `<span class="etab"><span class="ni">${tab[0]}</span>${tab[1]}<small>✕</small></span><span class="eplus">+</span>` : title;
   return `<div class="win w-${st.app} ${U.max ? 'max' : ''} ${hung ? 'hung' : ''}"><div class="wt">${tab ? '' : `<span class="wi">${ic}</span>`}<span class="wn">${wn}</span>`
@@ -6865,7 +6887,7 @@ function pcWifi(P, st) {
 }
 function pcStart(P) {
   const U = P.pcUI;
-  return `<div class="start"><div class="ssr" data-a="start">${ICO_SEARCH} Nach Apps, Einstellungen und Dokumenten suchen</div><div class="sh"><b>Angeheftet</b><span class="pill">Alle Apps ›</span></div>`
+  return `<div class="start"><div class="ssr" data-a="search">${ICO_SEARCH} Nach Apps, Einstellungen und Dokumenten suchen</div><div class="sh"><b>Angeheftet</b><span class="pill">Alle Apps ›</span></div>`
     + `<div class="sg">${TB_APPS.map(k => `<div data-a="open" data-v="${k}"><i>${PC_APPS[k][0]}</i>${PC_APPS[k][1]}</div>`).join('')}${START_DECO.map(([n, ic]) => `<div data-a="blocked" data-v="${n}"><i>${ic}</i>${n}</div>`).join('')}</div>`
     + `<div class="sh rec"><b>Empfohlen</b><span class="pill">Mehr ›</span></div><div class="sr">${START_REC.map(([f, t]) => `<div data-a="exfile" data-v="${f}"><i>${fIco(f)}</i><div>${f}<small>${t}</small></div></div>`).join('')}</div>`
     + `<div class="sf"><div class="su"><div class="av">${ICO_USER}</div>Schüler</div><div class="tbb" data-a="pwr">${ICO_PWR}</div>`
@@ -6994,6 +7016,45 @@ function pcInvTick(P, dt) {
     if (I.t - I.bootT > 2.6) { st.scr = 'lock'; U.inv = null; U.fly = null; pcRender(P); tones([523, 784], .2, 'sine', .07); }
   }
 }
+// ---- Windows-Suche & versteckte App "HTL Horror Simulator" (das ganze Spiel noch einmal, im Fenster) ----
+const pcEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function pcSearch(P) {
+  const U = P.pcUI;
+  return `<div class="start srch"><div class="ssr">${ICO_SEARCH}<input class="sq" placeholder="Hier eingeben, um zu suchen" value="${pcEsc(U.q || '')}" autocomplete="off" spellcheck="false" enterkeyhint="search"></div><div class="sres">${pcSearchRes(P)}</div></div>`;
+}
+function pcSearchRes(P) {
+  const U = P.pcUI, q = (U.q || '').trim().toLowerCase();
+  if (!q) return '<div class="snone">Gib etwas ein, um nach Apps, Dateien und Einstellungen zu suchen.</div>';
+  const R = [];
+  for (const [k, [ic, n]] of Object.entries(PC_APPS)) if (k !== 'horror' || q.length >= 3) R.push([n, ic, 'open', k, 'App']);
+  for (const [n, ic] of START_DECO) R.push([n, ic, 'blocked', n, 'App']);
+  for (const f of new Set([...START_REC.map(r => r[0]), ...Object.values(EXFILES).flat().map(r => r[0])])) R.push([f, fIco(f), 'exfile', f, 'Datei']);
+  const ws = q.split(/\s+/), M = R.filter(r => ws.every(w => r[0].toLowerCase().includes(w)))
+    .sort((a, b) => (b[0].toLowerCase().startsWith(q) - a[0].toLowerCase().startsWith(q)) || (a[4] === 'App' ? -1 : 1) - (b[4] === 'App' ? -1 : 1));
+  if (!M.length) return `<div class="snone">Keine Ergebnisse für „${pcEsc(q)}“</div>`;
+  const [b, ...rest] = M;
+  return `<div class="sh2">Höchste Übereinstimmung</div><div class="sbest" data-a="${b[2]}" data-v="${b[3]}"><i>${b[1]}</i><div><b>${b[0]}</b><small>${b[4]}</small></div><span class="sgo">Öffnen</span></div>`
+    + (rest.length ? '<div class="sh2">Weitere Ergebnisse</div>' + rest.slice(0, 5).map(r => `<div class="sli" data-a="${r[2]}" data-v="${r[3]}"><i>${r[1]}</i><div>${r[0]}<small>${r[4]}</small></div></div>`).join('') : '');
+}
+// Das Spiel im Spiel: gleiche Seite (normal / Analyse / Touch) in einem iframe, das neben dem Bildschirm-Inhalt liegt,
+// damit es beim Neuzeichnen der Oberfläche nicht neu geladen wird.
+function pcHsOpen(P) {
+  const U = P.pcUI; if (!U) return; pcHsKill(P);
+  const w = document.createElement('div'); w.className = 'hsw';
+  const f = document.createElement('iframe'); f.src = location.href.split('#')[0]; f.title = 'HTL Horror Simulator';
+  f.setAttribute('allow', 'fullscreen; autoplay; pointer-lock');
+  w.appendChild(f); U.bezel.appendChild(w); U.hs = w;
+}
+function pcHsKill(P) { const U = P.pcUI; if (U && U.hs) { U.hs.remove(); U.hs = null; } }
+function pcHsSync(P) {
+  const U = P.pcUI; if (!U) return; const st = pcSt(P);
+  if (st.app !== 'horror') { pcHsKill(P); return; }
+  if (!U.hs) pcHsOpen(P);
+  const ph = st.scr === 'desk' && !U.min && U.scr.querySelector('.hsph');
+  if (!ph) { U.hs.style.display = 'none'; return; }
+  const a = ph.getBoundingClientRect(), b = U.bezel.getBoundingClientRect(), s = U.hs.style;
+  s.display = 'block'; s.left = (a.left - b.left - U.bezel.clientLeft) + 'px'; s.top = (a.top - b.top - U.bezel.clientTop) + 'px'; s.width = a.width + 'px'; s.height = a.height + 'px';
+}
 // ---- Aktionen & Tastatur ----
 function pcAct(P, a, v, kb) {
   const U = P.pcUI, st = pcSt(P); if (!U) return;
@@ -7018,7 +7079,8 @@ function pcAct(P, a, v, kb) {
       U.fly = null; U.isel = null;
       if (st.app === v) { U.min = !U.min; click(); break; }
       if (st.app === 'game') mgCloseApp(P);
-      st.app = v; U.min = false; U.max = v === 'game'; U.comp = null; U.sel = 0; U.folder = 'in'; U.web = null; U.exf = U.exfNext || 'home'; U.exfNext = null;
+      if (st.app === 'horror') pcHsKill(P);
+      st.app = v; U.min = false; U.max = v === 'game' || v === 'horror'; U.comp = null; U.sel = 0; U.folder = 'in'; U.web = null; U.exf = U.exfNext || 'home'; U.exfNext = null;
       if (v === 'inventor') pcInvStart(P);
       if (v === 'game') mgOpenApp(P);
       click(); break;
@@ -7029,10 +7091,11 @@ function pcAct(P, a, v, kb) {
       if (st.app === app) { U.min = false; if (v === 'bin') U.exf = 'bin'; break; }
       U.exfNext = v === 'bin' ? 'bin' : null; pcAct(P, 'open', app); return;
     }
-    case 'close': if (st.app === 'inventor' && U.inv && U.inv.t > 2.4) return; if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; U.min = U.max = false; click(); break;
+    case 'close': if (st.app === 'inventor' && U.inv && U.inv.t > 2.4) return; if (st.app === 'horror') pcHsKill(P); if (st.app === 'game') mgCloseApp(P); st.app = null; U.inv = null; U.min = U.max = false; click(); break;
     case 'min': U.min = true; break;
     case 'max': U.max = !U.max; break;
     case 'start': U.fly = U.fly === 'start' ? null : 'start'; U.pwr = false; break;
+    case 'search': U.fly = U.fly === 'search' ? null : 'search'; U.q = ''; U.fi = 0; U.pwr = false; break;
     case 'qs': U.fly = U.fly === 'qs' || U.fly === 'wifi' ? null : 'qs'; break;
     case 'wifi': U.fly = U.fly === 'wifi' ? null : 'wifi'; U.msg = ''; break;
     case 'qsback': U.fly = 'qs'; break;
@@ -7046,7 +7109,7 @@ function pcAct(P, a, v, kb) {
     case 'exf': U.exf = v; break;
     case 'exfile': U.fly = null; pcFile(P, String(v)); if (pcSt(P).app === 'inventor' && U.inv) return; break;
     case 'web': U.web = v === 'home' ? null : +v; click(); break;
-    case 'lockpc': if (st.app === 'game') mgCloseApp(P); st.scr = 'lock'; st.app = null; U.fly = null; U.pwr = false; U.min = U.max = false; break;
+    case 'lockpc': if (st.app === 'game') mgCloseApp(P); pcHsKill(P); st.scr = 'lock'; st.app = null; U.fly = null; U.pwr = false; U.min = U.max = false; break;
     case 'net': {
       const i = +v; U.msg = '';
       if (i === 0) {
@@ -7089,6 +7152,11 @@ function pcKey(P, code) {
   if (st.scr === 'lock') { if (has(b.fwd) || has(b.use)) pcUnlock(P); return; }
   if (st.scr === 'login') { if (has(b.fwd) || has(b.use) || has(b.jump)) pcAct(P, 'signin'); return; }
   if (st.scr !== 'desk') return;
+  if (U.fly === 'search' && ![b.fwd, b.back, b.left, b.right, b.use, b.drop, b.jump, b.turnL, b.turnR].some(a => (a || []).includes(code))) {
+    const m = /^Key([A-Z])$/.exec(code) || /^Digit(\d)$/.exec(code);
+    if (code === 'Backspace') U.q = (U.q || '').slice(0, -1); else if (code === 'Space') U.q = (U.q || '') + ' '; else if (m) U.q = (U.q || '') + m[1].toLowerCase(); else return;
+    U.fi = 0; pcRender(P); return;
+  }
   if (st.app === 'game' && !U.min && MG && MG.ph !== 'lobby' && MG.ph !== 'end' && mgMine(P) && !U.scr.querySelector('.fly, .start, .ctx')) { mgKey(P, code); return; }
   const prev = has(b.fwd) || has(b.left) || has(b.turnL), next = has(b.back) || has(b.right) || has(b.turnR);
   if (prev || next) { U.kbNav = true; U.fi += next ? 1 : -1; pcFocus(P); return; }
@@ -7106,7 +7174,7 @@ function pcFrame(dt) {
       const [tm, d2] = pcClock(), a = U.scr.querySelector('.ct'), b2 = U.scr.querySelector('.cd'), c = U.scr.querySelector('.lt b'); if (a) a.textContent = tm; if (b2) b2.textContent = d2; if (c) c.textContent = tm;
       if (U.note && U.note.until < Date.now()) { U.note = null; const n = U.scr.querySelector('.note'); if (n) n.remove(); }
     }
-    pcInvTick(P, dt);
+    pcInvTick(P, dt); pcHsSync(P);
     if (pcSt(P).app === 'game' && pcSt(P).scr === 'desk' && !U.min) mgView(P);
   }
 }
