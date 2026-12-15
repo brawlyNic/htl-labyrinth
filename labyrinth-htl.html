@@ -3524,6 +3524,7 @@ function moveTeacher(T, tx, tz, speed, dt) {
 function canSee(T, d, dx, dz, ignoreHidden) {
   if ((hidden && !ignoreHidden) || state !== 'play' || graceT > 0) return false;
   if (isWC(cur, cellAt(px, pz))) return false;          // ins Klo kommt kein Lehrer
+  if (ME && ME.pcSeat != null) return false;           // wer am Schul-PC sitzt, ist sicher
   const range = (fl.val > .4 ? 16 : 6.5) * (ME && ME.crouch ? .8 : 1) * (T.alarm ? 1.6 : 1);   // alarmiert: sieht weiter (aber nicht durch Wände)
   if (d > range) return false;
   if (d > 2.2) { const fx = Math.sin(T.dir), fz = Math.cos(T.dir); if ((dx * fx + dz * fz) / d < Math.cos(T.alarm ? 1.4 : 1.15)) return false; }
@@ -3851,7 +3852,7 @@ function updateChalks(dt) {
     if (u >= 1) {
       c.m.parent && c.m.parent.remove(c.m); chalks.splice(i, 1);
       const P = c.target;
-      if (c.hit && P && P.f === c.f && !P.hidden && P.graceT <= 0 && state === 'play') {
+      if (c.hit && P && P.f === c.f && !P.hidden && P.pcSeat == null && P.graceT <= 0 && state === 'play') {
         if (P.ctrl === 'remote') netSendTo(P, { t: 'stun' }); else withP(P, stunMe);
       } else noiseHit(.12, 0, 'highpass', 2500, .08);
     }
@@ -6268,6 +6269,7 @@ function remoteCaught(P, T) {   // läuft am Host, wenn ein Lehrer einen Gast er
 function catchPlayer(T, force) {
   if (state !== 'play' || graceT > 0) return;
   if (isWC(cur, cellAt(px, pz))) return;
+  if (ME.pcSeat != null) return;                            // am Schul-PC kann dich niemand fangen
   if (hidden && !force) return;                             // im Spind und unter Tischen bist du immer sicher
   if (hidden && hiddenIn && hiddenIn.kind === 'locker') setLockerDoor(hiddenIn, true);
   if (T.type === 'wart' && MOWER.holder === ME) mountWart(T);   // er holt sich seinen Mäher
@@ -8350,9 +8352,9 @@ function pickTarget(T) {
   if (!act.length) return null;
   const same = act.filter(P => P.f === T.f);
   if (!same.length) return T.lastTarget && act.includes(T.lastTarget) ? T.lastTarget : act[0];
-  if (T.state === 'chase' && T.lastTarget && same.includes(T.lastTarget) && (!T.lastTarget.hidden || (T.sawHide && T.lastTarget.hiddenIn === T.sawHide))) return T.lastTarget;
+  if (T.state === 'chase' && T.lastTarget && same.includes(T.lastTarget) && (T.lastTarget.pcSeat == null) && (!T.lastTarget.hidden || (T.sawHide && T.lastTarget.hiddenIn === T.sawHide))) return T.lastTarget;
   let best = same[0], bd = 1e9;
-  for (const P of same) { const d = Math.hypot(P.px - T.x, P.pz - T.z) + (P.hidden ? 40 : 0) + (P.graceT > 0 ? 30 : 0); if (d < bd) { bd = d; best = P; } }
+  for (const P of same) { const d = Math.hypot(P.px - T.x, P.pz - T.z) + (P.hidden || P.pcSeat != null ? 40 : 0) + (P.graceT > 0 ? 30 : 0); if (d < bd) { bd = d; best = P; } }
   return best;
 }
 function updateTeachers(dt, t) {
@@ -8376,7 +8378,7 @@ function updateTeachers(dt, t) {
         if (T.huntT <= 0 || !H || H.expelled || !H.active || !players.includes(H)) { T.huntT = 0; T.huntP = null; if (T.state === 'rush') { T.state = 'search'; T.searchT = 3; T.path = null; } }
         else if (T.state !== 'chase') {
           if (T.type === 'wart' && !T.fetch && H.f !== -1) { /* der Schulwart verfolgt dich nicht aus dem Keller hinaus – er wartet unten */ }
-          else if (!H.hidden && !isWC(Fl[H.f], cellAt(H.px, H.pz))) { if (T.rushF !== H.f) T.stairK = null; T.lx = H.px; T.lz = H.pz; T.rushF = H.f; }
+          else if (!H.hidden && H.pcSeat == null && !isWC(Fl[H.f], cellAt(H.px, H.pz))) { if (T.rushF !== H.f) T.stairK = null; T.lx = H.px; T.lz = H.pz; T.rushF = H.f; }
           T.state = 'rush';
         }
       }
