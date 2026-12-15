@@ -5537,10 +5537,18 @@ function setOutside(on) {
    MENÜS & VOLLBILD
    ===================================================================== */
 const overlay = document.getElementById('overlay'), panel = document.getElementById('panel');
+// Vollbild nur im äußersten Spiel (ein Spiel im Spiel würde sonst seinen Rahmen bildschirmfüllend machen).
+// Im Vollbild wird Esc gesperrt (Keyboard Lock): Esc geht dann an das Spiel mit dem Fokus – also das innerste –
+// statt das Vollbild des äußersten zu beenden. Raus aus dem Vollbild: Esc gedrückt halten (zeigt Chrome an) oder im Menü.
+const TOP = (() => { try { return window.top === window; } catch (e) { return false; } })();
+function escLock() { try { if (TOP && document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {}); } catch (e) {} }
 function goFull() {
+  if (!TOP) return;
   const el = document.documentElement;
-  if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).then(escLock, () => {});
+  else escLock();
 }
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) escLock(); else try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (e) {} });
 function toggleFull() {
   fsPref = !fsPref;
   try { localStorage.setItem('htl-fs', fsPref ? '1' : '0'); } catch (e) {}
