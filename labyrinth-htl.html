@@ -2615,7 +2615,7 @@ function drawPlan(g, F, W, H, hx, hz) {
   }
   // offene Aufgaben (gelbe Kreise mit Symbol)
   if (ME) for (const id of tasksFor(ME)) {
-    if ((ME.pdone || []).includes(id)) continue;
+    if (taskDone(ME, id)) continue;
     const icon = taskDef(id).icon;
     for (const s0 of taskSpots(ME, id)) {
       if (s0.f !== F.f || s0.small) continue;
@@ -4754,34 +4754,62 @@ const PTASKS = [
   { id: 'vend3',  icon: '🥤', name: 'An 3 verschiedenen Automaten etwas kaufen', short: 'An 3 Automaten kaufen' },
   { id: 'rucksack', icon: '🎒', name: 'Aus einer Klasse einen offenen Rucksack klauen', short: 'Rucksack klauen (Klasse)' },
   { id: 'pcgame', icon: '🦠', name: 'Am Schul-PC im PC-Raum (EG) eine Runde Virenjagd gewinnen', short: 'Virenjagd gewinnen (PC-Raum, EG)' },
+  { id: 'hangar', icon: '🛩️', name: 'Den Rasenmähroboter des Schulwarts bis in den Hangar zum Flugzeug bringen', short: 'Mäher in den Hangar bringen (Keller → EG)' },
 ];
 const TASK_N = 5;
 // Schwierigkeit: schwer = Lehrer-Radar, Rasenmähroboter · mittel = Roboter, Maus · alles andere leicht
-const TASK_LEVEL = { radar: 'schwer', maeher: 'schwer', robo: 'mittel', maus: 'mittel', pcgame: 'mittel' };
+// sehr sehr schwer (nur im Mehrspielermodus, gemeinsam) = Mäher bis in den Hangar
+const TASK_LEVEL = { radar: 'schwer', maeher: 'schwer', robo: 'mittel', maus: 'mittel', pcgame: 'mittel', hangar: 'extrem' };
 const taskLevel = id => TASK_LEVEL[id] || 'leicht';
 const taskDef = id => PTASKS.find(t => t.id === id);
+// Mehrspieler (Splitscreen, online): 4 gemeinsame Aufgaben (leicht, mittel, schwer, sehr sehr schwer) – wer eine erledigt,
+// erledigt sie für alle – und dazu für jeden eine eigene mittlere. Einzelspieler: 3 leichte, 1 mittlere, 1 schwere.
+const multiTasks = () => mode !== 'single';
+function sharedTasks() {
+  if (!multiTasks()) return [];
+  if (sharedTasks.seed === levelSeed && sharedTasks.ids) return sharedTasks.ids;
+  const r = seeded((levelSeed | 0) ^ 0x5eed);
+  const one = (lvl, not) => { const a = PTASKS.map(t => t.id).filter(id => taskLevel(id) === lvl && !(not || []).includes(id)); return a[(r() * a.length) | 0]; };
+  sharedTasks.seed = levelSeed;
+  return (sharedTasks.ids = [one('leicht'), one('mittel'), one('schwer', ['maeher']), one('extrem')]);   // Mäher klauen steckt schon in „Mäher in den Hangar“
+}
+const isShared = id => sharedTasks().includes(id);
 // gleiche Auswahl auf allen Rechnern: hängt nur vom Level-Seed und dem Spieler-Platz ab
 function tasksFor(P) {
-  if (P.taskSeed === levelSeed && P.ptasks) return P.ptasks;
+  const tm = multiTasks() ? 'm' : 's';
+  if (P.taskSeed === levelSeed && P.taskMode === tm && P.ptasks) return P.ptasks;
   let h = levelSeed | 0; for (const ch of keyOf(P)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
   const r = seeded(h), ids = PTASKS.map(t => t.id);
   const pickN = (lvl, n) => { const a = ids.filter(id => taskLevel(id) === lvl); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
-  P.ptasks = [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)]; P.taskSeed = levelSeed; if (!P.pdone) P.pdone = [];
+  if (tm === 'm') {
+    // eigene mittlere: nicht die gemeinsame; verschiedene Spieler bekommen der Reihe nach verschiedene
+    const sh = sharedTasks(), pool = ids.filter(id => taskLevel(id) === 'mittel' && !sh.includes(id));
+    P.ptasks = [...sh, pool[(((levelSeed >>> 3) + (P.idx | 0)) % pool.length + pool.length) % pool.length]];
+  } else P.ptasks = [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)];
+  P.taskSeed = levelSeed; P.taskMode = tm; if (!P.pdone) P.pdone = [];
   return P.ptasks;
 }
-const hasOpenTask = (P, id) => !!P && tasksFor(P).includes(id) && !(P.pdone || []).includes(id);
+// erledigt? gemeinsame Aufgaben zählen, sobald irgendein Spieler sie geschafft hat
+const taskDone = (P, id) => (P.pdone || []).includes(id) || (isShared(id) && players.some(Q => (Q.pdone || []).includes(id)));
+const hasOpenTask = (P, id) => !!P && tasksFor(P).includes(id) && !taskDone(P, id);
 const taskPlayers = () => players.filter(P => !P.expelled && (P.ctrl === 'local' || P.online));
-function allTasksDone() { const ps = taskPlayers(); return ps.length > 0 && ps.every(P => tasksFor(P).every(id => (P.pdone || []).includes(id))); }
-function teamTaskCount() { let d = 0, n = 0; for (const P of taskPlayers()) { const ts = tasksFor(P); n += ts.length; d += ts.filter(id => (P.pdone || []).includes(id)).length; } return [d, n]; }
+function allTasksDone() { const ps = taskPlayers(); return ps.length > 0 && ps.every(P => tasksFor(P).every(id => taskDone(P, id))); }
+// gemeinsame Aufgaben einmal zählen, eigene pro Spieler
+function teamTaskCount() {
+  const ps = taskPlayers(), sh = sharedTasks(); let d = 0, n = 0;
+  if (ps.length) for (const id of sh) { n++; if (taskDone(ps[0], id)) d++; }
+  for (const P of ps) { const ts = tasksFor(P).filter(id => !sh.includes(id)); n += ts.length; d += ts.filter(id => taskDone(P, id)).length; }
+  return [d, n];
+}
 function renderTasks() {
   const el = $('tasks'); if (!el || !el.classList || !ME) return;
-  const ts = tasksFor(ME), done = ME.pdone || [];
-  el.innerHTML = `<div class="th">📋 Deine Aufgaben ${ts.filter(id => done.includes(id)).length}/${ts.length}</div>` +
+  const ts = tasksFor(ME), done = ts.filter(id => taskDone(ME, id));
+  el.innerHTML = `<div class="th">📋 ${multiTasks() ? 'Aufgaben' : 'Deine Aufgaben'} ${ts.filter(id => done.includes(id)).length}/${ts.length}</div>` +
     ts.filter(id => !done.includes(id)).map(id => {
       const d = taskDef(id), ok = false;
       const prog = ok ? '' : id === 'vape5' ? ` (${Math.min(5, ME.vaped || 0)}/5)` : id === 'radar' ? ` (${(ME.parts || []).length}/3 Teile)` : id === 'vend3' ? ` (${Math.min(3, (ME.vendsUsed || []).length)}/3)` : '';
-      const lv = taskLevel(id), tag = lv === 'schwer' ? '<span style="color:#ff6a50">●●●</span>' : lv === 'mittel' ? '<span style="color:#ffc46b">●●</span>' : '<span style="color:#5dff95">●</span>';
-      return `<div>⬜ ${d.icon} ${d.short || d.name}${prog} <small title="${lv}">${tag}</small></div>`;
+      const lv = taskLevel(id), tag = lv === 'extrem' ? '<span style="color:#d07bff">●●●●</span>' : lv === 'schwer' ? '<span style="color:#ff6a50">●●●</span>' : lv === 'mittel' ? '<span style="color:#ffc46b">●●</span>' : '<span style="color:#5dff95">●</span>';
+      return `<div>⬜ ${d.icon} ${d.short || d.name}${prog} <small title="${lv === 'extrem' ? 'sehr sehr schwer' : lv}">${tag}</small>${multiTasks() ? (isShared(id) ? ' <small title="gemeinsam – einer erledigt sie für alle">👥</small>' : ' <small title="nur du">👤</small>') : ''}</div>`;
     }).join('') + (done.length ? `<div class="ok">✅ ${ts.filter(id => done.includes(id)).length} erledigt</div>` : '');
 }
 // Aufgabe erledigt – online meldet der Gast es dem Host, der kümmert sich um die Folgen (Lehrer jagen dich …)
@@ -4789,6 +4817,7 @@ function completeTask(P, id, extra) {
   if (!P.pdone) P.pdone = []; if (P.pdone.includes(id)) return;
   P.pdone.push(id);
   if (P.hud) withP(P, () => { renderTasks(); toast(`✅ Aufgabe erledigt: ${taskDef(id).name}`); });
+  if (isShared(id)) for (const Q of local()) if (Q !== P && Q.hud) withP(Q, () => { renderTasks(); toast(`👥 ${P.name} hat eine gemeinsame Aufgabe erledigt: ${taskDef(id).name}`); });
   tones([660, 880, 1175], .1, 'triangle', .12);
   if (mode === 'guest') netSend({ t: 'task', id, x: extra });
   else taskEffect(P, id, extra);
@@ -5071,6 +5100,8 @@ function updateTaskWorld(dt) {
     // geklaut: weit genug vom Platz weg, wo der Schulwart ihn abgestellt hat (oder auf einem anderen Stockwerk)
     const fr = MOWER.from;
     if (H.ctrl === 'local' && fr && hasOpenTask(H, 'maeher') && (H.f !== fr.f || Math.hypot(H.px - fr.x, H.pz - fr.z) > 12)) completeTask(H, 'maeher');
+    // sehr sehr schwer: mit dem Mäher bis zum Flugzeug im Hangar
+    if (H.ctrl === 'local' && ESC.plane && hasOpenTask(H, 'hangar') && H.f === ESC.plane.f && Math.hypot(H.px - ESC.plane.x, H.pz - ESC.plane.z) < 9) completeTask(H, 'hangar');
   }
 }
 function taskSpot(id) {
@@ -5083,6 +5114,7 @@ function taskSpot(id) {
 function taskSpots(P, id) {
   const one = s0 => s0 ? [{ f: s0.f, x: s0.x, z: s0.z }] : [];
   if (id === 'maus' || id === 'robo' || id === 'maeher') return one(taskSpot(id));
+  if (id === 'hangar') return MOWER.holder === P && ESC.plane ? one(ESC.plane) : one(taskSpot('maeher'));
   if (id === 'buch' || id === 'tafel' || id === 'heiz') return one(TPROPS[id]);
   if (id === 'pcgame') return PCS.slice(0, 1).map(s => ({ f: 0, x: s.x, z: s.z }));
   if (id === 'hack') { const S = Fl[-1] && Fl[-1].sec; return S ? [{ f: -1, x: S.pcPt[0], z: S.pcPt[1] }] : []; }
@@ -6010,6 +6042,7 @@ function psIn(ps) {   // nur beim Gast
       const add = (v[3] || []).filter(id => !(P.pdone || []).includes(id)); if (add.length) { P.pdone = (P.pdone || []).concat(add); renderTasks(); }
     });
   }
+  for (const P of local()) if (P.hud) withP(P, renderTasks);   // gemeinsame Aufgaben, die ein anderer erledigt hat
   renderShared();
   if (false) {
   }
@@ -6163,7 +6196,7 @@ function onNet(m, c) {
     case 'escape': if (mode === 'host') startEscape(); else startCutscene(); break;
     case 'task': if (mode === 'host' && S) {
       if (!S.pdone) S.pdone = [];
-      if (!S.pdone.includes(m.id)) { S.pdone.push(m.id); taskEffect(S, m.id, m.x); renderShared(); }
+      if (!S.pdone.includes(m.id)) { S.pdone.push(m.id); taskEffect(S, m.id, m.x); renderShared(); if (isShared(m.id)) for (const Q of local()) if (Q.hud) withP(Q, () => { renderTasks(); toast(`👥 ${S.name} hat eine gemeinsame Aufgabe erledigt: ${taskDef(m.id).name}`); }); }
       if (m.id === 'maus' && m.x >= 0 && MAUS.pc && MAUS.pc.mice[m.x]) { const mm = MAUS.pc.mice[m.x]; mm.on = false; mm.m.visible = mm.cab.visible = false; netSend({ t: 'mausx', i: m.x }, c); }
     } break;
     case 'mausx': { const mm = MAUS.pc && MAUS.pc.mice[m.i]; if (mm) { mm.on = false; mm.m.visible = mm.cab.visible = false; } relay(); break; }
@@ -8144,7 +8177,7 @@ function drawMap(P) {
   const other = new Map(), pulse = .82 + .18 * Math.sin(performance.now() / 260);
   c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const id of tasksFor(P)) {
-    if ((P.pdone || []).includes(id)) continue;
+    if (taskDone(P, id)) continue;
     const icon = taskDef(id).icon; let here = false, near = null;
     for (const s0 of taskSpots(P, id)) {
       if (s0.f !== P.f) { if (near === null || Math.abs(s0.f - P.f) < Math.abs(near - P.f)) near = s0.f; continue; }
