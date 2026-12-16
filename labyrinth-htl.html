@@ -707,6 +707,11 @@ const LEVELS = [
   { zone: 'direktion', f: 0,  name: 'Direktion' },
 ];
 const FLOORS = [-1, 0, 1, 2];
+// Den Keller gibt es nur ab 3 Spielern. Sonst bleibt Fl[-1] leer, die Stiegen und der Aufzug beginnen im EG,
+// und der Security-Raum ist das Lager über dem Hangar (1. Stock). Online entscheidet der Host (wird mitgeschickt).
+let KELLER_ON = true;
+const kellerWanted = () => players.length >= 3;
+const SEC_PLACE = () => KELLER_ON ? 'Keller' : 'über Hangar';
 const FLOOR_NAME = { '-1': 'Keller', '0': 'EG', '1': '1. Stock', '2': '2. Stock' };
 const FLOOR_LONG = { '-1': 'Keller', '0': 'Erdgeschoß', '1': '1. Stock', '2': '2. Stock' };
 const TALL_KINDS = ['werk', 'schweiss', 'schmiede', 'giess', 'cnc', 'dreh', 'grund', 'vortrag', 'elektro', 'store'];
@@ -827,7 +832,8 @@ function buildPlanFloor(F, def) {
     else if (f === 0 && ch === 'h') setHall(F, k, 'hangar');
     else if (def.rooms[ch]) {
       let id = ids[ch];
-      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: def.rooms[ch][0], kind: def.rooms[ch][1], lock: def.rooms[ch][2] === 'karte', ch, face: f === 0 ? ROOM_FACE[ch] : undefined }); }
+      const rd = f === 1 && ch === 'P' && !KELLER_ON ? ['Security-Raum', 'security', 'karte'] : def.rooms[ch];
+      if (id === undefined) { id = ids[ch] = F.rooms.length; F.rooms.push({ id, cells: [], name: rd[0], kind: rd[1], lock: rd[2] === 'karte', ch, face: f === 0 ? ROOM_FACE[ch] : undefined }); }
       F.type[k] = ROOM; F.room[k] = id; F.rooms[id].cells.push(k);
     }
   }
@@ -992,8 +998,9 @@ function generate() {
     }
     else if (ch === '@') elevator = { k, e: nb(k, 1), d: 1, fmin: -1, fmax: 2 };   // Tür nach links zum Gang (rundherum ist Beton)
   }
+  if (!KELLER_ON) { for (const st of stairs) if (st.fmin < 0) st.fmin = 0; if (elevator) elevator.fmin = 0; }   // ohne Keller geht nichts nach unten
   for (const f of [0, 1, 2]) buildPlanFloor(Fl[f], FLOOR_DEF[f]);
-  buildKeller(Fl[-1]);
+  if (KELLER_ON) buildKeller(Fl[-1]);
   for (const f of FLOORS) connectFloor(Fl[f]);
   let D = globalBFS(0, startK);
   for (const f of FLOORS) for (let k = 0; k < N; k++) if (Fl[f].type[k] !== NONE && D[f][k] < 0 && !isCorner(Fl[f], k)) Fl[f].type[k] = NONE;
@@ -2548,7 +2555,7 @@ function furnishLectern(F, B, R) {
   // Zettel mit dem Passwort für den Security-PC – jede Runde ein anderer Code
   const nm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvasOf(256, 180, (g, w, h) => {
     g.fillStyle = '#e9e4cf'; g.fillRect(0, 0, w, h); g.fillStyle = '#c33'; g.fillRect(0, 0, w, 6);
-    g.fillStyle = '#223'; g.textAlign = 'center'; g.font = 'italic 22px Georgia, serif'; g.fillText('Security-PC Keller', w / 2, 40);
+    g.fillStyle = '#223'; g.textAlign = 'center'; g.font = 'italic 22px Georgia, serif'; g.fillText(KELLER_ON ? 'Security-PC Keller' : 'Security-PC 1. Stock', w / 2, 40);
     g.font = 'italic 18px Georgia, serif'; g.fillText('Passwort:', w / 2, 74);
     g.font = 'bold 64px Georgia, serif'; g.fillText(secCode, w / 2, 140); g.font = 'italic 14px Georgia, serif'; g.fillText('– nicht weitersagen! –', w / 2, 170);
   })) });
@@ -4947,7 +4954,7 @@ function setupCameras() {
   };
   roomCam(0, 'direktion', 'Direktion'); roomCam(0, 'aula', 'Aula', true); roomCam(0, 'vortrag', 'Vortragssaal'); roomCam(0, 'robotik', 'Robotik-Labor');
   roomCam(0, 'hangar', 'Hangar', true); roomCam(0, 'schmiede', 'Schmiede'); roomCam(0, 'edv', 'EDV'); roomCam(0, 'garderobe', 'Garderobe');
-  roomCam(2, 'kue', 'KÜ-Saal'); roomCam(-1, 'heiz', 'Heizraum', true); roomCam(-1, 'security', 'Security-Raum');
+  roomCam(2, 'kue', 'KÜ-Saal'); roomCam(-1, 'heiz', 'Heizraum', true); roomCam(-1, 'security', 'Security-Raum'); roomCam(1, 'security', 'Security-Raum');
   if (TROOM.glatze) { const r = Fl[1].rooms.find(q => q.cells.some(k => Math.hypot(cx(k) - TROOM.glatze.x, cz(k) - TROOM.glatze.z) < 2.2)); if (r) { const k0 = r.cells[0]; const mx = r.cells.reduce((a, k) => a + cx(k), 0) / r.cells.length, mz = r.cells.reduce((a, k) => a + cz(k), 0) / r.cells.length; add(1, cx(k0) + Math.sign(cx(k0) - mx || 1) * 1.1, cz(k0) + Math.sign(cz(k0) - mz || 1) * 1.1, mx, mz, 2.85, 'Klassenzimmer (Glatzkopf)'); } }
   // Gänge: die längsten geraden Stücke je Stockwerk
   for (const f of FLOORS) {
@@ -4998,7 +5005,7 @@ const PTASKS = [
   { id: 'vape5',  icon: '💨', name: 'Mindestens 5 Vapes rauchen', short: '5 Vapes rauchen' },
   { id: 'buch',   icon: '📕', name: 'In der Direktion das Klassenbuch fälschen', short: 'Klassenbuch fälschen (Direktion)' },
   { id: 'tafel',  icon: '✏️', name: 'Im Klassenzimmer des Glatzkopfs (1. Stock) etwas an die Tafel schreiben', short: 'Tafel bekritzeln (Glatzkopf, 1. St.)' },
-  { id: 'hack',   icon: '🖥️', name: 'Den Security-PC im Keller knacken', short: 'Security-PC knacken (Keller)' },
+  { id: 'hack',   icon: '🖥️', get name() { return KELLER_ON ? 'Den Security-PC im Keller knacken' : 'Den Security-PC im Raum über dem Hangar (1. Stock) knacken'; }, get short() { return `Security-PC knacken (${SEC_PLACE()})`; } },
   { id: 'heiz',   icon: '🔥', name: 'Im Heizraum die Heizung voll aufdrehen', short: 'Heizung aufdrehen (Heizraum)' },
   { id: 'vend3',  icon: '🥤', name: 'An 3 verschiedenen Automaten etwas kaufen', short: 'An 3 Automaten kaufen' },
   { id: 'rucksack', icon: '🎒', name: 'Aus einer Klasse einen offenen Rucksack klauen', short: 'Rucksack klauen (Klasse)' },
@@ -5015,6 +5022,8 @@ const TASK_N = 5;
 // sehr sehr schwer (nur im Mehrspielermodus, gemeinsam) = Mäher bis in den Hangar
 const TASK_LEVEL = { radar: 'schwer', maeher: 'schwer', robo: 'mittel', maus: 'mittel', pcgame: 'mittel', hangar: 'extrem', virus2: 'mittel', ablenk: 'schwer', alarm: 'schwer' };
 const isCoop = id => !!(taskDef(id) || {}).coop;
+const KELLER_TASKS = ['maeher', 'heiz', 'hangar'];   // gibt es ohne Keller nicht (Heizraum, Schulwart & Mäher wohnen dort)
+const taskAvail = id => KELLER_ON || !KELLER_TASKS.includes(id);
 const taskLevel = id => TASK_LEVEL[id] || 'leicht';
 const taskDef = id => PTASKS.find(t => t.id === id);
 // Mehrspieler (Splitscreen, online): 4 gemeinsame Aufgaben (leicht, mittel, schwer, sehr sehr schwer) – wer eine erledigt,
@@ -5022,30 +5031,32 @@ const taskDef = id => PTASKS.find(t => t.id === id);
 const multiTasks = () => mode !== 'single';
 function sharedTasks() {
   if (!multiTasks()) return [];
-  if (sharedTasks.seed === levelSeed && sharedTasks.ids) return sharedTasks.ids;
+  if (sharedTasks.seed === levelSeed && sharedTasks.kel === KELLER_ON && sharedTasks.ids) return sharedTasks.ids;
   const r = seeded((levelSeed | 0) ^ 0x5eed);
   // je Stufe meistens (60 %) eine Team-Aufgabe, wenn es eine gibt
   const one = (lvl, not) => {
-    const a = PTASKS.map(t => t.id).filter(id => taskLevel(id) === lvl && !(not || []).includes(id)), co = a.filter(isCoop), so = a.filter(id => !isCoop(id));
+    const a = PTASKS.map(t => t.id).filter(id => taskAvail(id) && taskLevel(id) === lvl && !(not || []).includes(id)), co = a.filter(isCoop), so = a.filter(id => !isCoop(id));
     const pool = co.length && (r() < .6 || !so.length) ? co : so; return pool[(r() * pool.length) | 0];
   };
-  sharedTasks.seed = levelSeed;
-  return (sharedTasks.ids = [one('leicht'), one('mittel'), one('schwer', ['maeher']), one('extrem')]);   // Mäher klauen steckt schon in „Mäher in den Hangar“
+  sharedTasks.seed = levelSeed; sharedTasks.kel = KELLER_ON;
+  const l = one('leicht'), m = one('mittel'), s = one('schwer', ['maeher']);   // Mäher klauen steckt schon in „Mäher in den Hangar“
+  const x = one('extrem') || one('schwer', ['maeher', s]);   // ohne Keller gibt es keine „extrem“-Aufgabe: dann eine zweite schwere
+  return (sharedTasks.ids = [l, m, s, x].filter(Boolean));
 }
 const isShared = id => sharedTasks().includes(id);
 // gleiche Auswahl auf allen Rechnern: hängt nur vom Level-Seed und dem Spieler-Platz ab
 function tasksFor(P) {
   const tm = multiTasks() ? 'm' : 's';
-  if (P.taskSeed === levelSeed && P.taskMode === tm && P.ptasks) return P.ptasks;
+  if (P.taskSeed === levelSeed && P.taskMode === tm && P.taskKel === KELLER_ON && P.ptasks) return P.ptasks;
   let h = levelSeed | 0; for (const ch of keyOf(P)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
   const r = seeded(h), ids = PTASKS.map(t => t.id);
-  const pickN = (lvl, n) => { const a = ids.filter(id => taskLevel(id) === lvl && !isCoop(id)); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
+  const pickN = (lvl, n) => { const a = ids.filter(id => taskAvail(id) && taskLevel(id) === lvl && !isCoop(id)); for (let i = a.length - 1; i > 0; i--) { const j = (r() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
   if (tm === 'm') {
     // eigene mittlere: nicht die gemeinsame; verschiedene Spieler bekommen der Reihe nach verschiedene
-    const sh = sharedTasks(), pool = ids.filter(id => taskLevel(id) === 'mittel' && !sh.includes(id) && !isCoop(id) && !(id === 'pcgame' && sh.includes('virus2')));
+    const sh = sharedTasks(), pool = ids.filter(id => taskAvail(id) && taskLevel(id) === 'mittel' && !sh.includes(id) && !isCoop(id) && !(id === 'pcgame' && sh.includes('virus2')));
     P.ptasks = [...sh, pool[(((levelSeed >>> 3) + (P.idx | 0)) % pool.length + pool.length) % pool.length]];
   } else P.ptasks = [...pickN('leicht', 3), ...pickN('mittel', 1), ...pickN('schwer', 1)];
-  P.taskSeed = levelSeed; P.taskMode = tm; if (!P.pdone) P.pdone = [];
+  P.taskSeed = levelSeed; P.taskMode = tm; P.taskKel = KELLER_ON; if (!P.pdone) P.pdone = [];
   return P.ptasks;
 }
 // erledigt? gemeinsame Aufgaben zählen, sobald irgendein Spieler sie geschafft hat
@@ -5444,7 +5455,7 @@ function taskSpots(P, id) {
   if (id === 'alarm') return COOP.fm.map(m => ({ f: m.f, x: m.x, z: m.z }));
   if (id === 'ablenk') return one(TPROPS.buch);
   if (id === 'treff') { const F = Fl[0]; for (let k = 0; k < N; k++) if (F.type[k] === HALL && F.hall[k] === 'aula' && !(F.mensa && F.mensa.has(k))) return [{ f: 0, x: cx(k), z: cz(k) }]; return []; }
-  if (id === 'hack') { const S = Fl[-1] && Fl[-1].sec; return S ? [{ f: -1, x: S.pcPt[0], z: S.pcPt[1] }] : []; }
+  if (id === 'hack') { const f = FLOORS.find(g => Fl[g] && Fl[g].sec); return f !== undefined ? [{ f, x: Fl[f].sec.pcPt[0], z: Fl[f].sec.pcPt[1] }] : []; }
   if (id === 'radar') {
     if ((P.parts || []).length >= 3) return (Fl[0].forges || []).slice(0, 1).map(o => ({ f: 0, x: o.x, z: o.z }));
     return items.filter(it => PARTS.includes(it.type) && !(P.parts || []).includes(it.type)).map(it => ({ f: it.f, x: it.x, z: it.z, icon: ITEM[it.type].icon }));
@@ -5699,8 +5710,9 @@ function goalMatch(F, k, zone) {
   if (zone === 'hangar') return F.type[k] === HALL && F.hall[k] === 'hangar';
   return !!r && r.kind === zone;
 }
-function buildLevel(seed) {
+function buildLevel(seed, keller) {
   levelSeed = seed !== undefined ? seed : (Math.random() * 2147483647) | 0;
+  KELLER_ON = keller !== undefined && keller !== null ? !!keller : kellerWanted();
   rnd = seeded(levelSeed);   // gleicher Seed = gleiche Schule (wichtig für online)
   cutCleanup(); ESC = { ready: false, repaired: false, plane: null };
   secCode = String(1000 + ((rnd() * 9000) | 0));   // Passwort des Security-PCs – jede Runde anders
@@ -5817,7 +5829,8 @@ const overlayOpen = () => !overlay.classList.contains('hidden');
 function hideOverlay() { overlay.classList.add('hidden'); }
 function lock() { try { const p = renderer.domElement.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 const fullBtn = id => !TOP ? '' : `<button id="${id}" class="secondary">⛶ Vollbild: ${fsPref ? 'an' : 'aus'}</button>`;
-const STORY = 'Nachts in der HTL Eisenstadt. Sechs Lehrer sind noch im Haus – und sie wollen euch erwischen. Jeder Fang bringt <b>dir</b> einen <b>Klassenbucheintrag</b> – bei 3 fliegst du von der Schule. Der <b>Direktor</b> gibt dir einen extra für jede Vape, die du dabeihast. Im Team spielt der andere weiter. Vapes (in jedem WC) löschen beim Benutzen einen Eintrag – aber der Direktor riecht das und kommt zu der Stelle. Danach ist die Vape leer. WCs, Lift und der Security-Raum im Keller brauchen die Schlüsselkarte aus der <b>Direktion</b>. Jeder hat seine eigenen <b>Aufgaben</b> – erledigt ihr alle, ist das Level geschafft. Ins Klo traut sich kein Lehrer. Die Lehrer haben ihre eigenen Aufgaben im ganzen Haus – manchmal lassen sie dich laufen, weil sie woanders hinmüssen. Wer rausfliegt, bleibt draußen: Seine Sachen landen im Lehrerzimmer des Lehrers, der ihn erwischt hat – Mitspieler holen ihn zurück, indem sie den Schulverweis von dort in den Schredder vor der Garderobe bei der Direktion werfen. Selten und wertvoll: Wer Teile aus dem <b>Robotik-Labor</b>, dem <b>Hangar</b> und dem <b>KÜ-Saal</b> in der <b>Schmiede</b> zusammenbaut, bekommt das <b>Lehrer-Radar</b>: alle 10 Sekunden zeigt eine Welle auf der Minimap, wo die Lehrer sind. An den <b>Automaten</b> kauft ihr mit gefundenen Münzen Energydrinks, Batterien, Kreide und Vapes. Wer alle Aufgaben erledigt hat, repariert das <b>Flugzeug im Hangar</b> und haut damit ab!';
+const STORY_TXT = 'Nachts in der HTL Eisenstadt. Sechs Lehrer sind noch im Haus – und sie wollen euch erwischen. Jeder Fang bringt <b>dir</b> einen <b>Klassenbucheintrag</b> – bei 3 fliegst du von der Schule. Der <b>Direktor</b> gibt dir einen extra für jede Vape, die du dabeihast. Im Team spielt der andere weiter. Vapes (in jedem WC) löschen beim Benutzen einen Eintrag – aber der Direktor riecht das und kommt zu der Stelle. Danach ist die Vape leer. WCs, Lift und der Security-Raum im Keller brauchen die Schlüsselkarte aus der <b>Direktion</b>. Jeder hat seine eigenen <b>Aufgaben</b> – erledigt ihr alle, ist das Level geschafft. Ins Klo traut sich kein Lehrer. Die Lehrer haben ihre eigenen Aufgaben im ganzen Haus – manchmal lassen sie dich laufen, weil sie woanders hinmüssen. Wer rausfliegt, bleibt draußen: Seine Sachen landen im Lehrerzimmer des Lehrers, der ihn erwischt hat – Mitspieler holen ihn zurück, indem sie den Schulverweis von dort in den Schredder vor der Garderobe bei der Direktion werfen. Selten und wertvoll: Wer Teile aus dem <b>Robotik-Labor</b>, dem <b>Hangar</b> und dem <b>KÜ-Saal</b> in der <b>Schmiede</b> zusammenbaut, bekommt das <b>Lehrer-Radar</b>: alle 10 Sekunden zeigt eine Welle auf der Minimap, wo die Lehrer sind. An den <b>Automaten</b> kauft ihr mit gefundenen Münzen Energydrinks, Batterien, Kreide und Vapes. Wer alle Aufgaben erledigt hat, repariert das <b>Flugzeug im Hangar</b> und haut damit ab!';
+const STORY = () => KELLER_ON ? STORY_TXT : STORY_TXT.replace('Sechs Lehrer', 'Fünf Lehrer');
 function helpHtml(kind) {
   const single = `<h3>Steuerung</h3><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen · <kbd>Shift</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus umsehen<br>
     <kbd>C</kbd> ducken · <kbd>X</kbd> Item ablegen · <kbd>E</kbd> aufheben / Spindtür / Plan / Tür auf &amp; zu / Lift · <kbd>G</kbd> durchs Schlüsselloch schauen · <kbd>1</kbd>–<kbd>6</kbd> Item (mit Rucksack <kbd>1</kbd>–<kbd>0</kbd>) · <kbd>F</kbd> Lampe · <kbd>M</kbd> Karte · <kbd>P</kbd> Pause`;
@@ -5841,7 +5854,7 @@ function mainMenu() {
       <button id="mJoin" class="big">🔗 Online beitreten</button>
     </div>
     <div class="row">${fullBtn('mFull')}<button id="mHelp" class="secondary">❔ Steuerung</button></div>
-    <p class="small">${STORY}</p>`,
+    <p class="small">${STORY()}</p>`,
   { mSingle: () => startLocal('single'), mSplit: () => startLocal('split'), mHost: hostMenu, mJoin: () => joinMenu(''), mFull: toggleFull, mHelp: helpMenu });
 }
 function helpMenu() {
@@ -5859,7 +5872,7 @@ function startLocal(kind) {
   buildViews(); level = 1; resetPlayers(); buildLevel();
   const intro = () => {
     screenFn = intro;
-    screen(`<h1>${kind === 'split' ? 'Splitscreen' : 'Einzelspieler'}</h1><p>${STORY}</p><p>Ziel: ${goalHtml()}</p>
+    screen(`<h1>${kind === 'split' ? 'Splitscreen' : 'Einzelspieler'}</h1><p>${STORY()}</p><p>Ziel: ${goalHtml()}</p>
       <div class="menu"><button id="iGo" class="primary big">Los geht's</button></div>
       <div class="row">${fullBtn('pFull')}<button id="iBack" class="secondary">Zurück</button></div>${helpHtml(kind)}`,
     { iGo: play, iBack: mainMenu, pFull: toggleFull });
@@ -6141,7 +6154,7 @@ function startHost() {
   buildViews(); level = 1; resetPlayers();
   buildLevel(); sendStart(true); play();
 }
-function sendStart(reset) { netSend({ t: 'start', seed: levelSeed, level, ps: psOut(), r: roster(), hk: myKey, reset: reset ? 1 : 0 }); }
+function sendStart(reset) { netSend({ t: 'start', seed: levelSeed, kel: KELLER_ON ? 1 : 0, level, ps: psOut(), r: roster(), hk: myKey, reset: reset ? 1 : 0 }); }
 function joinMenu(code, status) {
   if (mode === 'guest' && state !== 'menu') return;
   screenFn = () => joinMenu(code, status);
@@ -6394,7 +6407,7 @@ function sendMine() {
 function sendResume(R) {
   if (!R) return;
   const doors = []; for (const f of FLOORS) for (const dr of Fl[f].doors || []) if (dr.open) doors.push([f, dr.idx]);
-  netSendTo(R, { t: 'resume', seed: levelSeed, level, e: +elapsed.toFixed(1), you: keyOf(R), r: roster(), hk: myKey, ps: psOut(),
+  netSendTo(R, { t: 'resume', seed: levelSeed, kel: KELLER_ON ? 1 : 0, level, e: +elapsed.toFixed(1), you: keyOf(R), r: roster(), hk: myKey, ps: psOut(),
     confs: players.map(P => [keyOf(P), P.confs]), items: items.map(i => i.id), doors,
     w: worldState(), hs: state,
     mine: { vp: R.vaped || 0, vu: R.vendsUsed || [], mo: R.money || 0, inv: R.inventory || [], bag: R.bag ? 1 : 0, card: R.hasCard ? 1 : 0, parts: R.parts || [], radar: R.radar ? 1 : 0, carry: R.carry || [], bat: R.fl.battery, ent: R.entries, exp: R.expelled ? 1 : 0,
@@ -6498,7 +6511,7 @@ function onNet(m, c) {
       level = m.level;
       if (m.reset) for (const P of players) Object.assign(P, { expelled: false, inventory: [], entries: 0, hasCard: false, parts: [], radar: false, confs: [], carry: [], money: 3 });
       psIn(m.ps); guestOver = null;
-      buildLevel(m.seed); play();
+      buildLevel(m.seed, m.kel); play();
       if (!document.pointerLockElement) toastAll('Klick ins Bild, um dich mit der Maus umzusehen.');
       break;
     case 'p': {
@@ -6562,7 +6575,7 @@ function onNet(m, c) {
       const mi = m.mine || {};
       Object.assign(L, { money: mi.mo ?? 3, inventory: mi.inv || [], bag: !!mi.bag, hasCard: !!mi.card, parts: mi.parts || [], radar: !!mi.radar, carry: mi.carry || [], entries: mi.ent || 0, expelled: !!mi.exp });
       guestOver = null;
-      buildLevel(m.seed);
+      buildLevel(m.seed, m.kel);
       // Stand des laufenden Spiels übernehmen: aufgehobene Items, offene Türen, Zeit, Position
       const have = new Set(m.items); for (const it of items.slice()) if (!have.has(it.id)) removeItem(it.id);
       applyWorld(m.w); L.vaped = mi.vp || 0; L.vendsUsed = mi.vu || [];
@@ -8359,7 +8372,7 @@ function interact() {
   }
   if (!nearIt) {
     const sk = findSec();
-    if (sk === 'map') { const i = FLOORS.indexOf(SEC.mapF); SEC.mapF = FLOORS[(i + 1) % FLOORS.length]; drawSecurity(); click(); toast(`🗺️ Karte zeigt jetzt: ${FLOOR_LONG[SEC.mapF]}`); return; }
+    if (sk === 'map') { const FS = FLOORS.filter(g => KELLER_ON || g >= 0), i = FS.indexOf(SEC.mapF); SEC.mapF = FS[(i + 1) % FS.length]; drawSecurity(); click(); toast(`🗺️ Karte zeigt jetzt: ${FLOOR_LONG[SEC.mapF]}`); return; }
     if (sk === 'pc') { if (ME.secOK === levelSeed) enterCams(ME); else openCodepad(ME); return; }
   }
   { const ps = findPcSeat(); if (ps >= 0 && !nearIt && !nearLocker) { pcSit(ME, ps); return; } }
@@ -8888,7 +8901,7 @@ function update(dt, t) {
     if (mode !== 'guest') elapsed += dt;
     const ovl = overlayOpen();
     for (const P of local()) { const inp = ovl || P.expelled ? null : readInput(P); withP(P, () => updatePlayer(dt, t, inp)); }
-    secT += dt; if (secT > .4) { secT = 0; if (Fl[-1] && Fl[-1].sec && local().some(P => P.f === -1 && !P.expelled)) drawSecurity(); }
+    secT += dt; if (secT > .4) { secT = 0; if (local().some(P => !P.expelled && Fl[P.f] && Fl[P.f].sec)) drawSecurity(); }
     for (const P of players) if (P.ctrl === 'remote') updateRemote(P, dt);
     if (mode !== 'guest') updateTeachers(dt, t);
     else for (const T of teachers) guestTeacher(T, dt, t);
