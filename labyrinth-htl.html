@@ -1917,8 +1917,24 @@ function doorSound(dr, open) {
   if (open) { noiseHit(.25 * v, 0, 'bandpass', 420, .7, 6); tones([210, 160], .3, 'sawtooth', .03 * v); }
   else { noiseHit(.5 * v, 0, 'lowpass', 160, .25, .8); tones([90], .15, 'square', .05 * v); }
 }
+// beim Zugehen niemanden in der Tür einklemmen: wer in der Öffnung steht, wird auf seine Seite geschoben
+function pushOutOfDoor(P, dr) {
+  if (dr.wc) {
+    const dx = P.px - dr.x, dz = P.pz - dr.z, a = dx * dr.ux + dz * dr.uz, b = dx * dr.inx + dz * dr.inz;
+    if (Math.abs(a) > dr.w / 2 + R || Math.abs(b) > R + .1) return false;
+    const nb2 = (b >= 0 ? 1 : -1) * (R + .16); P.px += dr.inx * (nb2 - b); P.pz += dr.inz * (nb2 - b); return true;
+  }
+  if (dr.diag) return false;
+  const nX = dr.vert ? 1 : 0, nZ = dr.vert ? 0 : 1, s = (P.px - dr.x) * nX + (P.pz - dr.z) * nZ;
+  if (Math.abs(s) >= R + .12 || Math.abs((P.px - dr.x) * nZ + (P.pz - dr.z) * nX) >= dr.w / 2 + R) return false;
+  const side = s >= 0 ? 1 : -1; if (nX) P.px = dr.x + side * (R + .2); else P.pz = dr.z + side * (R + .2); return true;
+}
 function setDoor(dr, open, fromNet) {
   if (!dr || dr.open === open) return;
+  if (!open && typeof players !== 'undefined') for (const P of players) if (P.ctrl === 'local' && P.f === dr.F.f) {
+    if (P === ME) { P.px = px; P.pz = pz; }
+    if (pushOutOfDoor(P, dr) && P === ME) { px = P.px; pz = P.pz; }
+  }
   dr.open = open; doorSound(dr, open);
   if (!fromNet && (mode === 'host' || mode === 'guest')) netSend({ t: 'door', f: dr.F.f, i: dr.idx, o: open ? 1 : 0 });
 }
@@ -2709,7 +2725,7 @@ function furnishWC(F, B, room, R) {
     mesh(BOX, MT.stall, Ld / 2, 1.1, 0, Ld, 1.85, .035, pivot);
     for (const sd of [-1, 1]) mesh(BOX, MT.metal, Ld - .08, 1.05, sd * .03, .06, .1, .03, pivot);   // Griff innen und außen
     F.group.add(outer);
-    const dr = { F, k: -1, d: -1, eid: -1, vert: false, diag: true, wc: true, inx: Wx, inz: Wz, sg: 1, pivot, x: hx + Ux * Ld / 2, z: hz + Uz * Ld / 2, w: Ld, locked: false, idx: F.doors.length, openAng: oa, open: true, ang: oa };
+    const dr = { F, k: -1, d: -1, eid: -1, vert: false, diag: true, wc: true, inx: Wx, inz: Wz, ux: Ux, uz: Uz, sg: 1, pivot, x: hx + Ux * Ld / 2, z: hz + Uz * Ld / 2, w: Ld, locked: false, idx: F.doors.length, openAng: oa, open: true, ang: oa };
     pivot.rotation.y = oa;
     for (let t = .1; t <= Ld - .05; t += .15) { const c = addColC(F, hx + Ux * t, hz + Uz * t, .05, .05); c[6] = dr; }
     F.doors.push(dr);
@@ -2717,19 +2733,38 @@ function furnishWC(F, B, room, R) {
     const [ix, iz] = P(u + pitch - pw / 2, depth + .03, st.s); put(B, BOX, rnd() < .3 ? MT.redFrame || MT.metal : MT.metal, null, ix, 2.0, iz, ax ? .12 : .02, .05, ax ? .02 : .12);
   });
   // Waschbecken mit Spiegel und Seifenspender
-  const sinkSide = sides.find(p => p.s !== st.s && !doorSides.has(p.s) && isX(p.s) !== ax) || sides.find(p => p.s !== st.s && !doorSides.has(p.s)) || sides.find(p => p.s !== st.s);
+  // gegenüber der Kabinenreihe nur, wenn davor noch mindestens 1 m frei bleibt (sonst kommt man nicht in die Kabinen)
+  const roomDep = (ax ? z1 - z0 : x1 - x0) - TW, okSide = p => !stalls.length || isX(p.s) !== ax || p.s === st.s || roomDep - depth - .55 >= 1;
+  // vor den Kabinentüren 1,2 m freihalten – dort kein Waschbecken, Mülleimer oder Pissoir
+  const sU0 = stalls.length ? stalls[0] - .15 : 0, sU1 = stalls.length ? stalls[stalls.length - 1] + pitch + .15 : 0;
+  const inFront = (x, z) => {
+    if (!stalls.length) return false;
+    const w = st.s === 'W' ? x - x0 - TW / 2 : st.s === 'E' ? x1 - TW / 2 - x : st.s === 'N' ? z - z0 - TW / 2 : z1 - TW / 2 - z, u = ax ? x : z;
+    return w < depth + 1.5 && u > sU0 - .3 && u < sU1 + .3;
+  };
   // Bereich entlang einer Wand, ohne den Streifen der Kabinenreihe (falls die quer dazu steht)
   const band = side => { let a = isX(side) ? x0 : z0, b = isX(side) ? x1 : z1; if (stalls.length && isX(side) !== ax) { if (st.s === 'E' || st.s === 'S') b = Math.min(b, (st.s === 'E' ? x1 : z1) - TW / 2 - depth - .25); else a = Math.max(a, (st.s === 'W' ? x0 : z0) + TW / 2 + depth + .25); } return [a, b]; };
   const freeAt = (u, side) => !blockedAt(F, ...P(u, .55, side), .18);
-  const sx2 = isX(sinkSide.s), [sLo, sHi] = band(sinkSide.s), sRy = inRy(sinkSide.s);
-  const nS = Math.max(1, Math.min(4, Math.floor((sHi - sLo - 1.1) / .9))), sm = (sLo + sHi) / 2;
+  // Plätze für Waschbecken an einer Wand (nicht vor Türen, nicht vor den Kabinen)
+  const sinkUs = side => {
+    const [a, b] = band(side.s), n = Math.max(1, Math.min(4, Math.floor((b - a - 1.1) / .9))), m = (a + b) / 2, us = [];
+    const ok = um => { const [x, z] = P(um, .24, side.s); return !nearDoor(room, x, z, 1.3) && freeAt(um, side.s) && !inFront(x, z); };
+    for (let i = 0; i < n; i++) { const um = m + (i - (n - 1) / 2) * .9; if (ok(um)) us.push(um); }
+    // mittig kein Platz (z. B. schmales WC gegenüber der Kabinen): die ganze Wand absuchen
+    if (!us.length) for (let um = a + .55; um <= b - .55 && us.length < 3; um += .15) if (ok(um) && (!us.length || um - us[us.length - 1] >= .9)) us.push(um);
+    return us;
+  };
+  // bevorzugt eine Wand ohne Tür quer zur Kabinenreihe; wenn dort kein Platz ist, die nächstbeste
+  const cand = [...sides.filter(p => p.s !== st.s && !doorSides.has(p.s) && isX(p.s) !== ax && okSide(p)), ...sides.filter(p => p.s !== st.s && !doorSides.has(p.s) && okSide(p)), ...sides.filter(p => p.s !== st.s && okSide(p)), ...sides.filter(p => p.s !== st.s)];
+  let sinkSide = null, sUs = [];
+  for (const p of cand) { const us = sinkUs(p); if (us.length) { sinkSide = p; sUs = us; break; } }
+  const sx2 = sinkSide && isX(sinkSide.s), [sLo, sHi] = sinkSide ? band(sinkSide.s) : [0, 0], sRy = sinkSide ? inRy(sinkSide.s) : 0;
   let lastU = null, firstU = null;
-  for (let i = 0; i < nS; i++) {
-    const um = sm + (i - (nS - 1) / 2) * .9, [x, z] = P(um, .24, sinkSide.s), [mx, mz] = P(um, .01, sinkSide.s);
-    if (nearDoor(room, x, z, 1.3) || !freeAt(um, sinkSide.s)) continue;
+  for (let i = 0; i < sUs.length; i++) {
+    const um = sUs[i], [x, z] = P(um, .24, sinkSide.s), [mx, mz] = P(um, .01, sinkSide.s);
     placeModel(F, 'wcSink', x, 0, z, sRy); addColC(F, x, z, .25, .25, .92);
     placeModel(F, 'wcMirror', mx, 1.62, mz, sRy, 'wall');
-    if (i < nS - 1) { const [dx, dz] = P(um + .45, .01, sinkSide.s); placeModel(F, 'wcSoap', dx, 1.15, dz, sRy, 'wall'); }
+    if (i < sUs.length - 1 && sUs[i + 1] - um < 1) { const [dx, dz] = P(um + .45, .01, sinkSide.s); placeModel(F, 'wcSoap', dx, 1.15, dz, sRy, 'wall'); }
     lastU = um; if (firstU === null) firstU = um;
   }
   if (lastU !== null) {
@@ -2739,17 +2774,17 @@ function furnishWC(F, B, room, R) {
     if (du >= sLo + .3 && du <= sHi - .3 && !nearDoor(room, hx, hz, 1.1)) {
       put(B, BOX, MT.porcelain, null, hx, 1.3, hz, sx2 ? .3 : .18, .26, sx2 ? .18 : .3);
       put(B, BOX, MT.metal, null, hx + (P(0, .1, sinkSide.s)[0] - P(0, 0, sinkSide.s)[0]) * .2, 1.15, hz + (P(0, .1, sinkSide.s)[1] - P(0, 0, sinkSide.s)[1]) * .2, sx2 ? .12 : .06, .04, sx2 ? .06 : .12);
-      if (freeAt(du, sinkSide.s)) { placeModel(F, 'kTrash', rx2, 0, rz2, sRy); addColC(F, rx2, rz2, .2, .2, .5); }
+      if (freeAt(du, sinkSide.s) && !inFront(rx2, rz2)) { placeModel(F, 'kTrash', rx2, 0, rz2, sRy); addColC(F, rx2, rz2, .2, .2, .5); }
     }
   }
   // Pissoirs (jedes zweite WC) an der dritten Wand
   const boys = room.name.includes('Jungs');
-  const uSide = boys && (sides.find(p => p.s !== st.s && p.s !== sinkSide.s && !doorSides.has(p.s)) || sides.find(p => p.s !== st.s && p.s !== sinkSide.s));
+  const sk = sinkSide ? sinkSide.s : '', uSide = boys && (sides.find(p => p.s !== st.s && p.s !== sk && !doorSides.has(p.s) && okSide(p)) || sides.find(p => p.s !== st.s && p.s !== sk && okSide(p)));
   if (uSide) {
     const ux = isX(uSide.s), [bLo, bHi] = band(uSide.s), uLo = bLo + .6, uHi = bHi - .6, uRy = inRy(uSide.s);
     for (let u = uLo; u <= uHi && u < uLo + 2.8; u += .75) {
       const [x, z] = P(u, .17, uSide.s);
-      if (nearDoor(room, x, z, 1.3) || !freeAt(u, uSide.s)) continue;
+      if (nearDoor(room, x, z, 1.3) || !freeAt(u, uSide.s) || inFront(x, z)) continue;
       put(B, BOX, MT.porcelain, null, x, .85, z, ux ? .36 : .3, .62, ux ? .3 : .36, uRy);
       const [ix, iz] = P(u, .3, uSide.s); put(B, CYL, MT.porcelain, null, ix, .66, iz, .3, .08, .3);
       const [vx, vz] = P(u, .05, uSide.s); put(B, CYL, MT.metal, null, vx, 1.28, vz, .05, .25, .05);
@@ -5550,6 +5585,7 @@ function goFull() {
 }
 document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) escLock(); else try { if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock(); } catch (e) {} });
 function toggleFull() {
+  if (!TOP) return;   // im Spiel im Spiel gibt es kein eigenes Vollbild (und die Einstellung des äußeren bleibt)
   fsPref = !fsPref;
   try { localStorage.setItem('htl-fs', fsPref ? '1' : '0'); } catch (e) {}
   if (fsPref) goFull(); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -5566,7 +5602,7 @@ function screen(html, handlers) {
 const overlayOpen = () => !overlay.classList.contains('hidden');
 function hideOverlay() { overlay.classList.add('hidden'); }
 function lock() { try { const p = renderer.domElement.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
-const fullBtn = id => `<button id="${id}" class="secondary">⛶ Vollbild: ${fsPref ? 'an' : 'aus'}</button>`;
+const fullBtn = id => !TOP ? '' : `<button id="${id}" class="secondary">⛶ Vollbild: ${fsPref ? 'an' : 'aus'}</button>`;
 const STORY = 'Nachts in der HTL Eisenstadt. Sechs Lehrer sind noch im Haus – und sie wollen euch erwischen. Jeder Fang bringt <b>dir</b> einen <b>Klassenbucheintrag</b> – bei 3 fliegst du von der Schule. Der <b>Direktor</b> gibt dir einen extra für jede Vape, die du dabeihast. Im Team spielt der andere weiter. Vapes (in jedem WC) löschen beim Benutzen einen Eintrag – aber der Direktor riecht das und kommt zu der Stelle. Danach ist die Vape leer. WCs, Lift und der Security-Raum im Keller brauchen die Schlüsselkarte aus der <b>Direktion</b>. Jeder hat seine eigenen <b>Aufgaben</b> – erledigt ihr alle, ist das Level geschafft. Ins Klo traut sich kein Lehrer. Die Lehrer haben ihre eigenen Aufgaben im ganzen Haus – manchmal lassen sie dich laufen, weil sie woanders hinmüssen. Wer rausfliegt, bleibt draußen: Seine Sachen landen im Lehrerzimmer des Lehrers, der ihn erwischt hat – Mitspieler holen ihn zurück, indem sie den Schulverweis von dort in den Schredder vor der Garderobe bei der Direktion werfen. Selten und wertvoll: Wer Teile aus dem <b>Robotik-Labor</b>, dem <b>Hangar</b> und dem <b>KÜ-Saal</b> in der <b>Schmiede</b> zusammenbaut, bekommt das <b>Lehrer-Radar</b>: alle 10 Sekunden zeigt eine Welle auf der Minimap, wo die Lehrer sind. An den <b>Automaten</b> kauft ihr mit gefundenen Münzen Energydrinks, Batterien, Kreide und Vapes. Wer alle Aufgaben erledigt hat, repariert das <b>Flugzeug im Hangar</b> und haut damit ab!';
 function helpHtml(kind) {
   const single = `<h3>Steuerung</h3><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen · <kbd>Shift</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus umsehen<br>
@@ -6504,11 +6540,7 @@ function findDoorNear() {
 }
 function useDoor(dr) {
   if (dr.locked && !dr.open && !hasCard) { tones([180, 140], .12, 'square', .08); toast('🔒 Zugesperrt – dafür brauchst du deine Schlüsselkarte aus der Direktion.'); return; }
-  if (dr.open && !dr.diag) {   // beim Zumachen nicht in der Tür stehen bleiben
-    const nX = dr.vert ? 1 : 0, nZ = dr.vert ? 0 : 1, s = (px - dr.x) * nX + (pz - dr.z) * nZ;
-    if (Math.abs(s) < R + .12 && Math.abs((px - dr.x) * nZ + (pz - dr.z) * nX) < dr.w / 2 + R) { const side = s >= 0 ? 1 : -1; px = dr.x + nX * side * (R + .2); pz = dr.z + nZ * side * (R + .2); }
-  }
-  setDoor(dr, !dr.open);
+  setDoor(dr, !dr.open);   // schiebt beim Zumachen alle aus der Türöffnung
 }
 function startPeek() {
   const dr = nearDr;
