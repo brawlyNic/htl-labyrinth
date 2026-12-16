@@ -1082,7 +1082,15 @@ const MODEL_LIB = {
   bikeRack: ['Aussen/Bike_Rack_DzsJ2LPVKZ.glb', 'h', .75], bicycle: ['Aussen/Bicycle_axc03j3xKfz.glb', 'h', .95],
   trophy: ['Deko-Zubehoer/Trophy_fLy8KmmD1t.glb', 'h', .3], deskFan: ['Deko-Zubehoer/Desk_Fan_OlTLyyXoXY.glb', 'h', .32],
   pingPong: ['Freizeit/Ping_pong_table_3OK0PHaS9Wi.glb', 'max', 2.74],
+  // Robotik-Labor
+  indArm: ['Robotik/Industrial_Robot_9tUn_T_nMK5.glb', 'h', 1.2], printer3d: ['Robotik/Ultimaker_3_9E_ItHeURbb.glb', 'h', .58], conveyor: ['Robotik/Conveyor_5f4he3uHyov.glb', 'max', 1.9],
+  safeFence: ['Robotik/Metal_Fence_qWKhREFj7H.glb', 'box', 1.5, .08, 1.3], humanoid: ['Robotik/Carl_1BQyXYZ9LPz.glb', 'h', 1.2], rover: ['Robotik/Rover_WRd1piJOfh.glb', 'max', .42],
+  solder: ['Robotik/Soldering_Iron_eLUe9OMQrj.glb', 'max', .28], pcb: ['Robotik/Electronics_Board_mKoBjuxV4R.glb', 'max', .22], partShelf: ['Robotik/Shelves_OD78iJOQoN.glb', 'h', 1.9],
+  imac: ['Robotik/Monitor_5qZ5IaClHHw.glb', 'h', .5], drone: ['Robotik/Drone_3Ae_y67lzvd.glb', 'max', .5],
 };
+// Modelle, die in der Datei liegen statt stehen (z nach oben): vor dem Vermessen aufrichten
+// piv: Drehpunkt (x, z) im Modell, z. B. der Fuß des Industrieroboters (greift in Modell-+x, Greifer ≈ 9530 Einheiten vom Fuß)
+const MODEL_OPT = { indArm: { rx: -Math.PI / 2, piv: [-4080, -190] }, pcb: { rx: -Math.PI / 2 }, safeFence: { ds: true } };   // ds: Materialien beidseitig (Gitter)
 const MODEL_CREDITS = [
   ['Desk, Fire Extinguisher, Vending Machine', 'dook'], ['Analog clock, Clock, Fiddle-leaf Plant, House plant, Whiteboard, Computer, Desktop computer, Anvil, Trash can, Toolbox', 'Poly by Google'],
   ['Book Stack', 'Danni Bittman'], ['Globe, Wall painting', 'jeremy'], ['Open Backpack', 'Emmett “TawpShelf” Baber'], ['Plant - White Pot', 'Jakers_H'], ['Simple Pencil!', 'Aaron Fimple'],
@@ -1092,6 +1100,8 @@ const MODEL_CREDITS = [
   ['Storage Shelf', 'Jarlan Perez'], ['Generator', 'KolosStudios'], ['Gas Tank, Crate, Bench', 'Quaternius'], ['Workbench Grind', 'Kenney'], ['Saw Platform', 'KelecikDev'], ['SCARA-Roboter', 'eigenes HTL-Projekt'],
   ['Bins', 'Dilan Shah'], ['Water Cooler, Security Camera, Wet Floor Sign, Mop & Bucket, Bike Rack', 'J-Toastie'], ['First Aid Kit, Traffic Cone', 'Quaternius'],
   ['Air conditioner, Ping pong table', 'Poly by Google'], ['Fold Out Ladder', 'Jarlan Perez'], ['Bicycle', 'jeremy'], ['Trophy, Desk Fan', 'CreativeTrio'],
+  ['armature, server rack', 'Jeremy Eyring'], ['Ultimaker 3', 'Brian Yu'], ['Conveyor', 'Josh'], ['Metal Fence, Rover', 'Quaternius'], ['Carl', 'Matt Connors'],
+  ['Soldering Iron, Shelves', 'J-Toastie'], ['Electronics Board', 'iPoly3D'], ['Monitor', 'Poly by Google'], ['Drone', 'Silly Fear'],
 ];
 /* ---------- Platzieren ---------- */
 let MODEL_PLACE = [];
@@ -1304,6 +1314,95 @@ function furnishCafe(F, B, room, R) {
   for (const e of edges) { if (!e.inner) continue; const [x, z] = wallPos(e, 0, .6); if (!freeRect(F, room, x, z, .45, .45, 1.0)) continue;
     if (i === 0) { modelBlock(F, 'kBar', x, z, e.ry, .9, .6, 1.05); placeModel(F, 'kCoffee', x, 1.05, z, e.ry); } else if (i === 1) modelBlock(F, 'kFridge', x, z, e.ry, .7, .7, 1.8); else if (i === 2) { modelBlock(F, 'kCabinet', x, z, e.ry, .8, .6, .9); placeModel(F, 'kMicrowave', x, .9, z, e.ry); } else break; i++; }
 }
+/* ---------- Robotik-Labor: Roboterzelle mit Industrieroboter und Förderband, 3D-Drucker, Elektronik-Arbeitsplatz, Empfangsroboter ---------- */
+let ROBOLAB = null;
+let ROBO_M = null;
+const roboMats = () => ROBO_M || (ROBO_M = {
+  hazard: new THREE.MeshStandardMaterial({ map: texOf(canvasOf(128, 16, (g, w, h) => { g.fillStyle = '#f2c200'; g.fillRect(0, 0, w, h); g.fillStyle = '#141414'; for (let x = -32; x < w + 32; x += 32) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 16, 0); g.lineTo(x + 32, 0); g.lineTo(x + 16, h); g.closePath(); g.fill(); } }), 6, 1), roughness: .7 }),
+  yellow: new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: .5 }), dark: new THREE.MeshStandardMaterial({ color: 0x2b2f35, roughness: .6, metalness: .3 }),
+  beacon: new THREE.MeshStandardMaterial({ color: 0xff8a00, emissive: 0xff6000, emissiveIntensity: 2.2 }),
+  beam: new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+  curtain: new THREE.MeshBasicMaterial({ color: 0xff2020, transparent: true, opacity: .14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+  red: new THREE.MeshBasicMaterial({ color: 0xff2a20 }), ring: new THREE.MeshBasicMaterial({ color: 0x40c8ff }),
+  box: new THREE.MeshStandardMaterial({ color: 0xb5854b, roughness: .9 }),
+});
+const SHELF_RY = Math.PI / 2, HUM_RY = -Math.PI / 2;   // Ausrichtung der Modelle (Vorderseite)
+function furnishRobotik(F, B, room, R) {
+  roboMats();
+  const { x0, x1, z0, z1 } = R;
+  if (Math.abs(x1 - x0 - 6) > .1 || Math.abs(z1 - z0 - 6) > .1 || !room.doors || room.doors.length !== 1 || room.doors[0][1] !== 0) return false;
+  // Raster u (Fenster → Tür) und v (entlang der Türwand); Tür bei u = 6, v ≈ 1.5
+  const flipV = cz(room.doors[0][0]) > (z0 + z1) / 2;
+  const P = (u, v) => [x0 + u, flipV ? z1 - v : z0 + v], RV = a => flipV ? Math.PI - a : a;
+  const FU = Math.PI / 2, FV = RV(0), FNV = RV(Math.PI);
+  const edges = wallEdges(F, room), used = new Set();
+  // Bauteile-Regal an der Wand gegenüber dem Fenster-Eck, daneben der Empfangsroboter auf einem leuchtenden Sockel
+  { const [x, z] = P(2.0, .42); modelBlock(F, 'partShelf', x, z, FV + SHELF_RY, 1.7, .7, 1.9);
+    // Böden bei .27 / .77 / 1.34 / 1.90 m: Kisten, Werkzeug, Roboter-Bausätze, Platinen
+    for (const [du, y, key] of [[-.45, .27, 'kBoxS'], [.1, .27, 'kBoxS'], [.52, .27, 'toolbox'], [-.45, .77, 'caseArm'], [0, .77, 'multimeter'], [.45, .77, 'caseScara'], [-.5, 1.34, 'pcb'], [0, 1.34, 'rover'], [.45, 1.34, 'pcb'], [-.3, 1.9, 'kBoxS'], [.35, 1.9, 'kBoxS']]) {
+      const [px2, pz2] = P(2.0 + du, .42); placeModel(F, key, px2, y, pz2, FV + (key === 'kBoxS' ? du : 0)); } }
+  { const [x, z] = P(3.75, .6); put(B, CYL, ROBO_M.dark, null, x, .15, z, .72, .3, .72); put(B, CYL, ROBO_M.ring, null, x, .302, z, .76, .012, .76); placeModel(F, 'humanoid', x, .3, z, FV + HUM_RY); addColC(F, x, z, .37, .37, 1.5); }
+  // 3D-Drucker-Ecke am Fenster
+  { const [x, z] = P(.5, 1.95); modelTable(F, 'kWorkTable', x, z, Math.PI / 2, 2, .8, .88);
+    for (const v of [1.3, 2.55]) { const [px2, pz2] = P(.5, v); placeModel(F, 'printer3d', px2, .88, pz2, FU); }
+    const [dx2, dz2] = P(.5, 1.92); placeModel(F, 'drone', dx2, .88, dz2, FU + .5); }
+  // Platz für den Beschlagnahme-Tisch, Startplatz für den fahrbaren Roboter
+  room.stash = P(2.7, 1.9); room.robotSpot = P(4.9, 2.1);
+  // Roboterzelle: Zaun, Bodenmarkierung, Sockel mit Industrieroboter, Palette, Förderband mit Kisten, Lichtschranke, Warnleuchte
+  const fence = (u, v, alongU) => { const [x, z] = P(u, v); placeModel(F, 'safeFence', x, 0, z, alongU ? 0 : Math.PI / 2); };
+  { const [ax, az] = P(0, 2.94), [bx, bz] = P(3.11, 5.07); addCol(F, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz), 1.4); }   // ganze Zelle gesperrt: kein Zutritt, nichts spawnt darin
+  fence(.8, 3, true); fence(2.3, 3, true); fence(3.05, 3.8, false);
+  for (const [u, v] of [[.06, 3], [1.55, 3], [3.05, 3], [3.05, 4.55], [3.05, 5.07]]) { const [x, z] = P(u, v); put(B, BOX, ROBO_M.yellow, null, x, .72, z, .08, 1.44, .08); }
+  { const [ax, az] = P(1.55, 3.12), [bx, bz] = P(2.93, 4.5); B.add(FLATP, ROBO_M.hazard, M(ax, .007, az, 2.98, 1, .16)); B.add(FLATP, ROBO_M.hazard, M(bx, .008, bz, 2.9, 1, .16, Math.PI / 2)); }
+  // Lichtschranke zwischen Zaun und Förderband
+  { const [ax, az] = P(3.05, 4.81); put(B, PLANE, ROBO_M.curtain, null, ax, .75, az, .5, 1.3, 1, Math.PI / 2);
+    for (const v of [4.6, 5.02]) for (const y of [.3, .6, .9, 1.2]) { const [x, z] = P(3.05, v); put(B, BOX, ROBO_M.red, null, x, y, z, .1, .03, .03); } }
+  // Warnleuchte oben am Eckpfosten (dreht sich)
+  const bg = new THREE.Group(); { const [x, z] = P(3.05, 3); bg.position.set(x, 1.5, z); F.group.add(bg);
+    mesh(CYL, ROBO_M.dark, 0, -.03, 0, .16, .06, .16, bg); mesh(CYL, ROBO_M.beacon, 0, .08, 0, .13, .16, .13, bg);
+    mesh(BOX, ROBO_M.beam, .55, .08, 0, 1.0, .12, .02, bg); mesh(BOX, ROBO_M.beam, -.55, .08, 0, 1.0, .12, .02, bg); }
+  // Sockel + Roboter
+  const [rx, rz] = P(1.95, 4.25);
+  put(B, BOX, ROBO_M.dark, null, rx, .15, rz, .8, .3, .8); B.add(FLATP, ROBO_M.hazard, M(rx, .006, rz, 1.15, 1, 1.15)); put(B, BOX, ROBO_M.yellow, null, rx, .305, rz, .82, .012, .82);
+  const arm = liveModel(F, 'indArm', rx, .3, rz, 0);
+  // Palette mit fertigen Kisten (Ablage) und Förderband (Kisten kommen von der Türseite)
+  { const [x, z] = P(.72, 4.25); put(B, BOX, MT.wood, null, x, .07, z, .8, .14, .8); for (const [a, b, y] of [[-.18, -.18, .14], [.18, -.18, .14], [-.18, .18, .14], [0, 0, .44]]) placeModel(F, 'kBoxS', x + a, y, z + b, (a + b) * 3); }
+  for (const u of [1.9, 3.85]) { const [x, z] = P(u, 5.45); placeModel(F, 'conveyor', x, 0, z, 0); addColC(F, x, z, .96, .38, .65); }
+  const boxM = () => { const m = new THREE.Mesh(BOX, ROBO_M.box); m.scale.set(.3, .24, .3); F.group.add(m); return m; };
+  const boxes = []; for (let i = 0; i < 4; i++) boxes.push(boxM());
+  const carry = boxM(); carry.visible = false;
+  const [pkx, pkz] = P(1.95, 5.45), [plx, plz] = P(.72, 4.25);
+  ROBOLAB = { F, P, arm, beacon: bg, boxes, carry, rx, rz, t: 0, vBelt: 5.45, yBelt: .73, uEnd: 2.05, uStart: 4.85,
+    a0: Math.atan2(-(pkz - rz), pkx - rx), a1: Math.atan2(-(plz - rz), plx - rx) };   // Modell greift in +x
+  // Elektronik-Arbeitsplatz
+  { const [x, z] = P(4.7, 4.05); modelTable(F, 'kLabTable', x, z, 0, 2.2, .8, .9);
+    const at = (du, dv, key, ry) => { const [px2, pz2] = P(4.7 + du, 4.05 + dv); placeModel(F, key, px2, .9, pz2, ry); };
+    at(-.8, -.1, 'solder', FV); at(-.32, .05, 'pcb', FV + .3); at(.02, -.12, 'pcb', FV - .5); at(.42, .05, 'rover', FU + .7); at(.85, -.18, 'imac', FV);
+    for (const du of [-.5, .5]) { const [sx, sz] = P(4.7 + du, 4.78); placeModel(F, 'kStool', sx, 0, sz, du); } }
+  // Wände: Whiteboard über dem Arbeitsplatz, Uhr, Erste Hilfe
+  hangOnWall(F, room, edges, 'whiteboard', ...P(6, 4.6), 1.5, 2.0, used);
+  hangOnWall(F, room, edges, 'clockB', ...P(4.5, 0), 2.45, .4, used);
+  hangOnWall(F, room, edges, 'firstAid', ...P(4.6, 6), 1.6, .6, used);
+  return true;
+}
+function animRobotik(dt) {
+  const L = ROBOLAB; if (!L || !L.F.group.parent) return;
+  L.t += dt;
+  const ph = (L.t % 7) / 7, ease = s => s * s * (3 - 2 * s);
+  let d = L.a1 - L.a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  const k = ph < .3 ? 1 - ease(ph / .3) : ph < .45 ? 0 : ph < .8 ? ease((ph - .45) / .35) : 1;   // zum Band, greifen, zur Palette, ablegen
+  L.arm.rotation.y = L.a0 + d * k;
+  L.beacon.rotation.y += dt * 4.5;
+  // Band im Takt: genau beim Greifen (ph = .3) kommt eine Kiste am Ende an
+  const n = L.boxes.length, T = 7, len = L.uStart - L.uEnd;
+  L.boxes.forEach((m, i) => {
+    const q = (((i * T - (L.t - .3 * T)) % (n * T)) + n * T) % (n * T), u = L.uEnd + q / (n * T) * len, [x, z] = L.P(u, L.vBelt);
+    m.position.set(x, L.yBelt, z); m.visible = u > L.uEnd + .03 && u < L.uStart - .06;
+  });
+  // gegriffene Kiste hängt am Greifer (1.2 m vom Fuß), wird angehoben und auf der Palette abgelegt
+  const c = L.carry; c.visible = ph >= .3 && ph < .8;
+  if (c.visible) { const a = L.arm.rotation.y; c.position.set(L.rx + Math.cos(a) * 1.2, L.yBelt + .14 * Math.min(1, (ph - .3) / .15), L.rz - Math.sin(a) * 1.2); c.rotation.y = a; }
+}
 /* ---------- Ergänzungen für Räume, die prozedural bleiben (Labore, Werkstätten, Direktion …) ---------- */
 function decorateRoom(F, B, room, R) {
   const edges = wallEdges(F, room), used = new Set(), { XZ, aLo, aHi, bLo, bHi } = R, k = room.kind;
@@ -1338,6 +1437,7 @@ function furnishModelRoom(F, B, room, R) {
   if (k === 'sekr') { furnishOffice(F, B, room, R, 2); return true; }
   if (k === 'arzt') { furnishMedic(F, B, room, R); return true; }
   if (k === 'cafe') { furnishCafe(F, B, room, R); return true; }
+  if (k === 'robotik' && furnishRobotik(F, B, room, R)) return true;
   return false;
 }
 /* ---------- Schräge Wände (PC-Räume, Ecken vom Vortragssaal), Liste: DIAGS ---------- */
@@ -1399,15 +1499,51 @@ function loadModel(key) {
     const tryAt = i => {
       if (i >= bases.length) { MODEL_CACHE.delete(key); return res(null); }   // beim nächsten Level nochmal versuchen
       new THREE.GLTFLoader().load(bases[i] + path, g => {
-        const sc = g.scene; sc.updateMatrixWorld(true);
+        const sc = g.scene, op = MODEL_OPT[key]; if (op && op.rx) sc.rotation.x = op.rx; sc.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(sc), meshes = [];
-        sc.traverse(o => { if (o.isMesh) meshes.push(o); });
-        res({ box, size: box.getSize(new THREE.Vector3()), meshes });
+        sc.traverse(o => { if (o.isMesh) { meshes.push(o); if (op && op.ds) o.material.side = THREE.DoubleSide; } });
+        res({ box, size: box.getSize(new THREE.Vector3()), meshes: mergeByMaterial(meshes) });
       }, undefined, () => tryAt(i + 1));
     };
     tryAt(0);
   });
   MODEL_CACHE.set(key, p); return p;
+}
+// Teile eines Modells mit demselben Material zu einem Mesh verschmelzen (nur einfache Float-Daten, sonst bleiben sie einzeln)
+function mergeByMaterial(meshes) {
+  const groups = new Map(), out = [];
+  const plain = ms => !Array.isArray(ms.material) && !ms.isSkinnedMesh && !ms.morphTargetInfluences && Object.values(ms.geometry.attributes).every(a => a.isBufferAttribute && !a.isInterleavedBufferAttribute && a.array instanceof Float32Array && !a.normalized);
+  // gruppiert nach Material und gleichen Attributen (sonst gingen z. B. fehlende UVs für alle verloren)
+  const sig = ms => ms.material.uuid + '|' + Object.keys(ms.geometry.attributes).sort().map(n => n + ms.geometry.attributes[n].itemSize).join(',');
+  for (const ms of meshes) { if (!plain(ms)) { out.push(ms); continue; } const k = sig(ms); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(ms); }
+  for (const list of groups.values()) {
+    const mat = list[0].material;
+    if (list.length === 1) { out.push(list[0]); continue; }
+    try {
+      const geos = list.map(ms => { const g = ms.geometry.index ? ms.geometry.toNonIndexed() : ms.geometry.clone(); g.applyMatrix4(ms.matrixWorld); return g; });
+      const names = Object.keys(geos[0].attributes);
+      if (!names.includes('position') || geos.some(g => Object.keys(g.attributes).length !== names.length)) { out.push(...list); continue; }
+      const mg = new THREE.BufferGeometry();
+      for (const n of names) {
+        const isz = geos[0].attributes[n].itemSize, arr = new Float32Array(geos.reduce((a, g) => a + g.attributes[n].count * isz, 0));
+        let o = 0; for (const g of geos) { arr.set(g.attributes[n].array.subarray(0, g.attributes[n].count * isz), o); o += g.attributes[n].count * isz; }
+        mg.setAttribute(n, new THREE.BufferAttribute(arr, isz));
+      }
+      const mm = new THREE.Mesh(mg, mat); mm.updateMatrixWorld(true); out.push(mm);
+    } catch (e) { out.push(...list); }
+  }
+  return out;
+}
+// ein Modell als eigene Gruppe (zum Bewegen); Unterseite bei y = 0, Mitte (bzw. MODEL_OPT.piv) auf der Achse
+function liveModel(F, key, x, y, z, ry) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; F.group.add(g);
+  loadModel(key).then(m => {
+    if (!m || !F.group.parent) return;
+    const d = MODEL_LIB[key], sz = m.size, bx = m.box, s = d[1] === 'max' ? d[2] / Math.max(sz.x, sz.y, sz.z) : d[2] / (sz.y || 1), pv = (MODEL_OPT[key] || {}).piv || [(bx.min.x + bx.max.x) / 2, (bx.min.z + bx.max.z) / 2];
+    const NM = new THREE.Matrix4().makeScale(s, s, s).multiply(new THREE.Matrix4().makeTranslation(-pv[0], -bx.min.y, -pv[1]));
+    for (const ms of m.meshes) { const mm = new THREE.Mesh(ms.geometry, ms.material); mm.matrixAutoUpdate = false; mm.matrix.copy(NM).multiply(ms.matrixWorld); g.add(mm); }
+  });
+  return g;
 }
 const MODEL_FALLBACK = new THREE.MeshStandardMaterial({ color: 0x8a8f96, roughness: .8 });
 function flushModels() {
@@ -5161,8 +5297,8 @@ function setupTaskProps() {
   ROBOT = null;
   const F0 = Fl[0], rob = F0.rooms.find(r => r.kind === 'robotik' && r.cells.length);
   if (rob) {
-    let spot = null;
-    for (const k of rob.cells) { for (const [ox, oz] of [[0, 0], [.8, 0], [-.8, 0], [0, .8], [0, -.8]]) if (boxFree(F0, cx(k) + ox, cz(k) + oz, .6, .6)) { spot = [cx(k) + ox, cz(k) + oz]; break; } if (spot) break; }
+    let spot = rob.robotSpot && boxFree(F0, rob.robotSpot[0], rob.robotSpot[1], .6, .6) ? rob.robotSpot : null;
+    if (!spot) for (const k of rob.cells) { for (const [ox, oz] of [[0, 0], [.8, 0], [-.8, 0], [0, .8], [0, -.8]]) if (boxFree(F0, cx(k) + ox, cz(k) + oz, .6, .6)) { spot = [cx(k) + ox, cz(k) + oz]; break; } if (spot) break; }
     if (spot) {
       const g = new THREE.Group(); F0.group.add(g);
       mesh(BOX, MT.robot, 0, .22, 0, .5, .22, .62, g); mesh(BOX, MT.machineDark, 0, .38, -.05, .36, .1, .36, g);
@@ -8775,7 +8911,7 @@ function update(dt, t) {
     if (state === 'dead' && deadT > 1.5 && !overlayOpen()) showGameOver();
   }
   if (state === 'play' || state === 'pause' || state === 'dead' || state === 'caught') {
-    animateDoors(dt);
+    animateDoors(dt); animRobotik(dt);
     for (const P of local()) if (!P.expelled) withP(P, () => placeCamera(t));
     for (const P of local()) if (P.expelled) spectateCamera(P);
     for (const P of players) {
