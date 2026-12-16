@@ -1360,7 +1360,7 @@ function furnishRobotik(F, B, room, R) {
   // 3D-Drucker-Ecke am Fenster
   { const [x, z] = P(.5, 1.95); modelTable(F, 'kWorkTable', x, z, Math.PI / 2, 2, .8, .88);
     for (const v of [1.3, 2.55]) { const [px2, pz2] = P(.5, v); placeModel(F, 'printer3d', px2, .88, pz2, FU); }
-    const [dx2, dz2] = P(.5, 1.92); DRONE = { F, f: F.f, x: dx2, y: .88, z: dz2, dir: FU + .5, obj: liveModel(F, 'drone', dx2, .88, dz2, FU + .5), pilot: null }; }
+    const [dx2, dz2] = P(.5, 1.92); DRONE = { F, f: F.f, x: dx2, y: .88, z: dz2, dir: FU + .5, home: [dx2, .88, dz2, FU + .5], obj: liveModel(F, 'drone', dx2, .88, dz2, FU + .5), pilot: null }; }
   // Platz für den Beschlagnahme-Tisch, Startplatz für den fahrbaren Roboter
   { const [x, z] = P(2.7, 1.95); modelTable(F, 'tDesk', x, z, FV, 1.6, .8, .78);   // Lehrertisch von Kuschelwetter
     const [lx, lz] = P(3.2, 1.85); placeModel(F, 'kLaptop', lx, .78, lz, FNV); const [cx2, cz2] = P(2.7, 1.2); placeModel(F, 'execChair', cx2, 0, cz2, FV);
@@ -5332,17 +5332,45 @@ function startFly() {
   const D = DRONE; ME.fly = true; D.pilot = ME; yaw = D.dir; pitch = -.15;
   toast('🚁 Drohne: W/A/S/D fliegen · Maus/←→ drehen · Springen = hoch · Ducken = runter · [E] landen');
 }
-function stopFly(quiet) { ME.fly = false; if (DRONE && DRONE.pilot === ME) DRONE.pilot = null; if (!quiet) toast('🚁 Drohne gelandet.'); }
+function stopFly(quiet) {
+  ME.fly = false; const D = DRONE; if (!D || D.pilot !== ME) return;
+  D.pilot = null;
+  const g = surfaceAt(D.F, D.x, D.z, DRONE_R * .7, D.y + .02);
+  if (g > 1.0 || (g < .05 && blockedAt(D.F, D.x, D.z, .05))) {   // zu hoch (Regal, Zelle) oder in etwas drin – Tische bis 1 m sind ok Object.assign(D, { x: D.home[0], y: D.home[1], z: D.home[2], dir: D.home[3] }); if (!quiet) toast('🚁 Da kommt man nicht hin – die Drohne fliegt zurück zur Ladestation.'); }
+  else if (!quiet) toast('🚁 Drohne gelandet.');
+}
+// Hitbox der Drohne: Kugel (r = DRONE_R) um die Mitte, die Unterseite liegt DRONE_H darunter.
+// Wände, Fenster und Stürze gelten auf jeder Höhe (die Kollisionsboxen der Wände sind nur für Fußgänger gedacht),
+// Türen nur offen und unter dem Türrahmen, darüber die Raumdecke; Möbel mit ihrer echten Höhe.
+const DRONE_R = .3, DRONE_H = .12, DOOR_TOP = 2.05;
+function droneFree(D, x, z, y) {
+  const F = D.F, k = cellAt(x, z);
+  if (k < 0 || F.type[k] === NONE || F.type[k] === STAIR || F.type[k] === ELEV) return false;
+  if (y < 0 || y + .25 > Math.min(cellH(F, k), H0 + 1.2) - .15) return false;   // Decke
+  const i = k % nx, j = (k / nx) | 0, lx = x - i * C, lz = z - j * C;
+  const near = [[0, C - lx], [1, lx], [2, C - lz], [3, lz]].filter(([, dd]) => dd < DRONE_R + TW / 2);
+  for (const [d] of near) {
+    const n = nb(k, d); if (n < 0 || F.type[n] === NONE || F.type[n] === STAIR || F.type[n] === ELEV) return false;
+    const e = getE(F, k, d);
+    if (e === WALL || e === BLOCK) return false;
+    if (e === DOOR) { const id = edgeId(k, d), dr = (F.doors || []).find(o => o.eid === id); if (!dr || Math.abs(dr.ang) < 1.2 || y + .25 > DOOR_TOP) return false; }
+    if (e === OPEN && y + .25 > Math.min(cellH(F, k), cellH(F, n)) - .15) return false;   // Sturz über einer Öffnung
+  }
+  // Ecke: zwei Kanten zugleich nah → auch das diagonale Nachbarfeld muss frei sein
+  if (near.length >= 2) { const [a, b] = near; const n = nb(nb(k, a[0]), b[0]); if (n < 0 || F.type[n] === NONE) return false; }
+  return !blockedAt(F, x, z, DRONE_R, y - DRONE_H);
+}
 function updateDrone(dt, inp) {
   const D = DRONE; if (!D || D.pilot !== ME) { ME.fly = false; return; }
   if (inp) {
     yaw += inp.turn * 2.4 * dt; pitch = clamp(pitch + inp.lookY * 1.8 * dt, -1.2, 1.2); D.dir = yaw;
     const sp = (inp.run ? 5.5 : 3.4) * dt, sn = Math.sin(yaw), cs = Math.cos(yaw);
     const dx = (-sn * inp.f + cs * inp.s) * sp, dz = (-cs * inp.f - sn * inp.s) * sp;
-    if (!blockedAt(D.F, D.x + dx, D.z, .28, D.y)) D.x += dx;
-    if (!blockedAt(D.F, D.x, D.z + dz, .28, D.y)) D.z += dz;
-    const ny = clamp(D.y + ((inp.up ? 1 : 0) - (inp.down ? 1 : 0)) * 1.7 * dt, 0, H0 - .45);
-    if (!blockedAt(D.F, D.x, D.z, .28, ny) || ny > D.y) D.y = Math.max(ny, surfaceAt(D.F, D.x, D.z, .2, D.y));
+    const cy = D.y + DRONE_H;                                                 // Mitte der Drohne
+    if (droneFree(D, D.x + dx, D.z, cy)) D.x += dx;
+    if (droneFree(D, D.x, D.z + dz, cy)) D.z += dz;
+    const vz = ((inp.up ? 1 : 0) - (inp.down ? 1 : 0)) * 1.7 * dt;
+    if (vz) { const g = surfaceAt(D.F, D.x, D.z, DRONE_R * .7, D.y + .02), ny = Math.max(g, D.y + vz); if (vz < 0 || droneFree(D, D.x, D.z, ny + DRONE_H)) D.y = ny; }
     D.tilt = (D.tilt || 0) + (inp.f * .25 - (D.tilt || 0)) * Math.min(1, dt * 5);
   }
 }
@@ -5519,7 +5547,7 @@ function updateRobot(dt, inp) {
         noiseHit(.5, 0, 'bandpass', 1800, .4, 1); noiseHit(.4, 0, 'lowpass', 200, .5);
         R0.obj.rotation.z = .35; R0.obj.position.y = .05;
         withP(ME, () => toast('💥 Krach! Der Roboter ist gegen die Wand gefahren.'));
-        completeTask(ME, 'robo');
+        if (hasOpenTask(ME, 'robo')) completeTask(ME, 'robo');
         return;
       }
       if (!blockedAt(F, nx2, nz2, .3)) { R0.x = nx2; R0.z = nz2; }
@@ -7233,7 +7261,7 @@ function nearTask() {
   if (DRONE && !DRONE.pilot && DRONE.F === cur && Math.hypot(DRONE.x - px, DRONE.z - pz) < 1.5) return 'drone';
   if (MOWER.mode === 'parked' && MOWER.f === cur.f && Math.hypot(MOWER.x - px, MOWER.z - pz) < 1.7) return 'mower';
   { const eg = nearEgg(); if (eg === 'egg-carl' && (!ROBOT || ROBOT.f !== cur.f || Math.hypot(ROBOLAB.carl[0] - px, ROBOLAB.carl[1] - pz) < Math.hypot(ROBOT.x - px, ROBOT.z - pz))) return eg; }
-  if (ROBOT && ROBOT.f === cur.f && ROBOT.crashT <= 0 && !ROBOT.driver && hasOpenTask(ME, 'robo') && Math.hypot(ROBOT.x - px, ROBOT.z - pz) < 1.8) return 'robot';
+  if (ROBOT && ROBOT.f === cur.f && ROBOT.crashT <= 0 && !ROBOT.driver && Math.hypot(ROBOT.x - px, ROBOT.z - pz) < 1.8) return 'robot';   // fahren darf jeder – erledigt ist die Aufgabe nur mit der Quest
   for (const id of ['buch', 'heiz', 'arzt']) { const tp = TPROPS[id]; if (tp && tp.f === cur.f && hasOpenTask(ME, id) && Math.hypot(tp.x - px, tp.z - pz) < 1.7) return id; }
   if (MAUS.pc && MAUS.pc.f === cur.f && hasOpenTask(ME, 'maus') && Math.hypot(MAUS.pc.x - px, MAUS.pc.z - pz) < 1.6) return 'maus';
   if (nearMelder()) return 'fm';
@@ -8542,7 +8570,7 @@ function interact() {
     if (HOLDS[tg]) { ME.hold = { id: tg, t: 0, dur: HOLDS[tg][0], label: HOLDS[tg][1] }; toast(`${HOLDS[tg][1]} … nicht bewegen!`); return; }
     if (tg === 'fm') { pressMelder(ME, nearMelder()); return; }
     if (tg && tg.startsWith('egg-')) { useEgg(tg); return; }
-    if (tg === 'robot') { ME.drive = true; ROBOT.driver = ME; if (!ME.robView) ME.robView = 3; toast(`🤖 Steuere den Roboter mit W/S und ←/→ – fahr ihn gegen eine Wand! [${kbKey('peek')}] 1st/3rd Person · [E] aufhören`); return; }
+    if (tg === 'robot') { ME.drive = true; ROBOT.driver = ME; if (!ME.robView) ME.robView = 3; toast(`🤖 Steuere den Roboter mit W/S und ←/→${hasOpenTask(ME, 'robo') ? ' – fahr ihn gegen eine Wand!' : ''} [${kbKey('peek')}] 1st/3rd Person · [E] aufhören`); return; }
     if (tg === 'drone') { startFly(); return; }
     if (tg === 'maus') {
       const i = MAUS.pc.mice.findIndex(m => m.on);
@@ -9066,7 +9094,7 @@ function placeCamera(t) {
     if (ME.robView === 1) { camera.position.set(R0.x - sn * .42, fy + .5, R0.z - cs * .42); camera.rotation.set(-.06, R0.dir, 0); camera.fov = 80; }
     else { camera.position.set(R0.x + sn * 1.8, fy + 1.25, R0.z + cs * 1.8); camera.rotation.set(-.42, R0.dir, 0); camera.fov = 72; }
   } else if (ME.fly && DRONE) {
-    const D = DRONE; camera.position.set(D.x - Math.sin(D.dir) * .2, D.F.f * FH + D.y + .12, D.z - Math.cos(D.dir) * .2);
+    const D = DRONE; camera.position.set(D.x - Math.sin(D.dir) * .08, D.F.f * FH + D.y + DRONE_H + .04, D.z - Math.cos(D.dir) * .08);
     camera.rotation.set(pitch - (D.tilt || 0) * .3, D.dir, 0); camera.fov = 82;
   } else if (ME.hold && ME.hold.id === 'arzt' && TPROPS.arzt) {
     // auf der Liege bei der Schulärztin: liegend an die Decke schauen
