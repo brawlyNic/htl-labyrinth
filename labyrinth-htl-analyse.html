@@ -21,6 +21,7 @@
     · alles heller (auch ohne Taschenlampe gut zu sehen), Lampe geht nie aus
     · alle Aufgaben schon erledigt (gleich zum Flugzeug)
     · unendlich Ausdauer
+    · jeder hat von Anfang an seine Schlüsselkarte
     · Bild ↑ / Bild ↓ wechselt das Stockwerk, N baut eine neue Schule
   Dafür braucht das Spiel keinen eigenen Analyse-Code: Die Änderungen laufen über die Test-Schnittstelle des Spiels
   (window.__lab.dbg). Wird das Spiel geändert, ist die Änderung hier automatisch mit drin.
@@ -35,7 +36,7 @@
     ' font:600 12px system-ui,sans-serif; padding:4px 12px; border-radius:8px; pointer-events:none; white-space:nowrap; }';
   document.head.appendChild(css);
   const badge = document.createElement('div'); badge.id = 'anaBadge';
-  badge.textContent = 'MAP-ANALYSE · ohne Lehrer · alle Aufgaben erledigt · Bild ↑ / Bild ↓ Stockwerk · N neue Schule';
+  badge.textContent = 'MAP-ANALYSE · ohne Lehrer · alle Aufgaben erledigt · Schlüsselkarte · Bild ↑ / Bild ↓ Stockwerk · N neue Schule';
   document.body.appendChild(badge);
 
   // 1) keine Lehrer: nach jedem Einsetzen der Lehrer gleich wieder entfernen
@@ -51,7 +52,10 @@
   // 3) heller, 4) Ausdauer und Lampe unendlich – vor jedem Bild nachstellen
   const render0 = renderer.render.bind(renderer);
   renderer.render = function (s, c) {
-    for (const P of players) { P.stamina = 1; if (P.fl) P.fl.battery = 100; }
+    for (const P of players) {
+      P.stamina = 1; if (P.fl) P.fl.battery = 100;
+      if (!P.hasCard) { P.hasCard = true; if (P.hud && P.ctrl === 'local') withP(P, () => { hasCard = true; renderPlayerHud(); }); }   // Schlüsselkarte immer dabei
+    }
     if (state !== 'cutscene' && !document.body.classList.contains('outside')) {
       ambient.intensity = Math.max(ambient.intensity, .55); hemi.intensity = .45; moon.intensity = .3;
       for (const l of FLASHES) l.intensity = Math.min(l.intensity, 1.3);   // Lampe blendet sonst im hellen Haus

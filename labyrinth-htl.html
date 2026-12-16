@@ -1095,10 +1095,12 @@ const MODEL_LIB = {
   safeFence: ['Robotik/Metal_Fence_qWKhREFj7H.glb', 'box', 1.5, .08, 1.3], humanoid: ['Robotik/Carl_1BQyXYZ9LPz.glb', 'h', 1.2], rover: ['Robotik/Rover_WRd1piJOfh.glb', 'max', .42],
   solder: ['Robotik/Soldering_Iron_eLUe9OMQrj.glb', 'max', .28], pcb: ['Robotik/Electronics_Board_mKoBjuxV4R.glb', 'max', .22], partShelf: ['Robotik/Shelves_OD78iJOQoN.glb', 'h', 1.9],
   imac: ['Robotik/Monitor_5qZ5IaClHHw.glb', 'h', .5], drone: ['Robotik/Drone_3Ae_y67lzvd.glb', 'max', .5],
+  roverBot: ['Robotik/Rover_WRd1piJOfh.glb', 'max', .8],   // der fahrbare Roboter für die Aufgabe (gleiches Modell wie der Rover-Bausatz)
 };
 // Modelle, die in der Datei liegen statt stehen (z nach oben): vor dem Vermessen aufrichten
 // piv: Drehpunkt (x, z) im Modell, z. B. der Fuß des Industrieroboters (greift in Modell-+x, Greifer ≈ 9530 Einheiten vom Fuß)
-const MODEL_OPT = { indArm: { rx: -Math.PI / 2, piv: [-4080, -190] }, pcb: { rx: -Math.PI / 2 }, safeFence: { ds: true } };   // ds: Materialien beidseitig (Gitter)
+// ry: Modell vor dem Platzieren drehen (nur liveModel)
+const MODEL_OPT = { roverBot: { ry: Math.PI }, indArm: { rx: -Math.PI / 2, piv: [-4080, -190] }, pcb: { rx: -Math.PI / 2 }, safeFence: { ds: true } };   // ds: Materialien beidseitig (Gitter)
 const MODEL_CREDITS = [
   ['Desk, Fire Extinguisher, Vending Machine', 'dook'], ['Analog clock, Clock, Fiddle-leaf Plant, House plant, Whiteboard, Computer, Desktop computer, Anvil, Trash can, Toolbox', 'Poly by Google'],
   ['Book Stack', 'Danni Bittman'], ['Globe, Wall painting', 'jeremy'], ['Open Backpack', 'Emmett “TawpShelf” Baber'], ['Plant - White Pot', 'Jakers_H'], ['Simple Pencil!', 'Aaron Fimple'],
@@ -1171,6 +1173,7 @@ function furnishLessonRoom(F, B, room, R, pc) {
     const [tx, tz] = XZ(aLo + 1.45, bm + Math.min(1.6, W / 4)), [hx, hz] = half(R, 1.3, .65);
     if (freeRect(F, room, tx, tz, hx, hz, .9)) {
       modelTable(F, 'kDesk', tx, tz, toBoard, 1.3, .65, .76);
+      room.tdesk = { x: tx, z: tz, y: .78, ry: toBoard, w: 1.0, d: .34 };   // hier landen beschlagnahmte Sachen
       const [cx2, cz2] = XZ(aLo + .75, bm + Math.min(1.6, W / 4)); placeModel(F, 'execChair', cx2, 0, cz2, fromBoard);
       placeModel(F, pc ? 'pcTower' : 'kLaptop', tx, .76, tz, toBoard);
       const [mgx, mgz] = XZ(aLo + 1.45, bm + Math.min(1.6, W / 4) + .45); placeModel(F, 'mug', mgx, .76, mgz, 0);
@@ -1187,7 +1190,6 @@ function furnishLessonRoom(F, B, room, R, pc) {
       const b = b0 + c * (deskW + gap) + (nCol >= 3 && c >= Math.ceil(nCol / 2) ? aisle : 0);
       const [x, z] = XZ(a, b), [hx, hz] = half(R, deskW, .65);
       if (!freeRect(F, room, x, z, hx, hz) || !freeRect(F, room, ...XZ(a + .65, b), .3, .3)) continue;
-      if (!room.stash && room.wantStash) { room.stash = [x, z]; continue; }   // Platz für den Beschlagnahme-Tisch
       modelTable(F, 'kSchoolDesk', x, z, fromBoard, deskW, .65, .76);
       for (const s of [-.32, .32]) {
         const [sx, sz] = XZ(a + .6, b + s), h = hash01(sx, sz);
@@ -1299,12 +1301,16 @@ function furnishOffice(F, B, room, R, desks) {
   hangOnWall(F, room, edges, 'clockA', ...XZ(aHi, (bLo + bHi) / 2), 2.4, .4, used);
 }
 /* ---------- Schulärztin: Liege, Waschbecken, Schreibtisch ---------- */
+let ARZT_SIGN = null;
+const arztSign = () => ARZT_SIGN || (ARZT_SIGN = new THREE.MeshBasicMaterial({ map: texOf(canvasOf(256, 104, (g, w, h) => {
+  g.fillStyle = '#f6f6f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#d4141c'; g.fillRect(22, 38, 52, 18); g.fillRect(39, 21, 18, 52);
+  g.fillStyle = '#1d2430'; g.font = 'bold 30px Arial'; g.textBaseline = 'middle'; g.fillText('Schulärztin', 88, h / 2); })) }));
 function furnishMedic(F, B, room, R) {
   const edges = wallEdges(F, room), { XZ, aLo, bLo } = R;
   let bed = false, sink = false;
   for (const e of edges) {
     if (!e.inner) continue;
-    if (!bed) { const [x, z] = wallPos(e, 0, .95), [hx, hz] = Math.abs(e.ix) ? [.48, 1.0] : [1.0, .48]; if (freeRect(F, room, x, z, hx, hz, .9)) { modelBlock(F, 'kBed', x, z, e.ry + Math.PI / 2, .95, 2.0, .6); bed = true; continue; } }
+    if (!bed) { const [x, z] = wallPos(e, 0, .95), [hx, hz] = Math.abs(e.ix) ? [.48, 1.0] : [1.0, .48]; if (freeRect(F, room, x, z, hx, hz, .9)) { modelBlock(F, 'kBed', x, z, e.ry + Math.PI / 2, .95, 2.0, .6); room.bed = [x, z]; bed = true; continue; } }
     if (!sink) { const [x, z] = wallPos(e, 0, .45); if (freeRect(F, room, x, z, .3, .3, .9)) { modelBlock(F, 'kWashbasin', x, z, e.ry, .6, .45, .9); sink = true; } }
   }
   furnishOffice(F, B, room, R, 1);
@@ -1354,9 +1360,12 @@ function furnishRobotik(F, B, room, R) {
   // 3D-Drucker-Ecke am Fenster
   { const [x, z] = P(.5, 1.95); modelTable(F, 'kWorkTable', x, z, Math.PI / 2, 2, .8, .88);
     for (const v of [1.3, 2.55]) { const [px2, pz2] = P(.5, v); placeModel(F, 'printer3d', px2, .88, pz2, FU); }
-    const [dx2, dz2] = P(.5, 1.92); placeModel(F, 'drone', dx2, .88, dz2, FU + .5); }
+    const [dx2, dz2] = P(.5, 1.92); DRONE = { F, f: F.f, x: dx2, y: .88, z: dz2, dir: FU + .5, obj: liveModel(F, 'drone', dx2, .88, dz2, FU + .5), pilot: null }; }
   // Platz für den Beschlagnahme-Tisch, Startplatz für den fahrbaren Roboter
-  room.stash = P(2.7, 1.9); room.robotSpot = P(4.9, 2.1);
+  { const [x, z] = P(2.7, 1.95); modelTable(F, 'tDesk', x, z, FV, 1.6, .8, .78);   // Lehrertisch von Kuschelwetter
+    const [lx, lz] = P(3.2, 1.85); placeModel(F, 'kLaptop', lx, .78, lz, FNV); const [cx2, cz2] = P(2.7, 1.2); placeModel(F, 'execChair', cx2, 0, cz2, FV);
+    const [tx, tz] = P(2.45, 2.05); room.tdesk = { x: tx, z: tz, y: .8, ry: FV, w: .85, d: .36 }; }
+  room.robotSpot = P(4.9, 2.1);
   // Roboterzelle: Zaun, Bodenmarkierung, Sockel mit Industrieroboter, Palette, Förderband mit Kisten, Lichtschranke, Warnleuchte
   const fence = (u, v, alongU) => { const [x, z] = P(u, v); placeModel(F, 'safeFence', x, 0, z, alongU ? 0 : Math.PI / 2); };
   { const [ax, az] = P(0, 2.94), [bx, bz] = P(3.11, 5.07); addCol(F, Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz), 1.4); }   // ganze Zelle gesperrt: kein Zutritt, nichts spawnt darin
@@ -1386,7 +1395,7 @@ function furnishRobotik(F, B, room, R) {
   // Elektronik-Arbeitsplatz
   { const [x, z] = P(4.7, 4.05); modelTable(F, 'kLabTable', x, z, 0, 2.2, .8, .9);
     const at = (du, dv, key, ry) => { const [px2, pz2] = P(4.7 + du, 4.05 + dv); placeModel(F, key, px2, .9, pz2, ry); };
-    at(-.8, -.1, 'solder', FV); at(-.32, .05, 'pcb', FV + .3); at(.02, -.12, 'pcb', FV - .5); at(.42, .05, 'rover', FU + .7); at(.85, -.18, 'imac', FV);
+    at(-.8, -.1, 'solder', FV); at(-.32, .05, 'pcb', FV + .3); at(.02, -.12, 'pcb', FV - .5); at(.42, .05, 'multimeter', FV + .4); at(.85, -.18, 'imac', FV);
     for (const du of [-.5, .5]) { const [sx, sz] = P(4.7 + du, 4.78); placeModel(F, 'kStool', sx, 0, sz, du); } }
   // Wände: Whiteboard über dem Arbeitsplatz, Uhr, Erste Hilfe
   hangOnWall(F, room, edges, 'whiteboard', ...P(6, 4.6), 1.5, 2.0, used);
@@ -1436,7 +1445,6 @@ function decorateRoom(F, B, room, R) {
 // Einstieg aus furnishRoom: true = Raum komplett mit Modellen eingerichtet
 function furnishModelRoom(F, B, room, R) {
   const k = room.kind;
-  room.wantStash = k === 'kue' || (k === 'class' && F.f === 1);
   if (k === 'class') { furnishLessonRoom(F, B, room, R, false); return true; }
   if (k === 'vortrag') { furnishLectern(F, B, R); furnishLessonRoom(F, B, room, R, false); return true; }   // wie eine große Klasse, dazu das Rednerpult
   if (k === 'kue' || k === 'edv') { furnishLessonRoom(F, B, room, R, true); hangOnWall(F, room, wallEdges(F, room), 'airCon', ...R.XZ((R.aLo + R.aHi) / 2, R.bHi), 3.0, 1.1, new Set()); return true; }
@@ -1550,6 +1558,7 @@ function liveModel(F, key, x, y, z, ry) {
     if (!m || !F.group.parent) return;
     const d = MODEL_LIB[key], sz = m.size, bx = m.box, s = d[1] === 'max' ? d[2] / Math.max(sz.x, sz.y, sz.z) : d[2] / (sz.y || 1), pv = (MODEL_OPT[key] || {}).piv || [(bx.min.x + bx.max.x) / 2, (bx.min.z + bx.max.z) / 2];
     const NM = new THREE.Matrix4().makeScale(s, s, s).multiply(new THREE.Matrix4().makeTranslation(-pv[0], -bx.min.y, -pv[1]));
+    if ((MODEL_OPT[key] || {}).ry) NM.premultiply(new THREE.Matrix4().makeRotationY(MODEL_OPT[key].ry));
     for (const ms of m.meshes) { const mm = new THREE.Mesh(ms.geometry, ms.material); mm.matrixAutoUpdate = false; mm.matrix.copy(NM).multiply(ms.matrixWorld); g.add(mm); }
   });
   return g;
@@ -2037,6 +2046,10 @@ function doorEdge(F, B, mat, k, d, h, n) {
     B.add(BOX, wr.name.includes('Jungs') ? MT.wcSignJ : wr.name.includes('Mädchen') ? MT.wcSignM : MT.wcSign, M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.55, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .5, .25, d < 2 ? .5 : .03));
   }
   if (F.type[k] === HALL && F.type[n] === HALL) return;
+  if ((rk && rk.kind === 'arzt') || (rn && rn.kind === 'arzt')) {   // Türschild mit rotem Kreuz
+    const [mx, mz] = edgeMid(k, d), side = rn && rn.kind === 'arzt' ? -1 : 1, o = TW / 2 + .02;
+    B.add(BOX, arztSign(), M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.4, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .8, .32, d < 2 ? .8 : .03));
+  }
   if ((rk && rk.kind === 'security') || (rn && rn.kind === 'security')) {
     const [mx, mz] = edgeMid(k, d), side = rn && rn.kind === 'security' ? -1 : 1, o = TW / 2 + .02;
     B.add(BOX, MX.secSign, M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.55, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .8, .25, d < 2 ? .8 : .03));
@@ -2366,7 +2379,6 @@ function furnishRoom(F, B, room) {
   if (room.kind === 'kue') {
     for (let a = aLo + 2.8; a < aHi - 1; a += 2.3) for (let b = bLo + 1.4; b < bHi - 1.2; b += 2.1) {
       const [x, z] = XZ(a, b), P = M(x, 0, z, 1, 1, 1, ry);
-      if (!room.stash) { room.stash = [x, z]; continue; }     // Platz für den Beschlagnahme-Tisch
       modelAt(B, 'kKueTable', P, b => { put(b, BOX, MT.wood, P, 0, .74, 0, 1.3, .05, .85); for (const [lx, lz] of [[-.6, -.38], [.6, -.38], [-.6, .38], [.6, .38]]) put(b, BOX, MT.metal, P, lx, .36, lz, .04, .72, .04); });
       put(B, BOX, MT.paper, P, 0, .87, .02, 1.15, .03, .75, 0, -.32);
       put(B, BOX, MT.kueSheet, P, 0, .887, .02, .95, .005, .6, 0, -.32);
@@ -2384,8 +2396,6 @@ function furnishRoom(F, B, room) {
   for (let a = aLo + 2.8; a < aHi - .8; a += stepA) for (let b = bLo + 1.3; b < bHi - 1.1; b += stepB) {
     const [x, z] = XZ(a, b);
     if (lab && nearDoor(room, x, z, 1.9)) continue;   // kein Labortisch direkt vor der Tür
-    // ein Platz bleibt frei für den Beschlagnahme-Tisch (Lehrerzimmer von Kuschelwetter / Glatzkopf)
-    if (!room.stash && (room.kind === 'robotik' || (room.kind === 'class' && F.f === 1))) { room.stash = [x, z]; continue; }
     if (lab) {
       const P = M(x, 0, z, 1, 1, 1, ry);
       modelAt(B, 'kLabTable', P, b => { put(b, BOX, MT.table, P, 0, .9, 0, 2.2, .06, .8); for (const [lx, lz] of [[-1.03, -.35], [1.03, -.35], [-1.03, .35], [1.03, .35]]) put(b, BOX, MT.machineDark, P, lx, .44, lz, .06, .88, .06); });
@@ -2532,6 +2542,7 @@ function furnishDirektion(F, B, room, R) {
   const { x0, x1, z0, z1 } = R, xm = (x0 + x1) / 2;
   const dz = z1 - 2.4, P = M(xm, 0, dz, 1, 1, 1, 0);
   F.cardSpot = [xm + .45, dz + .1];   // hier liegt die Schlüsselkarte
+  room.tdesk = { x: xm + .2, z: dz - .25, y: .83, ry: 0, w: 1.1, d: .3 };   // beschlagnahmte Sachen: vorne am Schreibtisch
   B.add(FLATP, MX.rug, M(xm, .006, dz - .4, 3.6, 1, 3));
   modelAt(B, 'execDesk', P, b => { put(b, BOX, MX.exec, P, 0, .78, 0, 2.2, .07, 1.0); put(b, BOX, MX.exec, P, -.85, .38, 0, .45, .76, .9); put(b, BOX, MX.exec, P, .85, .38, 0, .45, .76, .9); });
   mput(B, 'kScreen', P, -.5, .8, -.15, 0, b => { put(b, BOX, MT.machineDark, P, -.5, .98, -.1, .45, .3, .04); put(b, PLANE, MX.screen, P, -.5, .98, -.077, .4, .25, 1); });
@@ -4523,9 +4534,11 @@ function withP(P, fn) {
 
 /* ---------- Spielerfigur (für den anderen Spieler sichtbar) ---------- */
 // Figur mit Gelenken (Hüfte, Knie, Schulter) – blickt nach -z wie die Kamera
-function makeAvatar(color) {
+// gender 'm' = Bursche (Kapuze auf, dunkle Jeans) · 'w' = Mädchen (lange Haare mit Pferdeschwanz, hellere Jeans, Ohrringe)
+function makeAvatar(color, gender) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
-  const hoodie = std({ color, roughness: .8 }), jeans = std({ color: 0x24324a }), dark = std({ color: 0x1d2430 });
+  const girl = gender === 'w';
+  const hoodie = std({ color, roughness: .8 }), jeans = std({ color: girl ? 0x4a6a9a : 0x24324a }), dark = std({ color: 0x1d2430 });
   const leg = x => {
     const hip = new THREE.Group(); hip.position.set(x, .88, 0); body.add(hip);
     mesh(BOX, jeans, 0, -.22, 0, .16, .46, .18, hip);
@@ -4539,7 +4552,13 @@ function makeAvatar(color) {
   mesh(CYL, hoodie, 0, .3, 0, .44, .64, .3, torso);
   const head = new THREE.Group(); head.position.y = .7; torso.add(head);
   mesh(SPH, TM.skin, 0, .06, 0, .24, .28, .25, head);
-  mesh(SPH, hoodie, 0, .1, .04, .27, .27, .27, head);
+  if (girl) {
+    const hair = std({ color: 0x5b3820, roughness: .7 });
+    mesh(SPH, hair, 0, .12, .035, .265, .24, .26, head);                    // Haare oben und hinten
+    mesh(BOX, hair, 0, -.04, .1, .24, .26, .07, head);                       // lang über den Nacken
+    mesh(CYL, hair, 0, -.08, .2, .07, .3, .07, head, .45);                   // Pferdeschwanz
+    for (const x of [-.12, .12]) mesh(SPH, new THREE.MeshStandardMaterial({ color: 0xffd34a, metalness: .6, roughness: .3 }), x, -.03, 0, .025, .025, .025, head);
+  } else mesh(SPH, hoodie, 0, .1, .04, .27, .27, .27, head);
   const pack = itemModel('rucksack', () => 0); pack.rotation.y = Math.PI / 2; pack.position.set(0, .1, .27); pack.visible = false; torso.add(pack);   // nur wenn der Spieler einen Rucksack genommen hat
   const arm = x => {
     const sh = new THREE.Group(); sh.position.set(x, .58, 0); torso.add(sh);
@@ -4614,11 +4633,37 @@ function makePlayer(idx, ctrl, color, name, kb) {
     hidden: false, hiddenIn: null, stamina: 1, sprinting: false, walking: false, transitioning: false, graceT: 0, stunT: 0,
     lastZone: '', nearLocker: null, nearIt: null, nearPlan: null, planOpen: false, fl: { user: true, battery: 100, sub: 0, rnd: 1, val: 1 }, inventory: [], boostT: 0,
     entries: 0, hasCard: false, expelled: false, peek: null, peekYaw: 0, nearDr: null, parts: [], radar: false, confs: [], carry: [], money: 3,
-    cam: new THREE.PerspectiveCamera(72, 1, .05, 4000), flash: FLASHES[idx], glow: GLOWS[idx], avatar: makeAvatar(color), hud: null, view: null, padPrev: [], flashI: 0, glowI: 0 };
+    gender: ctrl === 'local' ? genderPref(idx) : 'm',
+    cam: new THREE.PerspectiveCamera(72, 1, .05, 4000), flash: FLASHES[idx], glow: GLOWS[idx], avatar: makeAvatar(color, ctrl === 'local' ? genderPref(idx) : 'm'), hud: null, view: null, padPrev: [], flashI: 0, glowI: 0 };
   P.cam.rotation.order = 'YXZ';
   return P;
 }
 const local = () => players.filter(P => P.ctrl === 'local');
+// Tastennamen für Hinweise (Splitscreen rechts: andere Tasten)
+const kbKey = a => (ME && ME.kb && !ME.kb.mouse ? { peek: 'K', use: 'Enter' } : { peek: 'G', use: 'E' })[a];
+/* ---------- Geschlecht: wird am Anfang gewählt, ändert die Figur und sperrt die WCs des anderen Geschlechts ---------- */
+function genderPref(i) { try { return localStorage.getItem('htl-gender-' + i) === 'w' ? 'w' : 'm'; } catch (e) { return 'm'; } }
+function setGender(P, g) {
+  g = g === 'w' ? 'w' : 'm'; if (P.gender === g && P.avatar) return;
+  P.gender = g;
+  if (P.ctrl === 'local') try { localStorage.setItem('htl-gender-' + P.idx, g); } catch (e) {}
+  const vis = P.avatar ? P.avatar.visible : false; if (P.avatar) scene.remove(P.avatar);
+  P.avatar = makeAvatar(P.color, g); P.avatar.visible = vis;
+}
+function genderHtml() {
+  const L = local();
+  return `<p style="margin:6px 0 2px"><b>Wer bist du?</b> <small>(davon hängt ab, in welches WC du darfst)</small></p>` + L.map((P, i) =>
+    `<div class="row">${L.length > 1 ? `<span style="align-self:center">${P.name}:</span>` : ''}<button id="gs${i}m" class="${P.gender === 'w' ? 'secondary' : 'primary'}">🧑 Bursche</button><button id="gs${i}w" class="${P.gender === 'w' ? 'primary' : 'secondary'}">👩 Mädchen</button></div>`).join('');
+}
+function genderBtns() {
+  const h = {}; local().forEach((P, i) => { for (const g of ['m', 'w']) h['gs' + i + g] = () => { setGender(P, g); click(); if (screenFn) screenFn(); }; }); return h;
+}
+// darf die Figur dieses Feld betreten? (WC Mädchen nur für Mädchen, WC Jungs nur für Burschen)
+function genderBlocked(F, k, G) {
+  if (k < 0 || !F || F.type[k] !== ROOM || F.room[k] < 0) return false;
+  const r = F.rooms[F.room[k]]; if (!r || r.kind !== 'wc') return false;
+  return G === 'w' ? r.name.includes('Jungs') : r.name.includes('Mädchen');
+}
 const remoteP = () => players.find(P => P.ctrl === 'remote');
 
 /* ---------- Ansichten / HUD pro Spieler ---------- */
@@ -4713,14 +4758,6 @@ function findTableSpot(F, cells, doors) {
   }
   return null;
 }
-// Tisch mit "BESCHLAGNAHMT"-Schild – darunter kann man sich verstecken
-function stashTable(F, x, z) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); F.group.add(g);
-  mesh(BOX, STASH_M.top, 0, .76, 0, 1.5, .06, .85, g);
-  for (const [lx, lz] of [[-.68, -.36], [.68, -.36], [-.68, .36], [.68, .36]]) mesh(BOX, STASH_M.leg, lx, .37, lz, .05, .74, .05, g);
-  mesh(PLANE, STASH_M.sign, 0, .87, -.33, .44, .16, 1, g, -.3);
-  tableCol(F, addCol(F, x - .75, z - .43, x + .75, z + .43, .8), x, z);
-}
 // zwei Felder vor der Tür, zwischen denen der Lehrer auf und ab geht
 function guardCells(F, doors, cells) {
   const inside = new Set(cells);
@@ -4737,7 +4774,7 @@ function guardCells(F, doors, cells) {
 }
 function setupTeacherRooms() {
   TROOM = {};
-  const roomOf2 = (f, kind, anyOne) => { const rs = Fl[f].rooms.filter(r => r.kind === kind && r.cells.length); if (!rs.length) return null; const r = anyOne ? rs[(rnd() * rs.length) | 0] : rs[0]; return { f, cells: r.cells, doors: r.doors, stash: r.stash }; };
+  const roomOf2 = (f, kind, anyOne) => { const rs = Fl[f].rooms.filter(r => r.kind === kind && r.cells.length); if (!rs.length) return null; const r = anyOne ? rs[(rnd() * rs.length) | 0] : rs[0]; return { f, cells: r.cells, doors: r.doors, tdesk: r.tdesk }; };
   const heiz = (() => {
     const F = Fl[-1], cells = [], doors = [];
     for (let k = 0; k < N; k++) if (F.type[k] === HALL && F.hall[k] === 'heiz') {
@@ -4746,15 +4783,19 @@ function setupTeacherRooms() {
     }
     return cells.length ? { f: -1, cells, doors } : null;
   })();
-  const defs = [['kuschel', roomOf2(0, 'robotik'), 'im Robotik-Labor (EG)'], ['kue', roomOf2(2, 'kue'), 'im KÜ-Saal (2. Stock)'],
-    ['direktor', roomOf2(0, 'direktion'), 'in der Direktion (EG)'], ['glatze', roomOf2(1, 'class', true), 'in einem Klassenzimmer im 1. Stock (rosa auf der Karte)'],
-    ['wart', heiz, 'im Heizraum (Keller)']];
+  const defs = [['kuschel', roomOf2(0, 'robotik'), 'auf dem Lehrertisch im Robotik-Labor (EG)'], ['kue', roomOf2(2, 'kue'), 'auf dem Lehrertisch im KÜ-Saal (2. Stock)'],
+    ['direktor', roomOf2(0, 'direktion'), 'auf dem Schreibtisch in der Direktion (EG)'], ['glatze', roomOf2(1, 'class', true), 'auf dem Lehrertisch in einem Klassenzimmer im 1. Stock (rosa auf der Karte)'],
+    ['wart', heiz, 'auf der Werkbank im Heizraum (Keller)']];
   for (const [t, R, where] of defs) {
     if (!R) continue;
-    const F = Fl[R.f], spot = R.stash || findTableSpot(F, R.cells, R.doors);
-    const [x, z] = spot || [cx(R.cells[0]), cz(R.cells[0])];
-    if (spot) stashTable(F, x, z);
-    TROOM[t] = { f: R.f, x, z, y: spot ? .79 : 0, used: 0, where, guard: guardCells(F, R.doors, R.cells) };
+    const F = Fl[R.f];
+    let D = R.tdesk;
+    if (!D) {   // kein Lehrertisch im Raum (Heizraum, Raum ohne Tafel): einen hinstellen – Schulwart bekommt eine Werkbank
+      const spot = findTableSpot(F, R.cells, R.doors);
+      if (spot) { const wb = t === 'wart'; modelTable(F, wb ? 'kWorkTable' : 'tDesk', spot[0], spot[1], 0, wb ? 2 : 1.6, .8, wb ? .88 : .78); D = { x: spot[0], z: spot[1], y: wb ? .9 : .8, ry: 0, w: 1.1, d: .4 }; }
+    }
+    const [x, z] = D ? [D.x, D.z] : [cx(R.cells[0]), cz(R.cells[0])];
+    TROOM[t] = { f: R.f, x, z, y: D ? D.y : 0, ry: D ? D.ry : 0, w: D ? D.w : 1, d: D ? D.d : .3, used: 0, where, guard: guardCells(F, R.doors, R.cells) };
   }
   if (TROOM.kue) TROOM.roller = TROOM.kue;
   // Drucker + Schredder vor der Großen Garderobe beim Eingang (G); sonst vor der Garderobe, die näher an der Direktion liegt
@@ -4792,10 +4833,14 @@ function setupTeacherRooms() {
     if (F0.shredder) break;
   }
 }
+// Platz auf dem Lehrertisch: 2 Reihen à 4 (gedreht wie der Tisch), danach rundherum auf dem Boden
 function stashSlot(R) {
   const i = R.used++;
-  if (R.y > 0 && i < 12) return [R.x - .51 + (i % 4) * .34, R.z - .12 + ((i / 4) | 0) * .19, R.y];
-  const a = i * 2.4; return [R.x + Math.cos(a) * 1.15, R.z + Math.sin(a) * 1.15, 0];
+  if (R.y > 0 && i < 8) {
+    const u = -R.w / 2 + ((i % 4) + .5) * R.w / 4, v = (((i / 4) | 0) - .5) * R.d, c = Math.cos(R.ry || 0), s = Math.sin(R.ry || 0);
+    return [R.x + u * c + v * s, R.z - u * s + v * c, R.y];
+  }
+  const a = i * 2.4; return [R.x + Math.cos(a) * 1.25, R.z + Math.sin(a) * 1.25, 0];
 }
 function createStash(P, conf) {
   const R = TROOM[conf.tt] || TROOM.direktor; if (!R) return;
@@ -4807,7 +4852,7 @@ function createStash(P, conf) {
     items.push({ id: e.id, type: e.type, f: R.f, x, z, obj, owner: P, conf, of: e.of });
   }
 }
-// alles, was der Spieler dabeihatte, landet auf dem Tisch im Lehrerzimmer – dazu sein Schulverweis
+// alles, was der Spieler dabeihatte, landet auf dem Lehrertisch des Lehrers – dazu sein Schulverweis
 function confiscate(P, tt) {
   const key = keyOf(P), list = [];
   const add = (type, of) => { const e = { id: `${key}-${level}-${++confSeq}`, type }; if (of) e.of = of; list.push(e); };
@@ -5012,7 +5057,7 @@ function eggFound(id) {
 }
 function setupEggs() {
   EGG.slowT = 0; EGG.carlUsed = false; EGG.apple = null;
-  for (const P of players) { P.moonT = 0; P.bikeT = 0; P.bikeObj = null; }
+  for (const P of players) { P.moonT = 0; P.bikeT = 0; P.bikeObj = null; P.fly = false; }
   // Apfel: an einem freien Platz im Physiksaal (eigener Zufall, damit der Rest der Schule gleich bleibt)
   const F = Fl[1], room = F && F.rooms.find(r => r.name === 'Physiksaal');
   if (room) {
@@ -5104,6 +5149,7 @@ const PTASKS = [
   { id: 'heiz',   icon: '🔥', name: 'Im Heizraum die Heizung voll aufdrehen', short: 'Heizung aufdrehen (Heizraum)' },
   { id: 'vend3',  icon: '🥤', name: 'An 3 verschiedenen Automaten etwas kaufen', short: 'An 3 Automaten kaufen' },
   { id: 'rucksack', icon: '🎒', name: 'Aus einer Klasse einen offenen Rucksack klauen', short: 'Rucksack klauen (Klasse)' },
+  { id: 'arzt',   icon: '🤒', name: 'Bei der Schulärztin (Gang vom Sekretariat, EG) 5 Sekunden auf der Liege krank spielen', short: 'Krank spielen (Schulärztin, EG)' },
   { id: 'pcgame', icon: '🦠', name: 'Am Schul-PC im PC-Raum (EG) eine Runde Virenjagd gewinnen', short: 'Virenjagd gewinnen (PC-Raum, EG)' },
   // Team-Aufgaben: nur im Mehrspielermodus (gemeinsam), allein nicht zu schaffen
   { id: 'treff',  icon: '📸', coop: true, name: 'Klassenfoto: Alle Spieler gleichzeitig 5 Sekunden lang in der Aula', short: 'Klassenfoto: alle zusammen in die Aula 🤝' },
@@ -5279,8 +5325,36 @@ function huntBy(type, P, secs, line) {
 let MAUS = { pending: false, by: null, pc: null };
 /* ---- Aufgabe 2: Roboter im Robotik-Labor gegen die Wand fahren (Kuschelwetter kommt nachschauen) ---- */
 let ROBOT = null, TPROPS = {};
+/* ---------- Drohne im Robotik-Labor: in der Ich-Perspektive fliegen ----------
+   W/S/A/D fliegen · Maus bzw. ←/→ drehen · Springen = hoch · Ducken = runter · [E] landen */
+let DRONE = null;
+function startFly() {
+  const D = DRONE; ME.fly = true; D.pilot = ME; yaw = D.dir; pitch = -.15;
+  toast('🚁 Drohne: W/A/S/D fliegen · Maus/←→ drehen · Springen = hoch · Ducken = runter · [E] landen');
+}
+function stopFly(quiet) { ME.fly = false; if (DRONE && DRONE.pilot === ME) DRONE.pilot = null; if (!quiet) toast('🚁 Drohne gelandet.'); }
+function updateDrone(dt, inp) {
+  const D = DRONE; if (!D || D.pilot !== ME) { ME.fly = false; return; }
+  if (inp) {
+    yaw += inp.turn * 2.4 * dt; pitch = clamp(pitch + inp.lookY * 1.8 * dt, -1.2, 1.2); D.dir = yaw;
+    const sp = (inp.run ? 5.5 : 3.4) * dt, sn = Math.sin(yaw), cs = Math.cos(yaw);
+    const dx = (-sn * inp.f + cs * inp.s) * sp, dz = (-cs * inp.f - sn * inp.s) * sp;
+    if (!blockedAt(D.F, D.x + dx, D.z, .28, D.y)) D.x += dx;
+    if (!blockedAt(D.F, D.x, D.z + dz, .28, D.y)) D.z += dz;
+    const ny = clamp(D.y + ((inp.up ? 1 : 0) - (inp.down ? 1 : 0)) * 1.7 * dt, 0, H0 - .45);
+    if (!blockedAt(D.F, D.x, D.z, .28, ny) || ny > D.y) D.y = Math.max(ny, surfaceAt(D.F, D.x, D.z, .2, D.y));
+    D.tilt = (D.tilt || 0) + (inp.f * .25 - (D.tilt || 0)) * Math.min(1, dt * 5);
+  }
+}
+// jedes Bild: Drohne zeichnen; ohne Pilot sinkt sie langsam auf den Boden/Tisch darunter
+function animDrone(dt, t) {
+  const D = DRONE; if (!D || !D.F.group.parent) return;
+  if (!D.pilot) { const g = surfaceAt(D.F, D.x, D.z, .2, D.y); if (D.y > g) D.y = Math.max(g, D.y - 1.4 * dt); D.tilt = 0; }
+  const hov = D.pilot ? Math.sin(t * 7) * .02 : 0;
+  D.obj.position.set(D.x, D.y + hov, D.z); D.obj.rotation.set(D.pilot ? -(D.tilt || 0) * .5 : 0, D.dir, 0, 'YXZ');
+}
 // Aufgaben, bei denen man ein paar Sekunden stillhalten muss
-const HOLDS = { buch: [4, '📕 Klassenbuch fälschen'], tafel: [3, '✏️ An die Tafel schreiben'], heiz: [3, '🔥 Heizung aufdrehen'] };
+const HOLDS = { buch: [4, '📕 Klassenbuch fälschen'], tafel: [3, '✏️ An die Tafel schreiben'], heiz: [3, '🔥 Heizung aufdrehen'], arzt: [5, '🤒 Auf die Liege legen und krank spielen'] };
 const PROPS_SHOWN = new Set();
 function showProp(id) {
   PROPS_SHOWN.add(id);
@@ -5292,6 +5366,7 @@ function finishHold(id) {
   showProp(id); if (mode === 'host' || mode === 'guest') netSend({ t: 'prop', id });
   if (id === 'heiz') { noiseHit(.4, 0, 'lowpass', 90, 1.5); toast('🔥 Die Heizung brummt auf Hochtouren …'); }
   if (id === 'buch') toast('📕 Gefälscht! Ein Eintrag weniger – hoffentlich merkt es keiner …');
+  if (id === 'arzt') { tones([523, 440], .25, 'sine', .1); toast('🤒 *hust hust* – die Schulärztin glaubt dir. Krankmeldung in der Tasche!'); }
   completeTask(ME, id);
 }
 /* ---- Aufgabe 3: Rasenmähroboter des Schulwarts ---- */
@@ -5399,6 +5474,7 @@ function setupTaskProps() {
     TPROPS.heiz = { f: -1, x: x + inX * .8, z: z + inZ * .8, wheel };
     break outer;
   }
+  { const ar = Fl[0].rooms.find(r => r.kind === 'arzt' && r.bed); if (ar) TPROPS.arzt = { f: 0, x: ar.bed[0], z: ar.bed[1], bx: ar.bed[0], bz: ar.bed[1] }; }   // Liege der Schulärztin
   buildMelders();
   ROBOT = null;
   const F0 = Fl[0], rob = F0.rooms.find(r => r.kind === 'robotik' && r.cells.length);
@@ -5406,11 +5482,7 @@ function setupTaskProps() {
     let spot = rob.robotSpot && boxFree(F0, rob.robotSpot[0], rob.robotSpot[1], .6, .6) ? rob.robotSpot : null;
     if (!spot) for (const k of rob.cells) { for (const [ox, oz] of [[0, 0], [.8, 0], [-.8, 0], [0, .8], [0, -.8]]) if (boxFree(F0, cx(k) + ox, cz(k) + oz, .6, .6)) { spot = [cx(k) + ox, cz(k) + oz]; break; } if (spot) break; }
     if (spot) {
-      const g = new THREE.Group(); F0.group.add(g);
-      mesh(BOX, MT.robot, 0, .22, 0, .5, .22, .62, g); mesh(BOX, MT.machineDark, 0, .38, -.05, .36, .1, .36, g);
-      for (const [x, z] of [[-.27, .2], [.27, .2], [-.27, -.2], [.27, -.2]]) mesh(CYL, TM.black, x, .1, z, .2, .08, .2, g, 0, 0, Math.PI / 2);
-      mesh(CYL, MT.robot, 0, .55, .1, .06, .3, .06, g); mesh(SPH, new THREE.MeshBasicMaterial({ color: 0x40c0ff }), 0, .72, .1, .08, .08, .08, g);
-      mesh(SPH, new THREE.MeshBasicMaterial({ color: 0xff3020 }), .18, .3, -.32, .04, .04, .04, g);
+      const g = liveModel(F0, 'roverBot', spot[0], 0, spot[1], 0);   // Rover-Modell (wie der Bausatz auf dem Labortisch)
       ROBOT = { f: 0, x: spot[0], z: spot[1], dir: 0, x0: spot[0], z0: spot[1], obj: g, crashT: 0, driver: null };
       g.position.set(ROBOT.x, 0, ROBOT.z);
     }
@@ -5544,7 +5616,7 @@ function taskSpots(P, id) {
   const one = s0 => s0 ? [{ f: s0.f, x: s0.x, z: s0.z }] : [];
   if (id === 'maus' || id === 'robo' || id === 'maeher') return one(taskSpot(id));
   if (id === 'hangar') return MOWER.holder === P && ESC.plane ? one(ESC.plane) : one(taskSpot('maeher'));
-  if (id === 'buch' || id === 'tafel' || id === 'heiz') return one(TPROPS[id]);
+  if (id === 'buch' || id === 'tafel' || id === 'heiz' || id === 'arzt') return one(TPROPS[id]);
   if (id === 'pcgame') return PCS.slice(0, 1).map(s => ({ f: 0, x: s.x, z: s.z }));
   if (id === 'virus2') return PCS.map(s => ({ f: 0, x: s.x, z: s.z }));
   if (id === 'alarm') return COOP.fm.map(m => ({ f: m.f, x: m.x, z: m.z }));
@@ -5925,8 +5997,8 @@ const overlayOpen = () => !overlay.classList.contains('hidden');
 function hideOverlay() { overlay.classList.add('hidden'); }
 function lock() { try { const p = renderer.domElement.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
 const fullBtn = id => !TOP ? '' : `<button id="${id}" class="secondary">⛶ Vollbild: ${fsPref ? 'an' : 'aus'}</button>`;
-const STORY_TXT = 'Nachts in der HTL Eisenstadt. Sechs Lehrer sind noch im Haus – und sie wollen euch erwischen. Jeder Fang bringt <b>dir</b> einen <b>Klassenbucheintrag</b> – bei 3 fliegst du von der Schule. Der <b>Direktor</b> gibt dir einen extra für jede Vape, die du dabeihast. Im Team spielt der andere weiter. Vapes (in jedem WC) löschen beim Benutzen einen Eintrag – aber der Direktor riecht das und kommt zu der Stelle. Danach ist die Vape leer. WCs, Lift und der Security-Raum im Keller brauchen die Schlüsselkarte aus der <b>Direktion</b>. Jeder hat seine eigenen <b>Aufgaben</b> – erledigt ihr alle, ist das Level geschafft. Ins Klo traut sich kein Lehrer. Die Lehrer haben ihre eigenen Aufgaben im ganzen Haus – manchmal lassen sie dich laufen, weil sie woanders hinmüssen. Wer rausfliegt, bleibt draußen: Seine Sachen landen im Lehrerzimmer des Lehrers, der ihn erwischt hat – Mitspieler holen ihn zurück, indem sie den Schulverweis von dort in den Schredder vor der Garderobe bei der Direktion werfen. Selten und wertvoll: Wer Teile aus dem <b>Robotik-Labor</b>, dem <b>Hangar</b> und dem <b>KÜ-Saal</b> in der <b>Schmiede</b> zusammenbaut, bekommt das <b>Lehrer-Radar</b>: alle 10 Sekunden zeigt eine Welle auf der Minimap, wo die Lehrer sind. An den <b>Automaten</b> kauft ihr mit gefundenen Münzen Energydrinks, Batterien, Kreide und Vapes. Wer alle Aufgaben erledigt hat, repariert das <b>Flugzeug im Hangar</b> und haut damit ab!';
-const STORY = () => KELLER_ON ? STORY_TXT : STORY_TXT.replace('Sechs Lehrer', 'Fünf Lehrer');
+const STORY_TXT = 'Nachts in der HTL Eisenstadt. Sechs Lehrer sind noch im Haus – und sie wollen euch erwischen. Jeder Fang bringt <b>dir</b> einen <b>Klassenbucheintrag</b> – bei 3 fliegst du von der Schule. Der <b>Direktor</b> gibt dir einen extra für jede Vape, die du dabeihast. Im Team spielt der andere weiter. Vapes (in jedem WC) löschen beim Benutzen einen Eintrag – aber der Direktor riecht das und kommt zu der Stelle. Danach ist die Vape leer. WCs, Lift und der Security-Raum im Keller brauchen die Schlüsselkarte aus der <b>Direktion</b>. Jeder hat seine eigenen <b>Aufgaben</b> – erledigt ihr alle, ist das Level geschafft. Ins Klo traut sich kein Lehrer. Die Lehrer haben ihre eigenen Aufgaben im ganzen Haus – manchmal lassen sie dich laufen, weil sie woanders hinmüssen. Wer rausfliegt, bleibt draußen: Seine Sachen landen auf dem Lehrertisch des Lehrers, der ihn erwischt hat – Mitspieler holen ihn zurück, indem sie den Schulverweis von dort in den Schredder vor der Garderobe bei der Direktion werfen. Selten und wertvoll: Wer Teile aus dem <b>Robotik-Labor</b>, dem <b>Hangar</b> und dem <b>KÜ-Saal</b> in der <b>Schmiede</b> zusammenbaut, bekommt das <b>Lehrer-Radar</b>: alle 10 Sekunden zeigt eine Welle auf der Minimap, wo die Lehrer sind. An den <b>Automaten</b> kauft ihr mit gefundenen Münzen Energydrinks, Batterien, Kreide und Vapes. Wer alle Aufgaben erledigt hat, repariert das <b>Flugzeug im Hangar</b> und haut damit ab!';
+const STORY = () => KELLER_ON ? STORY_TXT : STORY_TXT.replace('Sechs Lehrer', 'Fünf Lehrer').replace('Security-Raum im Keller', 'Security-Raum über dem Hangar');
 function helpHtml(kind) {
   const single = `<h3>Steuerung</h3><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gehen · <kbd>Shift</kbd> laufen · <kbd>Leertaste</kbd> springen · Maus umsehen<br>
     <kbd>C</kbd> ducken · <kbd>X</kbd> Item ablegen · <kbd>E</kbd> aufheben / Spindtür / Plan / Tür auf &amp; zu / Lift · <kbd>G</kbd> durchs Schlüsselloch schauen · <kbd>1</kbd>–<kbd>6</kbd> Item (mit Rucksack <kbd>1</kbd>–<kbd>0</kbd>) · <kbd>F</kbd> Lampe · <kbd>M</kbd> Karte · <kbd>P</kbd> Pause`;
@@ -5968,10 +6040,10 @@ function startLocal(kind) {
   buildViews(); level = 1; resetPlayers(); buildLevel();
   const intro = () => {
     screenFn = intro;
-    screen(`<h1>${kind === 'split' ? 'Splitscreen' : 'Einzelspieler'}</h1><p>${STORY()}</p><p>Ziel: ${goalHtml()}</p>
+    screen(`<h1>${kind === 'split' ? 'Splitscreen' : 'Einzelspieler'}</h1><p>${STORY()}</p><p>Ziel: ${goalHtml()}</p>${genderHtml()}
       <div class="menu"><button id="iGo" class="primary big">Los geht's</button></div>
       <div class="row">${fullBtn('pFull')}<button id="iBack" class="secondary">Zurück</button></div>${helpHtml(kind)}`,
-    { iGo: play, iBack: mainMenu, pFull: toggleFull });
+    Object.assign({ iGo: play, iBack: mainMenu, pFull: toggleFull }, genderBtns()));
   };
   intro();
 }
@@ -6005,7 +6077,7 @@ function win() {
   try { const key = 'htl-lab3-best-' + level, prev = parseFloat(localStorage.getItem(key)); if (!prev || t < prev) { localStorage.setItem(key, t); bestTxt = ' · 🏆 Bestzeit!'; } else bestTxt = ` · Bestzeit ${fmt(prev)}`; } catch (e) {}
   level++;
   buildLevel(); setOutside(true);
-  const html = `Mit dem Flugzeug entkommen nach <b>${fmt(t)}</b>${bestTxt}<br>Klassenbuch: ${bookTxt()}${players.some(P => P.expelled) ? "<br>🚪 Wer von der Schule geflogen ist, bleibt draußen – holt seinen Schulverweis aus dem Lehrerzimmer und werft ihn in den Schredder!" : ""}<br><br>Level ${level}: Jeder bekommt neue Aufgaben.<br>Die Lehrer werden schneller …`;
+  const html = `Mit dem Flugzeug entkommen nach <b>${fmt(t)}</b>${bestTxt}<br>Klassenbuch: ${bookTxt()}${players.some(P => P.expelled) ? "<br>🚪 Wer von der Schule geflogen ist, bleibt draußen – holt seinen Schulverweis vom Lehrertisch und werft ihn in den Schredder!" : ""}<br><br>Level ${level}: Jeder bekommt neue Aufgaben.<br>Die Lehrer werden schneller …`;
   if (mode === 'host') netSend({ t: 'win', html });
   screenFn = null;
   screen(`<h1>Geschafft!</h1><p>${html}</p><div class="menu"><button id="wGo" class="primary big">Level ${level} starten</button><button id="wMenu" class="secondary">Hauptmenü</button></div>`,
@@ -6242,9 +6314,10 @@ function renderHostLobby(status) {
     <div class="row"><button id="hCode" class="secondary">📋 Code kopieren</button><button id="hLink" class="secondary">🔗 Link kopieren</button></div>
     <p class="status">${status || (ok ? `✅ ${guests.length + 1} von ${MAXP} Spielern: ${['Du (Host)', ...guests.map(P => P.name + viaTxt(P))].join(', ')}` : '⏳ Warte auf Mitspieler …')}</p>
     <p class="note">Funktioniert auch über verschiedene WLANs: Geht keine direkte Verbindung, läuft sie automatisch über einen Relay-Server (🌐). Mitspieler brauchen nur <b>beitreten.html</b> (oder irgendeine Kopie des Spiels) und den Code – gespielt wird immer <b>deine</b> Version, sie wird automatisch übertragen. Alle brauchen Internet. 🎙️ Ihr könnt automatisch miteinander reden (der Browser fragt nach dem Mikro).<br>Spielversion: ${VERSION}</p>
+    ${genderHtml()}
     <div class="menu"><button id="hStart" class="primary big" ${ok ? '' : 'disabled'}>Spiel starten</button></div>
     <div class="row">${fullBtn('pFull')}<button id="hBack" class="secondary">Zurück</button></div>`,
-  { hCode: () => copyText(hostCode), hLink: () => copyText(link), hStart: startHost, hBack: mainMenu, pFull: toggleFull });
+  Object.assign({ hCode: () => copyText(hostCode), hLink: () => copyText(link), hStart: startHost, hBack: mainMenu, pFull: toggleFull }, genderBtns()));
 }
 function startHost() {
   buildViews(); level = 1; resetPlayers();
@@ -6269,7 +6342,7 @@ function guestLobby() {
   screenFn = guestLobby;
   screen(`<h1>Verbunden ✅</h1><p>Du bist <b>${me ? me.name : ''}</b>.<br>Im Raum: ${[...others.map(P => P.name), 'du'].join(', ')}</p>
     <p class="status small">${conn && conn.relay ? '🌐 Verbindung über Relay-Server (eure Netzwerke lassen keine Direktverbindung zu – funktioniert trotzdem)' : '⚡ Direkte Verbindung'}</p>
-    <p>Warte, bis der Host das Spiel startet …</p><p class="small">Spielversion: ${VERSION}${HTL_IN ? ' (vom Host)' : ''}</p><div class="menu"><button id="gBack" class="secondary">Abbrechen</button></div>`, { gBack: mainMenu });
+    ${genderHtml()}<p>Warte, bis der Host das Spiel startet …</p><p class="small">Spielversion: ${VERSION}${HTL_IN ? ' (vom Host)' : ''}</p><div class="menu"><button id="gBack" class="secondary">Abbrechen</button></div>`, Object.assign({ gBack: mainMenu }, genderBtns()));
 }
 // retry > 0: automatisches Neu-Verbinden (Verbindungsabbruch / Host-Wechsel)
 function doJoin(code, retry = 0) {
@@ -6526,7 +6599,7 @@ function netTick() {
   const L = local()[0]; if (!L) return;
   if (++netStN % 15 === 0) sendMine();
   netSend({ t: 'p', k: myKey, f: L.f, x: +L.px.toFixed(2), z: +L.pz.toFixed(2), yw: +L.yaw.toFixed(3), pt: +L.pitch.toFixed(3), y: +(L.jumpY + L.stairY).toFixed(2),
-    h: L.hidden ? 1 : 0, l: +L.fl.val.toFixed(2), sp: L.sprinting ? 1 : 0, wk: L.walking ? 1 : 0, j: L.onGround ? 0 : 1, pk: L.peek ? 1 : 0, ex: L.expelled ? 1 : 0, cr: (L.crouchA || 0) > .5 ? 1 : 0, bg: L.bag ? 1 : 0, hs: hideId(L), pc: L.pcSeat != null ? L.pcSeat + 1 : 0 });
+    h: L.hidden ? 1 : 0, l: +L.fl.val.toFixed(2), sp: L.sprinting ? 1 : 0, wk: L.walking ? 1 : 0, j: L.onGround ? 0 : 1, pk: L.peek ? 1 : 0, ex: L.expelled ? 1 : 0, cr: (L.crouchA || 0) > .5 ? 1 : 0, bg: L.bag ? 1 : 0, hs: hideId(L), pc: L.pcSeat != null ? L.pcSeat + 1 : 0, g: L.gender === 'w' ? 1 : 0 });
   if (mode === 'host') netSend({ t: 'T', e: +elapsed.toFixed(1), ps: psOut(),
     d: teachers.map(T => [T.f, +T.x.toFixed(2), +T.z.toFixed(2), +T.dir.toFixed(2), T.state === 'patrol' && T.atTask && T.wait > 0 ? 'work' : T.state, +(T.moving || 0).toFixed(1), teacherStatus(T), T.onFoot ? 1 : 0]) });
 }
@@ -6614,6 +6687,7 @@ function onNet(m, c) {
       const R = S; if (!R || R.ctrl === 'local') return;
       if (R.f !== m.f || R.tx === undefined || Math.hypot(R.px - m.x, R.pz - m.z) > 4) { R.px = m.x; R.pz = m.z; }
       R.f = m.f; R.tx = m.x; R.tz = m.z; R.yaw = m.yw; R.pitch = m.pt; R.ry = m.y; R.hidden = !!m.h; R.fl.val = m.l;
+      if (m.g !== undefined && R.gender !== (m.g ? 'w' : 'm')) setGender(R, m.g ? 'w' : 'm');
       R.sprinting = !!m.sp; R.walking = !!m.wk; R.air = !!m.j; R.peek = m.pk ? 1 : null; R.crouchA = m.cr ? 1 : 0; R.bagSeen = !!m.bg; R.pcSeat = m.pc ? m.pc - 1 : null;
       { const was = R.hiddenIn; R.hiddenIn = m.h ? hideById(Fl[m.f], m.hs) : null; if (mode === 'host' && R.hiddenIn && !was) withP(R, onHideStart); }
       R.online = true; R.active = !R.expelled && !m.ex; R.posLevel = level;
@@ -6683,7 +6757,7 @@ function onNet(m, c) {
       L.active = !L.expelled;
       withP(L, () => {
         setFloor(L.f); graceT = 4; renderInv(); renderPlayerHud();
-        if (L.expelled) { const sp = $('spec'); sp.innerHTML = '🚪 <b>Du bist von der Schule verwiesen.</b><br><small>Deine Mitspieler können dich zurückholen: deinen Schulverweis aus dem Lehrerzimmer holen und in den Schredder werfen.</small>'; sp.classList.add('show'); }
+        if (L.expelled) { const sp = $('spec'); sp.innerHTML = '🚪 <b>Du bist von der Schule verwiesen.</b><br><small>Deine Mitspieler können dich zurückholen: deinen Schulverweis vom Lehrertisch holen und in den Schredder werfen.</small>'; sp.classList.add('show'); }
       });
       if (m.hs && m.hs !== 'play') {   // der Host ist gerade nicht im Spiel (Level geschafft, Abflug …) – warten
         state = 'won'; setOutside(true); screenFn = null;
@@ -6845,9 +6919,11 @@ function action(P, a, n) {
     if (peek) { if (a === 'peek' || a === 'use') stopPeek(); return; }
     if (a === 'lamp') { click(); fl.user = !fl.user; if (fl.user && fl.battery <= 0) toast('Klick … nichts. Die Batterie ist leer.'); }
     else if (a === 'use') { if (planOpen) closePlan(); else interact(); }
-    else if (a === 'jump') { if (onGround && !hidden && !ME.crouch && stunT <= 0 && !transitioning && !ME.mowMode && !ME.drive) { vy = ME.moonT > 0 ? MOON_JUMP : 5.8; onGround = false; } }   // ~1,3 m hoch – reicht auch für Labor- und Werkbänke
+    else if (a === 'jump') { if (onGround && !hidden && !ME.crouch && stunT <= 0 && !transitioning && !ME.mowMode && !ME.drive && !ME.fly) { vy = ME.moonT > 0 ? MOON_JUMP : 5.8; onGround = false; } }   // ~1,3 m hoch – reicht auch für Labor- und Werkbänke
+    else if (a === 'peek' && ME.drive) { ME.robView = ME.robView === 1 ? 3 : 1; toast(ME.robView === 1 ? '🤖 Ich-Perspektive (1st Person)' : '🤖 Verfolger-Ansicht (3rd Person)'); }
+    else if (a === 'peek' && ME.fly) { }
     else if (a === 'peek') { if (nearTask() === 'mower') { takeMower(ME, 'carry'); toast('🚜 Du trägst den Rasenmähroboter (langsam). [E] abstellen'); } else startPeek(); }
-    else if (a === 'crouch') toggleCrouch();
+    else if (a === 'crouch') { if (!ME.fly && !ME.drive) toggleCrouch(); }
     else if (a === 'drop') startDrop();
     else if (a === 'item') { if (ME.dropMode > 0) dropItem(n); else useItem(n); }
   });
@@ -6864,6 +6940,9 @@ function findDoorNear() {
   return best;
 }
 function useDoor(dr) {
+  if (!dr.open && dr.k >= 0 && (genderBlocked(dr.F, dr.k, ME.gender) || genderBlocked(dr.F, nb(dr.k, dr.d), ME.gender))) {
+    tones([200, 160], .12, 'square', .07); toast(ME.gender === 'w' ? '🚹 Das ist das Burschen-WC – da hast du nichts verloren.' : '🚺 Das ist das Mädchen-WC – da darfst du nicht hinein.'); return;
+  }
   if (dr.locked && !dr.open && !hasCard) { tones([180, 140], .12, 'square', .08); toast('🔒 Zugesperrt – dafür brauchst du deine Schlüsselkarte aus der Direktion.'); return; }
   setDoor(dr, !dr.open);   // schiebt beim Zumachen alle aus der Türöffnung
 }
@@ -6888,13 +6967,13 @@ function readInput(P) {
   const b = P.kb, k = arr => !!b && arr.some(c => keys[c]);
   let f = (k(b ? b.fwd : []) ? 1 : 0) - (k(b ? b.back : []) ? 1 : 0), s = (k(b ? b.right : []) ? 1 : 0) - (k(b ? b.left : []) ? 1 : 0);
   let turn = (k(b ? b.turnL : []) ? 1 : 0) - (k(b ? b.turnR : []) ? 1 : 0), lookY = (k(b ? b.lookU : []) ? 1 : 0) - (k(b ? b.lookD : []) ? 1 : 0);
-  let run = k(b ? b.run : []);
+  let run = k(b ? b.run : []), up = k(b ? b.jump : []), down = k(b ? b.crouch : []);
   const gp = padFor(P);
   if (gp) {
     const dz = v => Math.abs(v || 0) < .18 ? 0 : v;
     f -= dz(gp.axes[1]); s += dz(gp.axes[0]); turn -= dz(gp.axes[2]) * 1.3; lookY -= dz(gp.axes[3]);
     const pr = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
-    run = run || pr(1) || pr(6) || pr(10);
+    run = run || pr(1) || pr(6) || pr(10); up = up || pr(0); down = down || pr(5) || pr(11);
     const edge = i => { const now = pr(i), was = !!P.padPrev[i]; P.padPrev[i] = now; return now && !was; };
     if (edge(0)) action(P, 'jump');
     if (edge(2)) action(P, 'use');
@@ -6905,7 +6984,7 @@ function readInput(P) {
     [12, 13, 14, 15].forEach((bi, n) => { if (edge(bi)) action(P, 'item', n); });
     if (edge(9)) { if (overlayOpen()) { if (state === 'pause') resume(); } else openPause(); }
   }
-  return { f: clamp(f, -1, 1), s: clamp(s, -1, 1), turn, lookY, run };
+  return { f: clamp(f, -1, 1), s: clamp(s, -1, 1), turn, lookY, run, up, down };
 }
 
 /* ---------- Ducken & Verstecken (dynamisch) ----------
@@ -7150,11 +7229,12 @@ function craftRadar() {
 }
 // welche Aufgaben-Sache ist in Reichweite?
 function nearTask() {
-  if (hidden || ME.mowMode || ME.drive) return null;
+  if (hidden || ME.mowMode || ME.drive || ME.fly) return null;
+  if (DRONE && !DRONE.pilot && DRONE.F === cur && Math.hypot(DRONE.x - px, DRONE.z - pz) < 1.5) return 'drone';
   if (MOWER.mode === 'parked' && MOWER.f === cur.f && Math.hypot(MOWER.x - px, MOWER.z - pz) < 1.7) return 'mower';
   { const eg = nearEgg(); if (eg === 'egg-carl' && (!ROBOT || ROBOT.f !== cur.f || Math.hypot(ROBOLAB.carl[0] - px, ROBOLAB.carl[1] - pz) < Math.hypot(ROBOT.x - px, ROBOT.z - pz))) return eg; }
   if (ROBOT && ROBOT.f === cur.f && ROBOT.crashT <= 0 && !ROBOT.driver && hasOpenTask(ME, 'robo') && Math.hypot(ROBOT.x - px, ROBOT.z - pz) < 1.8) return 'robot';
-  for (const id of ['buch', 'heiz']) { const tp = TPROPS[id]; if (tp && tp.f === cur.f && hasOpenTask(ME, id) && Math.hypot(tp.x - px, tp.z - pz) < 1.7) return id; }
+  for (const id of ['buch', 'heiz', 'arzt']) { const tp = TPROPS[id]; if (tp && tp.f === cur.f && hasOpenTask(ME, id) && Math.hypot(tp.x - px, tp.z - pz) < 1.7) return id; }
   if (MAUS.pc && MAUS.pc.f === cur.f && hasOpenTask(ME, 'maus') && Math.hypot(MAUS.pc.x - px, MAUS.pc.z - pz) < 1.6) return 'maus';
   if (nearMelder()) return 'fm';
   return nearEgg();
@@ -8448,6 +8528,7 @@ function interact() {
   if (!nearIt && ME.carry.length && findShredder()) { shred(); return; }
   // Aufgaben
   if (ME.drive) { ME.drive = false; if (ROBOT) ROBOT.driver = null; return; }
+  if (ME.fly) { stopFly(); return; }
   if (ME.mowMode && !inElevator()) { parkMower(cur.f, px, pz, yaw); toast('🚜 Rasenmähroboter abgestellt.'); return; }
   if (!nearIt) {
     if (findVend()) { openShop(ME); return; }
@@ -8461,7 +8542,8 @@ function interact() {
     if (HOLDS[tg]) { ME.hold = { id: tg, t: 0, dur: HOLDS[tg][0], label: HOLDS[tg][1] }; toast(`${HOLDS[tg][1]} … nicht bewegen!`); return; }
     if (tg === 'fm') { pressMelder(ME, nearMelder()); return; }
     if (tg && tg.startsWith('egg-')) { useEgg(tg); return; }
-    if (tg === 'robot') { ME.drive = true; ROBOT.driver = ME; toast('🤖 Steuere den Roboter mit W/S und ←/→ – fahr ihn gegen eine Wand! [E] aufhören'); return; }
+    if (tg === 'robot') { ME.drive = true; ROBOT.driver = ME; if (!ME.robView) ME.robView = 3; toast(`🤖 Steuere den Roboter mit W/S und ←/→ – fahr ihn gegen eine Wand! [${kbKey('peek')}] 1st/3rd Person · [E] aufhören`); return; }
+    if (tg === 'drone') { startFly(); return; }
     if (tg === 'maus') {
       const i = MAUS.pc.mice.findIndex(m => m.on);
       if (i >= 0) { MAUS.pc.mice[i].on = false; MAUS.pc.mice[i].m.visible = MAUS.pc.mice[i].cab.visible = false; if (mode === 'host') netSend({ t: 'mausx', i }); }
@@ -8750,6 +8832,7 @@ function updatePlayer(dt, t, inp) {
   graceT = Math.max(0, graceT - dt); stunT = Math.max(0, stunT - dt); boostT = Math.max(0, boostT - dt); if (ME.dropMode > 0) ME.dropMode -= dt;
   eggPlayer(dt);
   if (ME.drive) { updateRobot(dt, inp); sprinting = walking = false; inp = null; }
+  if (ME.fly) { updateDrone(dt, inp); sprinting = walking = false; inp = null; }
   // Aufgabe mit Stillhalten (Klassenbuch, Tafel, Heizung)
   if (ME.hold) {
     if (inp && Math.hypot(inp.f, inp.s) > .1) { ME.hold = null; toast('Abgebrochen.'); }
@@ -8775,7 +8858,8 @@ function updatePlayer(dt, t, inp) {
       if (ME.bikeT > 0) sprinting = false;   // Fahrrad: schnell, aber leise
       const sp = (ME.bikeT > 0 ? 7.4 : ME.mowMode === 'ride' ? 6.0 : ME.mowMode === 'carry' ? 2.0 : sprinting ? 5.7 : ME.crouch ? 1.6 : 3.2) * dt * mag, sn = Math.sin(yaw), cs = Math.cos(yaw);
       const dx = (-sn * f + cs * s) * sp, dz = (-cs * f - sn * s) * sp;
-      const noStair = (x, z) => ME.mowMode !== 'ride' || cur.type[cellAt(x, z)] !== STAIR;   // mit dem Mäher keine Stiegen
+      const gIn = genderBlocked(cur, cellAt(px, pz), ME.gender);   // steht man schon drin (Tür war offen), darf man hinaus
+      const noStair = (x, z) => (ME.mowMode !== 'ride' || cur.type[cellAt(x, z)] !== STAIR) && (gIn || !genderBlocked(cur, cellAt(x, z), ME.gender) || (Date.now() - (ME.gT || 0) > 2500 && (ME.gT = Date.now()) && toast(ME.gender === 'w' ? '🚹 Burschen-WC – nicht für dich.' : '🚺 Mädchen-WC – nicht für dich.') && false));   // mit dem Mäher keine Stiegen · WC des anderen Geschlechts tabu
       const crB = (ME.crouchA || 0) > .6;
       if (!blockedAt(cur, px + dx, pz, R, jumpY, crB) && noStair(px + dx, pz)) px += dx;
       if (!blockedAt(cur, px, pz + dz, R, jumpY, crB) && noStair(px, pz + dz)) pz += dz;
@@ -8817,7 +8901,9 @@ function postPlayer(t) {
   else if (ME.repairT != null) show(`🔧 Reparieren … ${Math.round(ME.repairT / 6 * 100)} % – nicht bewegen!`);
   else if (nearPlane() && !ME.mowMode) { const [d0, n0] = teamTaskCount(); show(ESC.repaired ? `[${useKey}] ✈️ Einsteigen und abhauen!` : ESC.ready ? `[${useKey}] 🔧 Flugzeug reparieren` : `✈️ Kaputtes Flugzeug – erst alle Aufgaben erledigen (${d0}/${n0})`); }
   else if (findVend() && !ME.mowMode) show(`[${useKey}] 🥤 Automat benutzen (💶 ${ME.money || 0} €)`);
-  else if (ME.drive) show(`🤖 W/S fahren · ←/→ lenken · [${useKey}] aufhören`);
+  else if (ME.drive) show(`🤖 W/S fahren · ←/→ lenken · [${kbKey('peek')}] ${ME.robView === 1 ? '3rd' : '1st'} Person · [${useKey}] aufhören`);
+  else if (ME.fly) show(`🚁 W/A/S/D fliegen · ←/→ drehen · Springen hoch · Ducken runter · [${useKey}] landen`);
+  else if (nearTask() === 'drone') show(`[${useKey}] 🚁 Drohne fliegen`);
   else if (ME.mowMode) show(`🚜 ${ME.mowMode === 'ride' ? 'Du fährst' : 'Du trägst'} den Rasenmähroboter · [${useKey}] abstellen`);
   else if (nearTask() === 'mower') show(`[${useKey}] 🚜 Rasenmähroboter fahren · [${kb && !kb.mouse ? 'K' : 'G'}] tragen`);
   else if (nearTask() === 'robot') show(`[${useKey}] 🤖 Roboter steuern`);
@@ -8974,7 +9060,18 @@ function placeCamera(t) {
   const land = ME.land || 0; ME.land = Math.max(0, land - .012);
   const sway = hidden ? 0 : Math.sin(bob) * .022 * bobAmp;
   const y = cur.f * FH + EYE + stairY + jumpY - land + (ME.mowMode === 'ride' ? .3 : 0) + - (ME.crouchA || 0) * 1.05 - (ME.pcSeat != null ? .48 : 0) + (Math.abs(Math.sin(bob)) - .7) * .045 * bobAmp;
-  if (peek) {
+  if (ME.drive && ROBOT) {
+    // fahrbarer Roboter: 1 = aus dem Roboter (vorne), 3 = von hinten oben
+    const R0 = ROBOT, sn = Math.sin(R0.dir), cs = Math.cos(R0.dir), fy = R0.f * FH;
+    if (ME.robView === 1) { camera.position.set(R0.x - sn * .42, fy + .5, R0.z - cs * .42); camera.rotation.set(-.06, R0.dir, 0); camera.fov = 80; }
+    else { camera.position.set(R0.x + sn * 1.8, fy + 1.25, R0.z + cs * 1.8); camera.rotation.set(-.42, R0.dir, 0); camera.fov = 72; }
+  } else if (ME.fly && DRONE) {
+    const D = DRONE; camera.position.set(D.x - Math.sin(D.dir) * .2, D.F.f * FH + D.y + .12, D.z - Math.cos(D.dir) * .2);
+    camera.rotation.set(pitch - (D.tilt || 0) * .3, D.dir, 0); camera.fov = 82;
+  } else if (ME.hold && ME.hold.id === 'arzt' && TPROPS.arzt) {
+    // auf der Liege bei der Schulärztin: liegend an die Decke schauen
+    camera.position.set(TPROPS.arzt.bx, cur.f * FH + .95, TPROPS.arzt.bz); camera.rotation.set(1.2, yaw, 0); camera.fov = 72;
+  } else if (peek) {
     // Blick durchs Schlüsselloch: Kamera sitzt in der Tür, schaut auf die andere Seite
     const dr = peek, nX = dr.vert ? 1 : 0, nZ = dr.vert ? 0 : 1;
     const side = Math.sign((px - dr.x) * nX + (pz - dr.z) * nZ) || 1, lx = -side * nX, lz = -side * nZ;
@@ -9027,7 +9124,7 @@ function update(dt, t) {
     if (state === 'dead' && deadT > 1.5 && !overlayOpen()) showGameOver();
   }
   if (state === 'play' || state === 'pause' || state === 'dead' || state === 'caught') {
-    animateDoors(dt); animRobotik(dt); eggUpdate(dt, t);
+    animateDoors(dt); animRobotik(dt); animDrone(dt, t); eggUpdate(dt, t);
     for (const P of local()) if (!P.expelled) withP(P, () => placeCamera(t));
     for (const P of local()) if (P.expelled) spectateCamera(P);
     for (const P of players) {
@@ -9067,7 +9164,7 @@ function render() {
     const camOn = P.camView != null && CAMS[P.camView], vf = camOn ? CAMS[P.camView].f : P.f;   // Kamera-Ansicht zeigt ihr Stockwerk
     for (const f of FLOORS) Fl[f].group.visible = f === vf;
     for (const Q of players) {
-      Q.avatar.visible = (Q !== P || camOn) && Q !== P.specOf && Q.active && Q.f === vf && !Q.hidden;
+      Q.avatar.visible = (Q !== P || camOn || P.drive || P.fly) && Q !== P.specOf && Q.active && Q.f === vf && !Q.hidden;
       Q.flash.intensity = Q.active && Q.f === vf ? (Q.flashI || 0) : 0;
       Q.glow.intensity = Q === (P.specOf || P) && !camOn ? (Q.glowI || 0) : 0;
     }
