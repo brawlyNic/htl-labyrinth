@@ -1360,7 +1360,7 @@ function furnishRobotik(F, B, room, R) {
   // 3D-Drucker-Ecke am Fenster
   { const [x, z] = P(.5, 1.95); modelTable(F, 'kWorkTable', x, z, Math.PI / 2, 2, .8, .88);
     for (const v of [1.3, 2.55]) { const [px2, pz2] = P(.5, v); placeModel(F, 'printer3d', px2, .88, pz2, FU); }
-    const [dx2, dz2] = P(.5, 1.92); DRONE = { F, f: F.f, x: dx2, y: .88, z: dz2, dir: FU + .5, home: [dx2, .88, dz2, FU + .5], obj: liveModel(F, 'drone', dx2, .88, dz2, FU + .5), pilot: null }; }
+    const [dx2, dz2] = P(.5, 1.92); DRONE = { F, f: F.f, room, x: dx2, y: .88, z: dz2, dir: FU + .5, home: [dx2, .88, dz2, FU + .5], obj: liveModel(F, 'drone', dx2, .88, dz2, FU + .5), pilot: null }; }
   // Platz für den Beschlagnahme-Tisch, Startplatz für den fahrbaren Roboter
   { const [x, z] = P(2.7, 1.95); modelTable(F, 'tDesk', x, z, FV, 1.6, .8, .78);   // Lehrertisch von Kuschelwetter
     const [lx, lz] = P(3.2, 1.85); placeModel(F, 'kLaptop', lx, .78, lz, FNV); const [cx2, cz2] = P(2.7, 1.2); placeModel(F, 'execChair', cx2, 0, cz2, FV);
@@ -5471,6 +5471,20 @@ function updateDrone(dt, inp) {
     if (vz) { const g = surfaceAt(D.F, D.x, D.z, DRONE_R * .7, D.y + .02), ny = Math.max(g, D.y + vz); if (vz < 0 || droneFree(D, D.x, D.z, ny + DRONE_H)) D.y = ny; }
     D.tilt = (D.tilt || 0) + (inp.f * .25 - (D.tilt || 0)) * Math.min(1, dt * 5);
   }
+  droneLeftLab(D);
+}
+// Fliegt die Drohne aus dem Robotik-Labor hinaus, jagt Kuschelwetter den Piloten (einmal pro Ausflug, frühestens alle 20 s wieder)
+const DRONE_HUNT = 'Meine Drohne! Wer fliegt da mit meiner Drohne herum?!';
+function droneLeftLab(D) {
+  if (!D.room) return;
+  const k = cellAt(D.x, D.z), inLab = k >= 0 && D.F.room[k] === D.room.id;
+  if (inLab) { D.out = false; return; }
+  if (D.out || Date.now() - (D.huntAt || 0) < 20000) return;
+  D.out = true; D.huntAt = Date.now();
+  tones([660, 520, 660, 520], .12, 'square', .09);
+  toast('🚨 Die Drohne hat das Robotik-Labor verlassen – Kuschelwetter hat es gemerkt und jagt dich!');
+  if (mode === 'guest') netSend({ t: 'dhunt' });
+  else huntBy('kuschel', ME, 60, DRONE_HUNT);
 }
 // jedes Bild: Drohne zeichnen; ohne Pilot sinkt sie langsam auf den Boden/Tisch darunter
 function animDrone(dt, t) {
@@ -6846,6 +6860,7 @@ function onNet(m, c) {
       if (m.id === 'maus' && m.x >= 0 && MAUS.pc && MAUS.pc.mice[m.x]) { const mm = MAUS.pc.mice[m.x]; mm.on = false; mm.m.visible = mm.cab.visible = false; netSend({ t: 'mausx', i: m.x }, c); }
     } break;
     case 'egg': if (m.e === 'slow' && !EGG.carlUsed) startSlow(false); relay(); break;
+    case 'dhunt': if (mode === 'host' && S) huntBy('kuschel', S, 60, DRONE_HUNT); break;   // Gast fliegt die Drohne aus dem Labor
     case 'mausx': { const mm = MAUS.pc && MAUS.pc.mice[m.i]; if (mm) { mm.on = false; mm.m.visible = mm.cab.visible = false; } relay(); break; }
     case 'mow': {
       const H = m.k ? byKey(m.k) : null, L = local()[0];
