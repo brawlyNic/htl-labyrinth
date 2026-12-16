@@ -548,7 +548,7 @@ const PLAN = [
 const ROOMS = {
   K: ['Cafeteria', 'cafe'], q: ['Vortragssaal', 'vortrag'], O: ['PC-Raum', 'edv'], Q: ['PC-Raum', 'edv'],   // zwei PC-Räume, getrennt durch eine schräge Wand mit Tür
   W: ['Windkanal', 'mech'], B: ['Bibliothek', 'bib'], G: ['Große Garderobe', 'garderobe'], H: ['Große Garderobe', 'garderobe'],
-  c: ['Kleine Garderobe', 'garderobe', 'karte'],   // kleiner Spindraum, nur mit Schlüsselkarte
+  c: ['Mädchen-Garderobe', 'garderobe', 'karte'],   // kleiner Spindraum der Mädchen: nur mit Schlüsselkarte, Burschen dürfen nicht hinein
   L: ['Großes Lehrerzimmer', 'lz'], A: ['Abteilungsvorstand', 'av'], b: ['Abteilungsvorstand', 'av'], V: ['Abteilungsvorstand', 'av'],
   S: ['Sekretariat', 'sekr'], D: ['Direktion', 'direktion'], Z: ['Schulärztin', 'arzt'],
   w: ['WC Mädchen', 'wc'], x: ['WC Jungs', 'wc'], 1: ['WC Mädchen', 'wc'], 3: ['WC Jungs', 'wc'], 5: ['Putzraum', 'store'], 6: ['WC Mädchen', 'wc'], 7: ['WC Jungs', 'wc'],
@@ -1432,7 +1432,7 @@ function decorateRoom(F, B, room, R) {
   }
   if (k === 'schmiede') { let n = 0; for (const e of edges) { if (!e.inner || n >= 1) continue; const [x, z] = wallPos(e, 0, 1.0); if (!freeRect(F, room, x, z, .6, .5, 1.0)) continue; modelBlock(F, 'forge', x, z, e.ry, 1.2, 1.0, 1.4); const [ax, az] = [x + e.ix * 1.4, z + e.iz * 1.4]; if (freeRect(F, room, ax, az, .35, .2)) modelBlock(F, 'anvil', ax, az, e.ry, .7, .35, .55); n++; } }
   if (k === 'direktion') { for (const [a, b] of [[aLo + .5, bHi - .5], [aHi - .5, bLo + .5]]) { const [x, z] = XZ(a, b); if (freeRect(F, room, x, z, .3, .3, .8)) { modelBlock(F, 'plantFiddle', x, z, 0, .5, .5, 1.6); break; } } hangOnWall(F, room, edges, 'clockA', ...XZ(aLo, (bLo + bHi) / 2), 2.45, .4, used); }
-  if (k === 'garderobe') { for (const e of edges) { if (!e.inner) continue; const [x, z] = wallPos(e, 0, .1); if (nearDoor(room, x, z, 1.4)) continue; hangOnWall(F, room, edges, 'kCoatRack', x, z, 1.6, 1.4, used); break; } }
+  if (k === 'garderobe' && !room.name.includes('Mädchen')) { for (const e of edges) { if (!e.inner) continue; const [x, z] = wallPos(e, 0, .1); if (nearDoor(room, x, z, 1.4)) continue; hangOnWall(F, room, edges, 'kCoatRack', x, z, 1.6, 1.4, used); break; } }
   if (k === 'store') {
     const extra = room.name === 'Putzraum' ? [['mopBucket', .3, .3, 1.2], ['ladder', .3, .45, 1.6], ['wetSign', .2, .2, .65], ['cone', .2, .2, .5]] : hash01(room.cells[0], 3) < .5 ? [['ladder', .3, .45, 1.6]] : [];
     for (const [key, hx, hz, hh] of extra) for (const kk of room.cells) {
@@ -2046,6 +2046,9 @@ function doorEdge(F, B, mat, k, d, h, n) {
     B.add(BOX, wr.name.includes('Jungs') ? MT.wcSignJ : wr.name.includes('Mädchen') ? MT.wcSignM : MT.wcSign, M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.55, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .5, .25, d < 2 ? .5 : .03));
   }
   if (F.type[k] === HALL && F.type[n] === HALL) return;
+  { const gr = [rk, rn].find(r => r && r.kind === 'garderobe' && r.name.includes('Mädchen'));   // Türschild der Mädchen-Garderobe
+    if (gr) { const [mx, mz] = edgeMid(k, d), side = rn === gr ? -1 : 1, o = TW / 2 + .02;
+      B.add(BOX, girlMats().doorSign, M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.45, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .78, .3, d < 2 ? .78 : .03)); } }
   if ((rk && rk.kind === 'arzt') || (rn && rn.kind === 'arzt')) {   // Türschild mit rotem Kreuz
     const [mx, mz] = edgeMid(k, d), side = rn && rn.kind === 'arzt' ? -1 : 1, o = TW / 2 + .02;
     B.add(BOX, arztSign(), M(mx + DI[d] * o * side + (d < 2 ? 0 : .95), 2.4, mz + DJ[d] * o * side + (d < 2 ? .95 : 0), d < 2 ? .03 : .8, .32, d < 2 ? .8 : .03));
@@ -2231,7 +2234,44 @@ function lockerDoorMat() {
   const t = new THREE.CanvasTexture(c);
   return LOCKER_DOOR_M = new THREE.MeshStandardMaterial({ map: t, roughness: .5, metalness: .3, alphaTest: .5, side: THREE.DoubleSide });
 }
-function lockerRow(F, B, k, d) {
+// Spindtür in einer Farbe, wahlweise mit Sticker (Herz/Stern) und Namensschild – für die Mädchen-Garderobe
+const GIRL_DOOR = {};
+function girlDoorMat(col, deco) {
+  const key = col + deco; if (GIRL_DOOR[key]) return GIRL_DOOR[key];
+  const c = document.createElement('canvas'); c.width = 64; c.height = 160; const g = c.getContext('2d');
+  g.fillStyle = col; g.fillRect(0, 0, 64, 160); g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, 0, 3, 160); g.fillRect(61, 0, 3, 160);
+  g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(8, 60, 48, 1); g.fillRect(8, 120, 48, 1);
+  g.fillStyle = '#d4d7dc'; g.fillRect(52, 74, 4, 16);
+  for (let k = 0; k < 5; k++) g.clearRect(11, 22 + k * 6, 42, 3);
+  for (let k = 0; k < 4; k++) g.clearRect(11, 138 + k * 5, 42, 2);
+  g.fillStyle = '#fbfaf4'; g.fillRect(18, 52, 28, 8); g.fillStyle = '#c05a8a'; g.fillRect(21, 55, 18, 2);   // Namensschild
+  if (deco === 'h') { g.fillStyle = '#ff4f8b'; g.beginPath(); g.moveTo(32, 104); g.bezierCurveTo(14, 90, 20, 78, 32, 88); g.bezierCurveTo(44, 78, 50, 90, 32, 104); g.fill(); }
+  if (deco === 's') { g.fillStyle = '#ffd34a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 5 : 11; g.lineTo(30 + Math.cos(a) * r, 96 + Math.sin(a) * r); } g.fill(); }
+  if (deco === 'f') { g.fillStyle = '#fff'; for (let i = 0; i < 5; i++) { const a = i * Math.PI * .4; g.beginPath(); g.arc(32 + Math.cos(a) * 6, 94 + Math.sin(a) * 6, 4.5, 0, 7); g.fill(); } g.fillStyle = '#ffcf3a'; g.beginPath(); g.arc(32, 94, 4, 0, 7); g.fill(); }
+  return GIRL_DOOR[key] = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: .45, metalness: .25, alphaTest: .5, side: THREE.DoubleSide });
+}
+let GIRL_M = null;
+function girlMats() {
+  if (GIRL_M) return GIRL_M;
+  const sign = (txt, bg, fg, w, h, size) => new THREE.MeshBasicMaterial({ map: texOf(canvasOf(w, h, (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = fg; g.font = `bold ${size}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, W / 2, H / 2 + 2); })) });
+  return GIRL_M = {
+    doorSign: sign('GARDEROBE ♀', '#f4e6ee', '#b0285c', 256, 96, 34),
+    wallSign: sign('♀  MÄDCHEN-GARDEROBE', '#b0285c', '#fff4f8', 512, 80, 42),
+    poster: new THREE.MeshBasicMaterial({ map: texOf(canvasOf(256, 352, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ff8ab4'); gr.addColorStop(1, '#7a4fc9'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, 150, 70, 0, 7); g.fill(); g.strokeStyle = '#2b3a7a'; g.lineWidth = 5;
+      for (const a of [-.6, 0, .6]) { g.beginPath(); g.ellipse(w / 2, 150, 70, 26, a + Math.PI / 2, 0, 7); g.stroke(); }
+      g.fillStyle = '#fff'; g.font = 'bold 34px system-ui'; g.textAlign = 'center'; g.fillText('HTL GIRLS', w / 2, 52); g.font = 'bold 26px system-ui'; g.fillText('VOLLEYBALL', w / 2, 260);
+      g.font = '18px system-ui'; g.fillText('Training Do 15:30 · Turnsaal', w / 2, 300); g.fillText('Komm vorbei! 💜', w / 2, 330); })) }),
+    mirror: new THREE.MeshStandardMaterial({ color: 0xcfdde6, roughness: .04, metalness: .95 }),
+    frame: std({ color: 0xf6f2f2, roughness: .4 }), bulb: new THREE.MeshBasicMaterial({ color: 0xfff1d0 }),
+    shelf: std({ color: 0xf1e9ea, roughness: .5 }), rose: std({ color: 0xf08ab0, roughness: .8 }), lilac: std({ color: 0xb79be0, roughness: .8 }),
+    mint: std({ color: 0x8fd9c4, roughness: .8 }), white: std({ color: 0xfafafa, roughness: .7 }), gold: std({ color: 0xe8c060, metalness: .7, roughness: .3 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0xf6c6dc, transparent: true, opacity: .55, roughness: .05 }), dark: std({ color: 0x2b2b33, roughness: .5 }),
+    cushion: std({ color: 0xe46a9b, roughness: .9 }), rug: std({ color: 0xf3c9d9, roughness: 1 }), basket: std({ color: 0xd9c3a0, roughness: .9 }),
+  };
+}
+function lockerRow(F, B, k, d, doorMat) {
   const [mx, mz] = edgeMid(k, d), inX = -DI[d], inZ = -DJ[d], vert = d < 2, { W, D, H } = LK;
   const off = TW / 2 + D / 2, px = mx + inX * off, pz = mz + inZ * off;
   const tx = vert ? 0 : 1, tz = vert ? 1 : 0;                                          // entlang der Wand
@@ -2243,7 +2283,7 @@ function lockerRow(F, B, k, d) {
     const a = (i - 1.5) * W; box(a, 0, .03, D, H / 2, H);
     addColC(F, px + tx * a, pz + tz * a, vert ? D / 2 : .025, vert ? .025 : D / 2);
   }
-  const th = Math.atan2(-tz, tx), mat = lockerDoorMat();
+  const th = Math.atan2(-tz, tx), mat = doorMat || lockerDoorMat();
   const sg = Math.hypot(Math.cos(th + Math.PI / 2) - inX, -Math.sin(th + Math.PI / 2) - inZ) < .1 ? 1 : -1;
   for (let i = -1; i <= 1; i++) {
     const a = i * W, x = px + tx * a, z = pz + tz * a;
@@ -2525,7 +2565,64 @@ function furnishEDV(F, B, room, R) {
     chair(B, M(x + (R.A ? .55 : 0), 0, z + (R.A ? 0 : .55), 1, 1, 1, ry + (rnd() - .5) * .5));
   }
 }
+/* ---------- Mädchen-Garderobe: bunte Spinde mit Stickern, Schminkspiegel mit Lichtern, Bank mit Handtüchern & Sporttasche,
+   Sneaker, Wäschekorb, Handtuchhalter, Volleyball-Poster und Schild an der Wand ---------- */
+function furnishGirlsLocker(F, B, room, R) {
+  const G = girlMats(), edges = wallEdges(F, room), cols = ['#e9a3c0', '#c3a8e6', '#9fd8c8', '#f3c1d4', '#b9c9f0'], decos = ['h', '', 's', '', 'f', '', 'h'];
+  const { XZ, aLo, aHi, bLo, bHi } = R, ac = (aLo + aHi) / 2, bc = (bLo + bHi) / 2;
+  // 1) Schminkecke an der Innenwand, die am weitesten von der Tür weg ist
+  const far = e => Math.min(...(room.doors || []).map(([k0, d0]) => { const [mx, mz] = edgeMid(k0, d0); return Math.hypot(mx - e.mx, mz - e.mz); }), 99);
+  const vE = edges.filter(e => e.inner && !nearDoor(room, e.mx, e.mz, 2.0)).sort((a, b) => far(b) - far(a))[0];
+  if (vE) {
+    F.used.add(vE.k * 4 + vE.d);
+    const P = M(...((([x, z]) => [x, 0, z])(wallPos(vE, 0, 0))), 1, 1, 1, vE.ry);      // lokale Achsen: x entlang der Wand, z in den Raum
+    put(B, BOX, G.frame, P, 0, 1.6, .02, 1.56, 1.0, .04); put(B, PLANE, G.mirror, P, 0, 1.6, .045, 1.4, .86, 1);
+    for (let i = 0; i < 5; i++) put(B, SPH, G.bulb, P, -.6 + i * .3, 2.13, .06, .07, .07, .07);
+    for (const sx of [-.82, .82]) for (let i = 0; i < 3; i++) put(B, SPH, G.bulb, P, sx, 1.3 + i * .3, .06, .07, .07, .07);
+    put(B, BOX, G.shelf, P, 0, 1.04, .13, 1.5, .04, .26); put(B, BOX, G.shelf, P, 0, .52, .13, 1.5, .04, .26);
+    for (const sx of [-.72, .72]) put(B, BOX, G.shelf, P, sx, .52, .13, .04, 1.04, .26);
+    // auf der Ablage: Parfums, Haarbürste, Schminktasche, Föhn, kleiner Spiegel
+    for (const [x, m, hh] of [[-.6, G.glass, .13], [-.52, G.gold, .09], [-.45, G.glass, .1]]) { put(B, CYL, m, P, x, 1.06 + hh / 2, .12, .05, hh, .05); put(B, CYL, G.gold, P, x, 1.08 + hh, .12, .025, .03, .025); }
+    put(B, BOX, G.rose, P, -.18, 1.1, .14, .24, .1, .12); put(B, BOX, G.dark, P, .08, 1.075, .12, .05, .03, .2); put(B, BOX, G.lilac, P, .08, 1.08, .24, .07, .04, .08);
+    put(B, CYL, G.lilac, P, .42, 1.12, .12, .09, .14, .09, 0, Math.PI / 2); put(B, BOX, G.lilac, P, .5, 1.06, .1, .04, .12, .05); put(B, CYL, G.dark, P, .33, 1.12, .12, .07, .02, .07, 0, Math.PI / 2);
+    put(B, BOX, G.white, P, -.3, .58, .14, .5, .1, .22); put(B, BOX, G.rose, P, -.3, .64, .14, .5, .03, .22); put(B, BOX, G.lilac, P, .3, .6, .14, .44, .14, .2);   // Handtücher unten
+    addColC(F, ...wallPos(vE, 0, .28), vE.tx ? .78 : .16, vE.tx ? .16 : .78, 1.1);
+    const [sx, sz] = wallPos(vE, .1, 1.1); placeModel(F, 'kStool', sx, 0, sz, vE.ry);
+    // Handtuchhalter neben dem Spiegel
+    for (const s of [-1, 1]) { const t = s * 1.15; if (Math.abs(t) > 1.3) continue; put(B, CYL, G.gold, P, t, 1.55, .05, .025, .45, .025, 0, 0, Math.PI / 2); put(B, BOX, s < 0 ? G.mint : G.rose, P, t, 1.32, .06, .38, .46, .03); }
+    B.add(DISC, G.rug, M(...((([x, z]) => [x, .006, z])(wallPos(vE, 0, 1.6))), 1.6, 1, 1.2));
+  }
+  // 2) Spinde an allen übrigen glatten Wänden – bunt, manche mit Sticker
+  let n = 0;
+  for (const k of room.cells) for (let d = 0; d < 4; d++) if (isPlainWall(F, k, d) && !nearDoor(room, cx(k), cz(k), 1.5)) {
+    lockerRow(F, B, k, d, girlDoorMat(cols[n % cols.length], decos[n % decos.length])); F.used.add(k * 4 + d); n++;
+  }
+  // 3) Bank in der Mitte (längs) mit Polster, Handtuch, Sporttasche; Sneaker darunter
+  const longZ = (R.z1 - R.z0) > (R.x1 - R.x0), bx = (R.x0 + R.x1) / 2, bz = (R.z0 + R.z1) / 2, rb = longZ ? Math.PI / 2 : 0;   // Bank längs im Raum
+  if (freeRect(F, room, bx, bz, longZ ? .3 : 1.15, longZ ? 1.15 : .3, 1.0)) {
+    const P = M(bx, 0, bz, 1, 1, 1, rb);
+    modelAt(B, 'benchG', P, b => { put(b, BOX, MT.bench, P, 0, .45, 0, 2.2, .05, .4); put(b, BOX, MT.metal, P, -.9, .22, 0, .05, .44, .35); put(b, BOX, MT.metal, P, .9, .22, 0, .05, .44, .35); });
+    put(B, BOX, G.cushion, P, -.35, .5, 0, 1.0, .04, .36);
+    put(B, BOX, G.rose, P, .55, .5, .05, .5, .03, .34); put(B, BOX, G.rose, P, .55, .4, .2, .5, .22, .02);   // Handtuch hängt über die Kante
+    put(B, CYL, G.lilac, P, -.55, .62, 0, .26, .5, .26, 0, 0, Math.PI / 2); put(B, BOX, G.dark, P, -.55, .79, 0, .3, .02, .05);   // Sporttasche
+    for (const [x, m] of [[-.2, G.white], [.25, G.rose]]) for (const o of [-.06, .06]) put(B, BOX, m, P, x, .05, .28 + o, .1, .09, .26, 0, 0, 0);   // Sneaker-Paare
+    addColR(F, bx, bz, 1.12, .24, rb, .52);
+  }
+  // 4) Wäschekorb und Pflanze in freie Ecken
+  let nb2 = 0;
+  for (const [a, b, what] of [[aHi - 1.05, bLo + 1.05, 'basket'], [aLo + 1.05, bHi - 1.05, 'plant'], [aHi - 1.05, bHi - 1.05, 'basket'], [aLo + 1.05, bLo + 1.05, 'basket']]) {   // vor den Spinden (die sind .72 tief)
+    const [x, z] = XZ(a, b); if (!freeRect(F, room, x, z, .3, .3, 1.2) || (what === 'basket' && nb2++)) continue;
+    if (what === 'basket') { put(B, CYL, G.basket, null, x, .25, z, .44, .5, .44); put(B, SPH, G.mint, null, x, .5, z, .38, .14, .38); put(B, BOX, G.rose, null, x + .1, .56, z, .2, .08, .3); addColC(F, x, z, .23, .23, .55); }
+    else { modelBlock(F, 'plantFiddle', x, z, 0, .5, .5, 1.6); }
+  }
+  // 5) Schild und Poster über den Spinden (über 2 m frei)
+  const wE = edges.filter(e => e.inner && e !== vE).sort((a, b) => far(b) - far(a));
+  if (wE[0]) { const [x, z] = wallPos(wE[0], 0, 0); B.add(PLANE, G.wallSign, M(x, 2.55, z, 2.0, .32, 1, wE[0].ry)); }
+  if (wE[1]) { const [x, z] = wallPos(wE[1], .3, 0); B.add(PLANE, G.poster, M(x, 2.45, z, .5, .68, 1, wE[1].ry)); }
+  papers(B, ac, bc, 1, 1);
+}
 function furnishGarderobe(F, B, room, R) {
+  if (room.name.includes('Mädchen')) return furnishGirlsLocker(F, B, room, R);
   for (const k of room.cells) {
     for (let d = 0; d < 4; d++) if (isPlainWall(F, k, d) && !nearDoor(room, cx(k), cz(k), 1.5) && rnd() < .85) { lockerRow(F, B, k, d); F.used.add(k * 4 + d); }
     let interior = true; for (let d = 0; d < 4; d++) { const n = nb(k, d); if (!(n >= 0 && F.room[n] === room.id && F.type[n] === ROOM)) interior = false; }
@@ -4661,7 +4758,7 @@ function genderBtns() {
 // darf die Figur dieses Feld betreten? (WC Mädchen nur für Mädchen, WC Jungs nur für Burschen)
 function genderBlocked(F, k, G) {
   if (k < 0 || !F || F.type[k] !== ROOM || F.room[k] < 0) return false;
-  const r = F.rooms[F.room[k]]; if (!r || r.kind !== 'wc') return false;
+  const r = F.rooms[F.room[k]]; if (!r || (r.kind !== 'wc' && !(r.kind === 'garderobe' && r.name.includes('Mädchen')))) return false;
   return G === 'w' ? r.name.includes('Jungs') : r.name.includes('Mädchen');
 }
 const remoteP = () => players.find(P => P.ctrl === 'remote');
@@ -5336,7 +5433,8 @@ function stopFly(quiet) {
   ME.fly = false; const D = DRONE; if (!D || D.pilot !== ME) return;
   D.pilot = null;
   const g = surfaceAt(D.F, D.x, D.z, DRONE_R * .7, D.y + .02);
-  if (g > 1.0 || (g < .05 && blockedAt(D.F, D.x, D.z, .05))) {   // zu hoch (Regal, Zelle) oder in etwas drin – Tische bis 1 m sind ok Object.assign(D, { x: D.home[0], y: D.home[1], z: D.home[2], dir: D.home[3] }); if (!quiet) toast('🚁 Da kommt man nicht hin – die Drohne fliegt zurück zur Ladestation.'); }
+  // zu hoch (Regal, Zelle) oder in etwas drin → zurück zur Ladestation; Tische bis 1 m sind ok
+  if (g > 1.0 || (g < .05 && blockedAt(D.F, D.x, D.z, .05))) { Object.assign(D, { x: D.home[0], y: D.home[1], z: D.home[2], dir: D.home[3] }); if (!quiet) toast('🚁 Da kommt man nicht hin – die Drohne fliegt zurück zur Ladestation.'); }
   else if (!quiet) toast('🚁 Drohne gelandet.');
 }
 // Hitbox der Drohne: Kugel (r = DRONE_R) um die Mitte, die Unterseite liegt DRONE_H darunter.
@@ -6969,7 +7067,7 @@ function findDoorNear() {
 }
 function useDoor(dr) {
   if (!dr.open && dr.k >= 0 && (genderBlocked(dr.F, dr.k, ME.gender) || genderBlocked(dr.F, nb(dr.k, dr.d), ME.gender))) {
-    tones([200, 160], .12, 'square', .07); toast(ME.gender === 'w' ? '🚹 Das ist das Burschen-WC – da hast du nichts verloren.' : '🚺 Das ist das Mädchen-WC – da darfst du nicht hinein.'); return;
+    tones([200, 160], .12, 'square', .07); { const rr = [dr.k, nb(dr.k, dr.d)].map(q => q >= 0 && dr.F.room[q] >= 0 ? dr.F.rooms[dr.F.room[q]] : null).find(r => r && genderBlocked(dr.F, r.cells[0], ME.gender)); toast(rr && rr.kind === 'garderobe' ? '🚺 Das ist die Mädchen-Garderobe – da darfst du nicht hinein.' : ME.gender === 'w' ? '🚹 Das ist das Burschen-WC – da hast du nichts verloren.' : '🚺 Das ist das Mädchen-WC – da darfst du nicht hinein.'); } return;
   }
   if (dr.locked && !dr.open && !hasCard) { tones([180, 140], .12, 'square', .08); toast('🔒 Zugesperrt – dafür brauchst du deine Schlüsselkarte aus der Direktion.'); return; }
   setDoor(dr, !dr.open);   // schiebt beim Zumachen alle aus der Türöffnung
@@ -8887,7 +8985,7 @@ function updatePlayer(dt, t, inp) {
       const sp = (ME.bikeT > 0 ? 7.4 : ME.mowMode === 'ride' ? 6.0 : ME.mowMode === 'carry' ? 2.0 : sprinting ? 5.7 : ME.crouch ? 1.6 : 3.2) * dt * mag, sn = Math.sin(yaw), cs = Math.cos(yaw);
       const dx = (-sn * f + cs * s) * sp, dz = (-cs * f - sn * s) * sp;
       const gIn = genderBlocked(cur, cellAt(px, pz), ME.gender);   // steht man schon drin (Tür war offen), darf man hinaus
-      const noStair = (x, z) => (ME.mowMode !== 'ride' || cur.type[cellAt(x, z)] !== STAIR) && (gIn || !genderBlocked(cur, cellAt(x, z), ME.gender) || (Date.now() - (ME.gT || 0) > 2500 && (ME.gT = Date.now()) && toast(ME.gender === 'w' ? '🚹 Burschen-WC – nicht für dich.' : '🚺 Mädchen-WC – nicht für dich.') && false));   // mit dem Mäher keine Stiegen · WC des anderen Geschlechts tabu
+      const noStair = (x, z) => (ME.mowMode !== 'ride' || cur.type[cellAt(x, z)] !== STAIR) && (gIn || !genderBlocked(cur, cellAt(x, z), ME.gender) || (Date.now() - (ME.gT || 0) > 2500 && (ME.gT = Date.now()) && toast(ME.gender === 'w' ? '🚹 Burschen-WC – nicht für dich.' : '🚺 Mädchen-Bereich – nicht für dich.') && false));   // mit dem Mäher keine Stiegen · WC des anderen Geschlechts tabu
       const crB = (ME.crouchA || 0) > .6;
       if (!blockedAt(cur, px + dx, pz, R, jumpY, crB) && noStair(px + dx, pz)) px += dx;
       if (!blockedAt(cur, px, pz + dz, R, jumpY, crB) && noStair(px, pz + dz)) pz += dz;
