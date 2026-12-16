@@ -433,6 +433,7 @@
   <div class="chip goal">Aufgaben <b id="goal">–</b></div>
 </div>
 <div id="plabel"></div>
+<div id="eggTint" style="position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(ellipse at center,rgba(60,140,255,0) 45%,rgba(60,140,255,.28) 100%);z-index:5"></div>
 <div id="overlay"><div class="panel" id="panel"></div></div>
 <template id="pviewTpl">
   <div class="pview">
@@ -1348,7 +1349,8 @@ function furnishRobotik(F, B, room, R) {
     // Böden bei .27 / .77 / 1.34 / 1.90 m: Kisten, Werkzeug, Roboter-Bausätze, Platinen
     for (const [du, y, key] of [[-.45, .27, 'kBoxS'], [.1, .27, 'kBoxS'], [.52, .27, 'toolbox'], [-.45, .77, 'caseArm'], [0, .77, 'multimeter'], [.45, .77, 'caseScara'], [-.5, 1.34, 'pcb'], [0, 1.34, 'rover'], [.45, 1.34, 'pcb'], [-.3, 1.9, 'kBoxS'], [.35, 1.9, 'kBoxS']]) {
       const [px2, pz2] = P(2.0 + du, .42); placeModel(F, key, px2, y, pz2, FV + (key === 'kBoxS' ? du : 0)); } }
-  { const [x, z] = P(3.75, .6); put(B, CYL, ROBO_M.dark, null, x, .15, z, .72, .3, .72); put(B, CYL, ROBO_M.ring, null, x, .302, z, .76, .012, .76); placeModel(F, 'humanoid', x, .3, z, FV + HUM_RY); addColC(F, x, z, .37, .37, 1.5); }
+  ROBO_M.ring.color.set(0x40c8ff);
+  { const [x, z] = P(3.75, .6); room.carl = [x, z]; put(B, CYL, ROBO_M.dark, null, x, .15, z, .72, .3, .72); put(B, CYL, ROBO_M.ring, null, x, .302, z, .76, .012, .76); placeModel(F, 'humanoid', x, .3, z, FV + HUM_RY); addColC(F, x, z, .37, .37, 1.5); }
   // 3D-Drucker-Ecke am Fenster
   { const [x, z] = P(.5, 1.95); modelTable(F, 'kWorkTable', x, z, Math.PI / 2, 2, .8, .88);
     for (const v of [1.3, 2.55]) { const [px2, pz2] = P(.5, v); placeModel(F, 'printer3d', px2, .88, pz2, FU); }
@@ -1379,7 +1381,7 @@ function furnishRobotik(F, B, room, R) {
   const boxes = []; for (let i = 0; i < 4; i++) boxes.push(boxM());
   const carry = boxM(); carry.visible = false;
   const [pkx, pkz] = P(1.95, 5.45), [plx, plz] = P(.72, 4.25);
-  ROBOLAB = { F, P, arm, beacon: bg, boxes, carry, rx, rz, t: 0, vBelt: 5.45, yBelt: .73, uEnd: 2.05, uStart: 4.85,
+  ROBOLAB = { F, P, arm, beacon: bg, boxes, carry, rx, rz, carl: room.carl, t: 0, vBelt: 5.45, yBelt: .73, uEnd: 2.05, uStart: 4.85,
     a0: Math.atan2(-(pkz - rz), pkx - rx), a1: Math.atan2(-(plz - rz), plx - rx) };   // Modell greift in +x
   // Elektronik-Arbeitsplatz
   { const [x, z] = P(4.7, 4.05); modelTable(F, 'kLabTable', x, z, 0, 2.2, .8, .9);
@@ -4994,6 +4996,99 @@ function openCodepad(P) {
   };
 }
 function closeCodepad(P) { P.codeOpen = false; if (P.hud) { P.hud.codepad.classList.remove('show'); P.hud.codeIn.blur(); } }
+/* ---------- Easter Eggs (versteckt, stehen in keiner Aufgabenliste) ----------
+   1. Newtons Apfel (Physiksaal, 1. Stock): Mondschwerkraft – hoch und lange springen; wer hoch in der Luft ist, über den greift jeder Lehrer hinweg
+   2. Carl, der Empfangsroboter (Robotik-Labor): hackt die Schule – alle Lehrer 20 s in Zeitlupe (für alle Spieler)
+   3. Fahrrad, versteckt in einem Lager im EG: 30 s schneller als Sprinten und trotzdem lautlos
+   Jeder Spieler kann Apfel und Rad einmal pro Level nutzen, Carl lässt sich pro Level einmal hacken. */
+const EGG = { slowT: 0, carlUsed: false, apple: null, tick: 0 };
+const EGG_NAMES = { apple: 'Newtons Apfel – Mondschwerkraft', carl: 'Carl hackt die Schule – Lehrer-Zeitlupe', bike: 'Das vergessene Fahrrad – lautloser Turbo' };
+const MOON_G = 3.5, MOON_JUMP = 3.3;   // Gipfel ≈ 1,55 m (Kamera bleibt unter der Decke), ≈ 1,9 s in der Luft
+function eggFound(id) {
+  let got = []; try { got = JSON.parse(localStorage.getItem('htl-eggs') || '[]'); } catch (e) {}
+  if (!got.includes(id)) { got.push(id); try { localStorage.setItem('htl-eggs', JSON.stringify(got)); } catch (e) {} }
+  tones([784, 988, 1175, 1568], .12, 'triangle', .14);
+  toast(`🥚 Easter Egg gefunden (${got.length}/3): ${EGG_NAMES[id]}${got.length >= 3 ? ' – du hast alle gefunden! 🏆' : ''}`);
+}
+function setupEggs() {
+  EGG.slowT = 0; EGG.carlUsed = false; EGG.apple = null;
+  for (const P of players) { P.moonT = 0; P.bikeT = 0; P.bikeObj = null; }
+  // Apfel: an einem freien Platz im Physiksaal (eigener Zufall, damit der Rest der Schule gleich bleibt)
+  const F = Fl[1], room = F && F.rooms.find(r => r.name === 'Physiksaal');
+  if (room) {
+    const r = seeded((levelSeed | 0) ^ 0xe66), spots = [];
+    for (const k of room.cells) for (let i = 0; i < 4; i++) { const x = cx(k) + (r() - .5) * 2.2, z = cz(k) + (r() - .5) * 2.2; if (cellAt(x, z) === k && dist[1][k] >= 0 && !blockedAt(F, x, z, .4)) spots.push([x, z]); }
+    if (spots.length) {
+      const [x, z] = spots[(r() * spots.length) | 0], g = new THREE.Group(); g.position.set(x, .32, z); F.group.add(g);
+      mesh(SPH, new THREE.MeshStandardMaterial({ color: 0xd8141c, emissive: 0x7a0008, emissiveIntensity: 1.2, roughness: .35 }), 0, 0, 0, .16, .15, .16, g);
+      mesh(CYL, new THREE.MeshStandardMaterial({ color: 0x4a2a10 }), 0, .09, 0, .015, .06, .015, g);
+      mesh(BOX, new THREE.MeshStandardMaterial({ color: 0x3fae3a, emissive: 0x0d3a0c }), .035, .11, 0, .06, .008, .03, g, .5);
+      EGG.apple = { f: 1, x, z, g };
+    }
+  }
+  // Fahrrad: steht vergessen in einem Lager im EG (nicht vor der Tür), sonst in einer Ecke im Hangar
+  const F0 = Fl[0], r2 = seeded((levelSeed | 0) ^ 0xb1ce);
+  F0.eggBike = null;
+  const spotsIn = (cells, room) => { const out = []; for (const k of cells) if (dist[0][k] >= 0) for (let i = 0; i < 8; i++) {
+    const x = cx(k) + (r2() - .5) * 2.2, z = cz(k) + (r2() - .5) * 2.2;
+    if (cellAt(x, z) === k && !blockedAt(F0, x, z, .5) && !(room && nearDoor(room, x, z, 1.5))) out.push([x, z]);
+  } return out; };
+  let bs = []; for (const rm of F0.rooms) if (rm.kind === 'store') bs.push(...spotsIn(rm.cells.filter(k => F0.type[k] === ROOM), rm));
+  if (!bs.length) { const hc = []; for (let k = 0; k < N; k++) if (F0.type[k] === HALL && F0.hall[k] === 'hangar' && [0, 1, 2, 3].filter(d => getE(F0, k, d) === WALL).length >= 2) hc.push(k); bs = spotsIn(hc, null); }
+  if (bs.length) {
+    const [x, z] = bs[(r2() * bs.length) | 0];
+    placeModel(F0, 'bicycle', x, 0, z, r2() * 6.28); addColC(F0, x, z, .3, .3, .9);
+    F0.eggBike = [x, z];
+  }
+}
+function nearEgg() {
+  if (ME.camView != null || ME.pcSeat != null) return null;
+  const A = EGG.apple; if (A && A.f === cur.f && ME.eggApple !== levelSeed && Math.hypot(A.x - px, A.z - pz) < 1.3) return 'egg-apple';
+  const L = ROBOLAB; if (L && L.carl && L.F === cur && !EGG.carlUsed && Math.hypot(L.carl[0] - px, L.carl[1] - pz) < 1.4) return 'egg-carl';
+  if (ME.eggBike !== levelSeed && !(ME.bikeT > 0) && cur.eggBike && Math.hypot(cur.eggBike[0] - px, cur.eggBike[1] - pz) < 1.3) return 'egg-bike';
+  return null;
+}
+const EGG_PROMPT = { 'egg-apple': '🍎 Seltsam leuchtenden Apfel essen', 'egg-carl': '🤖 Carl anstupsen', 'egg-bike': '🚲 Vergessenes Fahrrad nehmen' };
+function startSlow(send) {
+  EGG.slowT = 20; EGG.carlUsed = true; if (ROBO_M) ROBO_M.ring.color.set(0xff3030);
+  for (const P of local()) withP(P, () => toast('🤖 Carl: „SYSTEM ÜBERNOMMEN.“ – alle Lehrer laufen 20 Sekunden in Zeitlupe!'));
+  noiseHit(.3, 0, 'bandpass', 900, .3); tones([220, 330, 440, 660, 880], .09, 'square', .1);
+  if (send && (mode === 'host' || mode === 'guest')) netSend({ t: 'egg', e: 'slow' });
+}
+function useEgg(id) {
+  const P0 = ME, later = (ms, fn) => setTimeout(() => { if (players.includes(P0)) withP(P0, fn); }, ms);   // Splitscreen: Meldung beim richtigen Spieler
+  if (id === 'egg-apple') { ME.eggApple = levelSeed; ME.moonT = 25; eggFound('apple'); tones([392, 523], .2, 'sine', .12); later(2600, () => toast('🌙 Mondschwerkraft! 25 Sekunden lang springst du hoch und weit – spring über die Lehrer drüber, in der Luft erwischen sie dich nicht!')); }
+  else if (id === 'egg-carl') { eggFound('carl'); setTimeout(() => startSlow(true), 900); }
+  else if (id === 'egg-bike') {
+    ME.eggBike = levelSeed; ME.bikeT = 30; eggFound('bike'); tones([2093, 2637], .08, 'sine', .14); setTimeout(() => tones([2093, 2637], .08, 'sine', .14), 220);
+    later(2600, () => toast('🚲 Kling-kling! 30 Sekunden Turbo – schneller als Sprinten und ganz leise.'));
+  }
+}
+// 1× pro Frame (nur im Spiel): Zeitlupe, Apfel drehen, Fahrrad mitführen
+function eggUpdate(dt, t) {
+  if (state !== 'play') return;
+  if (EGG.slowT > 0) {
+    EGG.slowT -= dt; EGG.tick += dt; if (EGG.tick > 1) { EGG.tick = 0; tones([1400], .025, 'square', .03); }
+    if (EGG.slowT <= 0) { EGG.slowT = 0; if (ROBO_M) ROBO_M.ring.color.set(0x40c8ff); for (const P of local()) withP(P, () => toast('⏱️ Die Lehrer sind wieder normal schnell.')); }
+  }
+  const tint = $('eggTint'); if (tint) tint.style.opacity = EGG.slowT > 0 ? Math.min(1, EGG.slowT, 20 - EGG.slowT + .2) : 0;
+  if (EGG.apple) { EGG.apple.g.rotation.y = t * 1.3; EGG.apple.g.position.y = .32 + Math.sin(t * 2.4) * .05; EGG.apple.g.visible = !local().every(P => P.eggApple === levelSeed); }
+  for (const P of players) {
+    if (P.bikeT > 0 && P.ctrl === 'local' && !P.expelled) {
+      if (!P.bikeObj) P.bikeObj = liveModel(Fl[P.f], 'bicycle', P.px, 0, P.pz, 0);
+      const G = Fl[P.f].group; if (P.bikeObj.parent !== G) G.add(P.bikeObj);
+      P.bikeObj.position.set(P.px - Math.sin(P.yaw) * .15, (P.jumpY || 0) + (P.stairY || 0), P.pz - Math.cos(P.yaw) * .15); P.bikeObj.rotation.y = P.yaw + BIKE_RY;
+    } else if (P.bikeObj) { P.bikeObj.parent && P.bikeObj.parent.remove(P.bikeObj); P.bikeObj = null; }
+  }
+}
+const BIKE_RY = 0;   // Fahrrad-Modell: Längsachse (Modell-z) zeigt schon in Blickrichtung
+const eggSlow = () => EGG.slowT > 0 ? .3 : 1;
+// im Spieler-Update (withP): Zeiten der eigenen Effekte
+function eggPlayer(dt) {
+  if (ME.moonT > 0) { ME.moonT -= dt; if (ME.moonT <= 0) { ME.moonT = 0; toast('🍎 Die Schwerkraft ist zurück.'); } }
+  if (ME.bikeT > 0) { ME.bikeT -= dt; if (ME.bikeT <= 0 || ME.mowMode || ME.drive) { ME.bikeT = 0; toast('🚲 Das Fahrrad hat einen Platten – weiter zu Fuß.'); } }
+}
+
 /* ---------- Spieler-Aufgaben ----------
    Jeder Spieler bekommt zufällig 7 Aufgaben aus der Liste (sind es weniger, alle).
    Das Level ist geschafft, wenn alle Spieler alle ihre Aufgaben erledigt haben. */
@@ -5730,6 +5825,7 @@ function buildLevel(seed, keller) {
   setupTeacherRooms();
   setupCameras();
   setupTaskProps();
+  setupEggs();
   setupPcs();
   flushModels();   // 3D-Modelle laden (asynchron)
   SEC.mapF = 0;
@@ -6549,6 +6645,7 @@ function onNet(m, c) {
       if (!S.pdone.includes(m.id)) { S.pdone.push(m.id); taskEffect(S, m.id, m.x); renderShared(); if (isShared(m.id)) for (const Q of local()) if (Q.hud) withP(Q, () => { renderTasks(); toast(`👥 ${S.name} hat eine gemeinsame Aufgabe erledigt: ${taskDef(m.id).name}`); }); }
       if (m.id === 'maus' && m.x >= 0 && MAUS.pc && MAUS.pc.mice[m.x]) { const mm = MAUS.pc.mice[m.x]; mm.on = false; mm.m.visible = mm.cab.visible = false; netSend({ t: 'mausx', i: m.x }, c); }
     } break;
+    case 'egg': if (m.e === 'slow' && !EGG.carlUsed) startSlow(false); relay(); break;
     case 'mausx': { const mm = MAUS.pc && MAUS.pc.mice[m.i]; if (mm) { mm.on = false; mm.m.visible = mm.cab.visible = false; } relay(); break; }
     case 'mow': {
       const H = m.k ? byKey(m.k) : null, L = local()[0];
@@ -6665,6 +6762,7 @@ function catchPlayer(T, force) {
   if (isWC(cur, cellAt(px, pz))) return;
   if (ME.pcSeat != null) return;                            // am Schul-PC kann dich niemand fangen
   if (hidden && !force) return;                             // im Spind und unter Tischen bist du immer sicher
+  if (ME.moonT > 0 && jumpY > .7 && !force) return;         // Easter Egg „Newtons Apfel“: hoch in der Luft greift der Lehrer ins Leere
   if (hidden && hiddenIn && hiddenIn.kind === 'locker') setLockerDoor(hiddenIn, true);
   if (T.type === 'wart' && MOWER.holder === ME) mountWart(T);   // er holt sich seinen Mäher
   ME.repairT = null; ME.hold = null; if (ME.shopOpen) closeShop(ME);
@@ -6747,7 +6845,7 @@ function action(P, a, n) {
     if (peek) { if (a === 'peek' || a === 'use') stopPeek(); return; }
     if (a === 'lamp') { click(); fl.user = !fl.user; if (fl.user && fl.battery <= 0) toast('Klick … nichts. Die Batterie ist leer.'); }
     else if (a === 'use') { if (planOpen) closePlan(); else interact(); }
-    else if (a === 'jump') { if (onGround && !hidden && !ME.crouch && stunT <= 0 && !transitioning && !ME.mowMode && !ME.drive) { vy = 5.8; onGround = false; } }   // ~1,3 m hoch – reicht auch für Labor- und Werkbänke
+    else if (a === 'jump') { if (onGround && !hidden && !ME.crouch && stunT <= 0 && !transitioning && !ME.mowMode && !ME.drive) { vy = ME.moonT > 0 ? MOON_JUMP : 5.8; onGround = false; } }   // ~1,3 m hoch – reicht auch für Labor- und Werkbänke
     else if (a === 'peek') { if (nearTask() === 'mower') { takeMower(ME, 'carry'); toast('🚜 Du trägst den Rasenmähroboter (langsam). [E] abstellen'); } else startPeek(); }
     else if (a === 'crouch') toggleCrouch();
     else if (a === 'drop') startDrop();
@@ -7054,11 +7152,12 @@ function craftRadar() {
 function nearTask() {
   if (hidden || ME.mowMode || ME.drive) return null;
   if (MOWER.mode === 'parked' && MOWER.f === cur.f && Math.hypot(MOWER.x - px, MOWER.z - pz) < 1.7) return 'mower';
+  { const eg = nearEgg(); if (eg === 'egg-carl' && (!ROBOT || ROBOT.f !== cur.f || Math.hypot(ROBOLAB.carl[0] - px, ROBOLAB.carl[1] - pz) < Math.hypot(ROBOT.x - px, ROBOT.z - pz))) return eg; }
   if (ROBOT && ROBOT.f === cur.f && ROBOT.crashT <= 0 && !ROBOT.driver && hasOpenTask(ME, 'robo') && Math.hypot(ROBOT.x - px, ROBOT.z - pz) < 1.8) return 'robot';
   for (const id of ['buch', 'heiz']) { const tp = TPROPS[id]; if (tp && tp.f === cur.f && hasOpenTask(ME, id) && Math.hypot(tp.x - px, tp.z - pz) < 1.7) return id; }
   if (MAUS.pc && MAUS.pc.f === cur.f && hasOpenTask(ME, 'maus') && Math.hypot(MAUS.pc.x - px, MAUS.pc.z - pz) < 1.6) return 'maus';
   if (nearMelder()) return 'fm';
-  return null;
+  return nearEgg();
 }
 /* ---------- Schul-PCs im PC-Raum: hinsetzen, Desktop, WLAN, Outlook, Inventor, Virenjagd ---------- */
 let PCS = [];
@@ -8361,6 +8460,7 @@ function interact() {
     if (tg === 'mower') { takeMower(ME, 'ride'); toast('🚜 Du fährst den Rasenmähroboter! [E] abstellen · Stiegen gehen nur zu Fuß (oder tragen).'); return; }
     if (HOLDS[tg]) { ME.hold = { id: tg, t: 0, dur: HOLDS[tg][0], label: HOLDS[tg][1] }; toast(`${HOLDS[tg][1]} … nicht bewegen!`); return; }
     if (tg === 'fm') { pressMelder(ME, nearMelder()); return; }
+    if (tg && tg.startsWith('egg-')) { useEgg(tg); return; }
     if (tg === 'robot') { ME.drive = true; ROBOT.driver = ME; toast('🤖 Steuere den Roboter mit W/S und ←/→ – fahr ihn gegen eine Wand! [E] aufhören'); return; }
     if (tg === 'maus') {
       const i = MAUS.pc.mice.findIndex(m => m.on);
@@ -8648,6 +8748,7 @@ function updatePlayer(dt, t, inp) {
   justLanded = false;
   if (ME.pcSeat != null) { const s = PCS[ME.pcSeat]; if (s) { px = s.x; pz = s.z; } inp = null; }
   graceT = Math.max(0, graceT - dt); stunT = Math.max(0, stunT - dt); boostT = Math.max(0, boostT - dt); if (ME.dropMode > 0) ME.dropMode -= dt;
+  eggPlayer(dt);
   if (ME.drive) { updateRobot(dt, inp); sprinting = walking = false; inp = null; }
   // Aufgabe mit Stillhalten (Klassenbuch, Tafel, Heizung)
   if (ME.hold) {
@@ -8671,7 +8772,8 @@ function updatePlayer(dt, t, inp) {
     walking = len > .1;
     if (walking) {
       f /= len; s /= len;
-      const sp = (ME.mowMode === 'ride' ? 6.0 : ME.mowMode === 'carry' ? 2.0 : sprinting ? 5.7 : ME.crouch ? 1.6 : 3.2) * dt * mag, sn = Math.sin(yaw), cs = Math.cos(yaw);
+      if (ME.bikeT > 0) sprinting = false;   // Fahrrad: schnell, aber leise
+      const sp = (ME.bikeT > 0 ? 7.4 : ME.mowMode === 'ride' ? 6.0 : ME.mowMode === 'carry' ? 2.0 : sprinting ? 5.7 : ME.crouch ? 1.6 : 3.2) * dt * mag, sn = Math.sin(yaw), cs = Math.cos(yaw);
       const dx = (-sn * f + cs * s) * sp, dz = (-cs * f - sn * s) * sp;
       const noStair = (x, z) => ME.mowMode !== 'ride' || cur.type[cellAt(x, z)] !== STAIR;   // mit dem Mäher keine Stiegen
       const crB = (ME.crouchA || 0) > .6;
@@ -8691,7 +8793,7 @@ function updatePlayer(dt, t, inp) {
   { const wasHidden = hidden; hiddenIn = state === 'play' ? hideSpotAt(cur, px, pz, ME.crouchA) : null; hidden = !!hiddenIn; if (hidden && !wasHidden) onHideStart(); }
   const ground = surfaceAt(cur, px, pz, R, jumpY);
   if (jumpY > ground + .001 || vy > 0) {
-    vy -= 13 * dt; jumpY += vy * dt; onGround = false;
+    vy -= (ME.moonT > 0 ? MOON_G : 13) * dt; jumpY += vy * dt; onGround = false;
     if (jumpY <= ground && vy <= 0) { ME.land = Math.min(.16, -vy * .03); jumpY = ground; vy = 0; onGround = true; justLanded = true; thud(.18, 0, ground > 0 ? 260 : 140); }
   } else { jumpY = ground; vy = 0; onGround = true; }
   flashUpdate(dt);
@@ -8721,6 +8823,7 @@ function postPlayer(t) {
   else if (nearTask() === 'robot') show(`[${useKey}] 🤖 Roboter steuern`);
   else if (nearTask() === 'maus') show(`[${useKey}] 🖱️ Maus ausstecken`);
   else if (nearTask() === 'fm') show(`[${useKey}] 🚨 Feuermelder drücken`);
+  else if (EGG_PROMPT[nearTask()]) show(`[${useKey}] ${EGG_PROMPT[nearTask()]}`);
   else if (findPcSeat() >= 0) show(`[${useKey}] 🖥️ PC benutzen${hasOpenTask(ME, 'pcgame') ? ' – Aufgabe: Virenjagd gewinnen!' : ''}`);
   else if (findSec() && ME.camView == null) show(findSec() === 'pc' ? `[${useKey}] 🖥️ Security-PC ${ME.secOK === levelSeed ? '– Kameras ansehen' : '(Passwort nötig)'}` : `[${useKey}] 🗺️ Karte: anderes Stockwerk zeigen (jetzt ${FLOOR_NAME[SEC.mapF]})`);
   else if ((ME.carry.length || players.some(Q => Q.expelled)) && findShredder()) show(ME.carry.length ? `[${useKey}] 📄 Schulverweis von ${(byKey(ME.carry[0]) || { name: '?' }).name} schreddern` : '🗑️ Schredder – hier kannst du einen Schulverweis vernichten');
@@ -8807,7 +8910,7 @@ function updateTeachers(dt, t) {
         }
       }
       // Lehrer laufen immer wirklich – auch auf Stockwerken ohne Spieler (sonst sieht man sie in den Security-Kameras nie)
-      updateTeacher(T, dt, t);
+      updateTeacher(T, dt * eggSlow(), t);   // Easter Egg „Carl“: Zeitlupe
     });
     if (state !== 'play') break;
   }
@@ -8924,7 +9027,7 @@ function update(dt, t) {
     if (state === 'dead' && deadT > 1.5 && !overlayOpen()) showGameOver();
   }
   if (state === 'play' || state === 'pause' || state === 'dead' || state === 'caught') {
-    animateDoors(dt); animRobotik(dt);
+    animateDoors(dt); animRobotik(dt); eggUpdate(dt, t);
     for (const P of local()) if (!P.expelled) withP(P, () => placeCamera(t));
     for (const P of local()) if (P.expelled) spectateCamera(P);
     for (const P of players) {
